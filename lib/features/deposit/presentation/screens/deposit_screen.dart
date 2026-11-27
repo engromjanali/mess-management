@@ -1194,6 +1194,7 @@ class _SummaryGrid extends StatelessWidget {
       maxCardWidth: 200,
       regularExtent: 168,
       controller: controller,
+      overlayArrows: false,
       itemCount: stats.length,
       itemBuilder: (context, index) {
         final stat = stats[index];
