@@ -1,5 +1,6 @@
 import 'package:mess_pilot/core/widgets/app_dialog.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
+import 'package:mess_pilot/core/widgets/member_dropdown_item.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/config/route/app_router.dart';
@@ -134,7 +135,7 @@ class _MessLeadershipScreenState extends State<MessLeadershipScreen> {
                           isExpanded: true,
                           decoration: InputDecoration(labelText: context.local.uiSelectActiveMember),
                           // The primary manager can't hand leadership to themselves.
-                          items: _members.where((member) => member['role'] != 'manager').map((member) => DropdownMenuItem<String>(value: '${member['membership_id']}', child: Text('${member['name'] ?? context.local.roleMember} · ${member['email'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis))).toList(),
+                          items: _members.where((member) => member['role'] != 'manager').map((member) => DropdownMenuItem<String>(value: '${member['membership_id']}', child: MemberDropdownItem(name: '${member['name'] ?? context.local.roleMember}', photoUrl: member['photo'] as String?, subtitle: member['email'] as String?))).toList(),
                           onChanged: (value) => setState(() => _selectedUserId = value),
                         ),
                         const SizedBox(height: Dimensions.paddingSizeSmall),

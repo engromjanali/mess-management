@@ -4,6 +4,7 @@ import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/extensions/overly_extensions.dart';
+import 'package:mess_pilot/core/widgets/member_dropdown_item.dart';
 import 'package:mess_pilot/features/deposit/domain/entities/deposit_entity.dart';
 import 'package:mess_pilot/features/deposit/presentation/widgets/deposit_formatters.dart';
 
@@ -121,7 +122,7 @@ class _DepositFormState extends State<DepositForm> {
           DropdownButtonFormField<String>(
             initialValue: _memberId,
             decoration: _fieldDecoration(context),
-            items: [for (final m in widget.members) DropdownMenuItem(value: m.id, child: Text(m.name))],
+            items: [for (final m in widget.members) DropdownMenuItem(value: m.id, child: MemberDropdownItem(name: m.name, photoUrl: m.photoUrl))],
             onChanged: (v) {
               setState(() => _memberId = v);
               widget.onMemberChanged?.call(v);

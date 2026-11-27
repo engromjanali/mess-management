@@ -209,7 +209,7 @@ class _ListTabState extends State<_ListTab> {
     final map = <String, CostMemberEntity>{};
     for (final c in widget.costs) {
       if (c.personId.isNotEmpty && !map.containsKey(c.personId)) {
-        map[c.personId] = CostMemberEntity(id: c.personId, name: c.personName);
+        map[c.personId] = CostMemberEntity(photoUrl: c.personPhotoUrl, id: c.personId, name: c.personName);
       }
     }
     return map.values.toList();

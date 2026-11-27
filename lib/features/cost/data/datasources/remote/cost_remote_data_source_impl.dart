@@ -25,7 +25,7 @@ class CostRemoteDataSourceImpl implements CostDataSource {
     final response = await _apiClient.get<List<dynamic>>(AppConstants.managerMembersEndpoint);
     return (response.data ?? []).map((item) {
       final json = item as Map<String, dynamic>;
-      return CostMemberModel(id: '${json['membership_id']}', name: json['name'] as String? ?? '');
+      return CostMemberModel(photoUrl: json['photo'] as String?, id: '${json['membership_id']}', name: json['name'] as String? ?? '');
     }).toList();
   }
 

@@ -13,13 +13,14 @@ class CostItemEntity extends Equatable {
 
 /// A member a Cost/cost entry can be recorded against.
 class CostMemberEntity extends Equatable {
+  final String? photoUrl;
   final String id;
   final String name;
 
-  const CostMemberEntity({required this.id, required this.name});
+  const CostMemberEntity({required this.id, required this.name, this.photoUrl});
 
   @override
-  List<Object?> get props => [id, name];
+  List<Object?> get props => [photoUrl, id, name];
 }
 
 /// One Cost/cost entry: who did the shopping, when, and the list of products

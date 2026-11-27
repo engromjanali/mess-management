@@ -4,6 +4,7 @@ import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
+import 'package:mess_pilot/core/widgets/member_dropdown_item.dart';
 import 'package:mess_pilot/features/deposit/domain/entities/deposit_entity.dart';
 import 'package:mess_pilot/features/deposit/presentation/bloc/deposit_bloc.dart';
 import 'package:mess_pilot/features/deposit/presentation/bloc/deposit_event.dart';
@@ -170,7 +171,7 @@ class _MemberMenuChip extends StatelessWidget {
       itemBuilder: (context) => [
         PopupMenuItem<String>(value: _allMembers, child: Text(context.local.uiAllMembers)),
         const PopupMenuDivider(),
-        for (final m in members) PopupMenuItem<String>(value: m.id, child: Text(m.name)),
+        for (final m in members) PopupMenuItem<String>(value: m.id, child: MemberDropdownItem(name: m.name, photoUrl: m.photoUrl)),
       ],
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
