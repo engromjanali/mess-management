@@ -5,9 +5,10 @@ import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/notifications/notification_unread_service.dart';
 
 class NotificationIconButton extends StatefulWidget {
-  const NotificationIconButton({this.color, super.key});
+  const NotificationIconButton({this.color, this.visualDensity, super.key});
 
   final Color? color;
+  final VisualDensity? visualDensity;
 
   @override
   State<NotificationIconButton> createState() => _NotificationIconButtonState();
@@ -37,6 +38,7 @@ class _NotificationIconButtonState extends State<NotificationIconButton> with Wi
     valueListenable: NotificationUnreadService.instance,
     builder: (context, unread, child) => IconButton(
       tooltip: unread ? '${context.local.uiNotifications} · ${context.local.notificationUnread}' : context.local.uiNotifications,
+      visualDensity: widget.visualDensity,
       onPressed: () async {
         await context.push(AppRoutes.notifications);
         await NotificationUnreadService.instance.refresh();

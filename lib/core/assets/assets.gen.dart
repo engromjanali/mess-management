@@ -36,6 +36,13 @@ class $AssetsImagesSvgGen {
 
   /// Directory path: assets/images/svg/flags
   $AssetsImagesSvgFlagsGen get flags => const $AssetsImagesSvgFlagsGen();
+
+  /// File path: assets/images/svg/messenger.svg
+  SvgGenImage get messenger =>
+      const SvgGenImage('assets/images/svg/messenger.svg');
+
+  /// List of all assets
+  List<SvgGenImage> get values => [messenger];
 }
 
 class $AssetsImagesSvgFlagsGen {
