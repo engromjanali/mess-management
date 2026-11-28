@@ -81,7 +81,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   /// Handle register request (auto-signs the user in on success)
-  Future<void> _handleRegister(String fullName, String email, String password, String? phone, Emitter<AuthState> emit) async {
+  Future<void> _handleRegister(String fullName, String? email, String password, String? phone, Emitter<AuthState> emit) async {
     emit(const AuthState.loading());
 
     final result = await _registerUseCase(RegisterParams(fullName: fullName, email: email, password: password, phone: phone));

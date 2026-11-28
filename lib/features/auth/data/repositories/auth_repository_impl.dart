@@ -27,7 +27,7 @@ class AuthRepositoryImpl implements AuthRepository {
       guardResult(() async => (await _dataSource.getCurrentUser())?.toEntity());
 
   @override
-  ResultFuture<UserEntity> register({required String fullName, required String email, required String password, String? phone}) =>
+  ResultFuture<UserEntity> register({required String fullName, String? email, required String password, String? phone}) =>
       guardResult(() async => (await _dataSource.register(fullName: fullName, email: email, password: password, phone: phone)).toEntity());
 
   @override

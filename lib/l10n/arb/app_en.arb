@@ -1310,5 +1310,6 @@
   "mealRequestReopen": "Reopen",
   "mealRequestReopenedMessage": "Meal request reopened.",
   "mealSummary": "Meal summary",
-  "fundSummary": "Fund summary"
+  "fundSummary": "Fund summary",
+  "validationEmailOrPhoneRequired": "Enter at least one of email or phone."
 }

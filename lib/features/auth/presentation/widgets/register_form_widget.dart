@@ -1,5 +1,6 @@
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
+import 'package:mess_pilot/core/extensions/common_extensions.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/widgets/common_labeled_input_item_widget.dart';
 import 'package:country_code_picker/country_code_picker.dart';
@@ -58,6 +59,20 @@ class _RegisterFormWidgetState extends State<RegisterFormWidget> {
     if (!widget.isLoading) widget.onRegister();
   }
 
+  String? _validateEmail(String? value) {
+    if (value != null && value.isNotEmpty && !value.isValidEmail) {
+      return context.local.validation_invalid_email;
+    }
+    return null;
+  }
+
+  String? _validatePhone(String? value) {
+    if (value != null && value.isNotEmpty && (value.length < 10 || int.tryParse(value) == null)) {
+      return context.local.validation_invalid_phone;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Form(
@@ -81,7 +96,7 @@ class _RegisterFormWidgetState extends State<RegisterFormWidget> {
           ),
           const SizedBox(height: Dimensions.spaceDefault),
 
-          // Email
+          // Email (optional, but at least one of email/phone is required)
           CommonLabeledInputItemWidget(
             label: context.local.email,
             hintText: context.local.email,
@@ -93,11 +108,11 @@ class _RegisterFormWidgetState extends State<RegisterFormWidget> {
             prefixIcon: const Icon(Icons.alternate_email_rounded),
             prefixIconColor: _prefixIconColor,
             borderRadius: Dimensions.radiusLarge,
-            isRequired: true,
+            validator: _validateEmail,
           ),
           const SizedBox(height: Dimensions.spaceDefault),
 
-          // Phone with country code
+          // Phone with country code (optional, but at least one of email/phone is required)
           CommonLabeledInputItemWidget(
             label: context.local.supportChannelPhone,
             hintText: context.local.phoneNumber,
@@ -109,7 +124,7 @@ class _RegisterFormWidgetState extends State<RegisterFormWidget> {
             countryDialCode: widget.countryDialCode,
             onCountryChanged: widget.onCountryChanged,
             borderRadius: Dimensions.radiusLarge,
-            isRequired: true,
+            validator: _validatePhone,
           ),
           const SizedBox(height: Dimensions.spaceDefault),
 

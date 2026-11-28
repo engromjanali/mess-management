@@ -797,5 +797,6 @@
   "mealRequestReopen": "إعادة فتح",
   "mealRequestReopenedMessage": "تم إعادة فتح طلب الوجبة.",
   "mealSummary": "ملخص الوجبات",
-  "fundSummary": "ملخص الصندوق"
+  "fundSummary": "ملخص الصندوق",
+  "validationEmailOrPhoneRequired": "أدخل البريد الإلكتروني أو رقم الهاتف — على الأقل واحد منهما."
 }
