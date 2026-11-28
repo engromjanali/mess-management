@@ -23,10 +23,33 @@ class PinnedSectionHeader extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    final colors = context.customThemeColors;
     // Fade in a subtle background + shadow only once the header is pinned and
     // content is scrolling underneath it.
     final pinned = (overlapsContent || shrinkOffset > 0);
+
+    return _PinnedHeaderContent(title: title, icon: icon, trailing: trailing, pinned: pinned, horizontalPadding: horizontalPadding);
+  }
+
+  @override
+  bool shouldRebuild(covariant PinnedSectionHeader oldDelegate) {
+    return oldDelegate.title != title || oldDelegate.icon != icon || oldDelegate.trailing != trailing || oldDelegate.horizontalPadding != horizontalPadding;
+  }
+}
+
+/// The visible part of the header as a real widget so theme changes rebuild
+/// it through normal inherited-widget dependencies (delegates do not).
+class _PinnedHeaderContent extends StatelessWidget {
+  const _PinnedHeaderContent({required this.title, this.icon, this.trailing, required this.pinned, required this.horizontalPadding});
+
+  final String title;
+  final IconData? icon;
+  final Widget? trailing;
+  final bool pinned;
+  final double horizontalPadding;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.customThemeColors;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
@@ -55,10 +78,5 @@ class PinnedSectionHeader extends SliverPersistentHeaderDelegate {
         ],
       ),
     );
-  }
-
-  @override
-  bool shouldRebuild(covariant PinnedSectionHeader oldDelegate) {
-    return oldDelegate.title != title || oldDelegate.icon != icon || oldDelegate.trailing != trailing || oldDelegate.horizontalPadding != horizontalPadding;
   }
 }
