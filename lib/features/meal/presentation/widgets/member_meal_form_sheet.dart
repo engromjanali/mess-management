@@ -130,7 +130,7 @@ class _MemberMealFormSheetState extends State<_MemberMealFormSheet> {
         ),
         const SizedBox(height: Dimensions.paddingSizeLarge),
         SizedBox(
-          height: 50,
+          height: Dimensions.buttonHeight,
           child: ElevatedButton.icon(onPressed: _total > 0 ? _submit : null, icon: const Icon(Icons.check_rounded), label: Text(_isEdit ? context.local.saveChanges : context.local.addMeal)),
         ),
       ],

@@ -124,7 +124,9 @@ class _SelectChip extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
+        height: Dimensions.buttonHeight,
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected ? colors.primaryColor.withValues(alpha: 0.12) : colors.cardBackgroundColor,
           borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
@@ -174,7 +176,9 @@ class _MemberMenuChip extends StatelessWidget {
         for (final m in members) PopupMenuItem<String>(value: m.id, child: MemberDropdownItem(name: m.name, photoUrl: m.photoUrl)),
       ],
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
+        height: Dimensions.buttonHeight,
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: colors.primaryColor.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),

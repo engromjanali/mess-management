@@ -58,8 +58,10 @@ class _PillTabItem extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(Dimensions.radiusExtra2Large),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeDefault),
+        child: Container(
+          height: Dimensions.buttonHeight,
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+          alignment: Alignment.center,
           child: Text(label, maxLines: 1, style: AppTextStyles.sfProRoundedSemiBold.copyWith(color: selected ? Theme.of(context).colorScheme.onPrimary : colors.textPrimaryColor)),
         ),
       ),

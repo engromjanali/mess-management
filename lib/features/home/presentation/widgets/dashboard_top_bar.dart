@@ -212,7 +212,9 @@ class _NavButton extends StatelessWidget {
       ),
       style: TextButton.styleFrom(
         backgroundColor: background,
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault),
+        minimumSize: const Size(0, Dimensions.buttonHeight),
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
       ),
     );
@@ -246,16 +248,19 @@ class _LocaleMenu extends StatelessWidget {
           )
           .toList(),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeDefault),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _LocaleFlag(code: currentLanguage.code),
-            const SizedBox(width: Dimensions.paddingSizeSmall),
-            Text(currentLanguage.nativeName, style: AppTextStyles.sfProRoundedMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: context.customThemeColors.textPrimaryColor)),
-            const SizedBox(width: Dimensions.paddingSizeSmall),
-            Icon(Icons.keyboard_arrow_down_rounded, color: context.customThemeColors.textPrimaryColor),
-          ],
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        child: SizedBox(
+          height: Dimensions.buttonHeight,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _LocaleFlag(code: currentLanguage.code),
+              const SizedBox(width: Dimensions.paddingSizeSmall),
+              Text(currentLanguage.nativeName, style: AppTextStyles.sfProRoundedMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: context.customThemeColors.textPrimaryColor)),
+              const SizedBox(width: Dimensions.paddingSizeSmall),
+              Icon(Icons.keyboard_arrow_down_rounded, color: context.customThemeColors.textPrimaryColor),
+            ],
+          ),
         ),
       ),
     );
