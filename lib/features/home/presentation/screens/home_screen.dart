@@ -190,7 +190,7 @@ class _PhoneDashboardState extends State<_PhoneDashboard> {
                   userName: dashboard.userName,
                   photoUrl: photoUrl,
                   currentSeasonName: dashboard.currentSeasonName,
-                  expandedHeight: 210,
+                  expandedHeight: 170,
                   showStats: dashboard.isMember,
                   myTotalMeal: dashboard.myTotalMeal,
                   myDeposit: dashboard.myDeposit,

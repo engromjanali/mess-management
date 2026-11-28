@@ -201,9 +201,9 @@ class _HeroStatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Colors.white.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-        border: Border.all(color: Colors.black12),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
