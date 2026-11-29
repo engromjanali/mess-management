@@ -172,7 +172,6 @@ class _PhoneDashboardState extends State<_PhoneDashboard> {
   @override
   Widget build(BuildContext context) {
     final dashboard = widget.dashboard;
-    final role = context.watch<RoleCubit>().state;
     final photoUrl = context.select<AuthBloc, String?>((bloc) => bloc.state.maybeWhen(authenticated: (user) => user.photoUrl, orElse: () => null));
     final showMembers = dashboard.isManager || dashboard.members.isNotEmpty;
     final membershipState = context.watch<MembershipCubit>().state;
@@ -189,11 +188,13 @@ class _PhoneDashboardState extends State<_PhoneDashboard> {
               slivers: [
                 HomeSliverAppBar(
                   userName: dashboard.userName,
-                  role: role,
                   photoUrl: photoUrl,
                   currentSeasonName: dashboard.currentSeasonName,
-                  totalBalance: dashboard.totalBalance,
-                  expandedHeight: 210,
+                  expandedHeight: 170,
+                  showStats: dashboard.isMember,
+                  myTotalMeal: dashboard.myTotalMeal,
+                  myDeposit: dashboard.myDeposit,
+                  myRemaining: dashboard.myRemaining,
                   membership: membership,
                   hasSwitch: canSwitchMembership,
                 ),

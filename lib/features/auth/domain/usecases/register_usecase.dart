@@ -7,7 +7,7 @@ import 'package:mess_pilot/features/auth/domain/repositories/auth_repository.dar
 /// Register use case parameters
 class RegisterParams {
   final String fullName;
-  final String email;
+  final String? email;
   final String password;
   final String? phone;
 

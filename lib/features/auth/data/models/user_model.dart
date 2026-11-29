@@ -11,7 +11,8 @@ abstract class UserModel with _$UserModel {
 
   const factory UserModel({
     @JsonKey(fromJson: _idFromJson) required String id,
-    required String email,
+    // Email is optional at sign-up; the backend returns null for phone-only accounts.
+    @Default('') String email,
     @JsonKey(name: 'full_name') required String name,
     String? phone,
     @JsonKey(name: 'photo') String? photoUrl,

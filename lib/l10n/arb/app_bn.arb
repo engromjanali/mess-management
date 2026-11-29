@@ -797,5 +797,6 @@
   "mealRequestReopen": "পুনরায় খুলুন",
   "mealRequestReopenedMessage": "মিলের অনুরোধ পুনরায় খোলা হয়েছে।",
   "mealSummary": "মিল সারসংক্ষেপ",
-  "fundSummary": "ফান্ড সারসংক্ষেপ"
+  "fundSummary": "ফান্ড সারসংক্ষেপ",
+  "validationEmailOrPhoneRequired": "ইমেইল অথবা ফোন নম্বর — অন্তত একটি দিন।"
 }

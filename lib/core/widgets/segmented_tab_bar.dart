@@ -28,7 +28,7 @@ class _SegmentedTabBarState<T> extends State<SegmentedTabBar<T>> {
     const tabSpacing = Dimensions.paddingSizeSmall;
     const duration = Duration(milliseconds: 320);
     const curve = Curves.easeOutCubic;
-    final height = math.max(48.0, MediaQuery.textScalerOf(context).scale(Dimensions.fontSizeDefault) * 1.4 + 24);
+    final height = math.max(Dimensions.buttonHeight, MediaQuery.textScalerOf(context).scale(Dimensions.fontSizeDefault) * 1.4 + outerPadding * 2);
     final borderRadius = BorderRadius.circular(Dimensions.radiusLarge);
     var labelWidth = 0.0;
     for (final tab in widget.tabs) {

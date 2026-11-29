@@ -14,12 +14,13 @@ class CostItemModel {
 
 /// Data-layer DTO for a selectable member.
 class CostMemberModel {
+  final String? photoUrl;
   final String id;
   final String name;
 
-  const CostMemberModel({required this.id, required this.name});
+  const CostMemberModel({required this.id, required this.name, this.photoUrl});
 
-  CostMemberEntity toEntity() => CostMemberEntity(id: id, name: name);
+  CostMemberEntity toEntity() => CostMemberEntity(photoUrl: photoUrl, id: id, name: name);
 }
 
 /// Data-layer DTO for a Cost/cost entry.

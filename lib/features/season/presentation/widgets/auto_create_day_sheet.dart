@@ -34,6 +34,7 @@ class _AutoCreateDayPicker extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: Dimensions.paddingSizeExtraSmall,
           crossAxisSpacing: Dimensions.paddingSizeExtraSmall,
+          mainAxisExtent: Dimensions.buttonHeight,
           children: [
             for (var day = 1; day <= AutoCreateSeasonEntity.lastFixedDay; day++)
               _DayOption(label: '$day', selected: day == selected, onTap: () => Navigator.of(context).pop(day)),
@@ -41,7 +42,7 @@ class _AutoCreateDayPicker extends StatelessWidget {
         ),
         const SizedBox(height: Dimensions.paddingSizeSmall),
         SizedBox(
-          height: 48,
+          height: Dimensions.buttonHeight,
           child: _DayOption(
             label: context.local.monthEnd,
             icon: Icons.event_rounded,

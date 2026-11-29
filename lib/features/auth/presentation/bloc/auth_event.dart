@@ -16,7 +16,7 @@ class AuthEvent with _$AuthEvent {
   const factory AuthEvent.googleLoginRequested({required String idToken}) = GoogleLoginRequested;
 
   /// Register requested event
-  const factory AuthEvent.registerRequested({required String fullName, required String email, required String password, String? phone}) = RegisterRequested;
+  const factory AuthEvent.registerRequested({required String fullName, String? email, required String password, String? phone}) = RegisterRequested;
 
   /// Logout requested event
   const factory AuthEvent.logoutRequested() = LogoutRequested;

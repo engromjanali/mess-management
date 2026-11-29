@@ -3,6 +3,7 @@ import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/extensions/overly_extensions.dart';
+import 'package:mess_pilot/core/widgets/member_dropdown_item.dart';
 import 'package:mess_pilot/features/meal/domain/entities/meal_member_entity.dart';
 import 'package:mess_pilot/features/meal/presentation/widgets/meal_formatters.dart';
 import 'package:mess_pilot/features/meal/presentation/widgets/meal_stepper.dart';
@@ -129,7 +130,7 @@ class _MemberMealFormSheetState extends State<_MemberMealFormSheet> {
         ),
         const SizedBox(height: Dimensions.paddingSizeLarge),
         SizedBox(
-          height: 50,
+          height: Dimensions.buttonHeight,
           child: ElevatedButton.icon(onPressed: _total > 0 ? _submit : null, icon: const Icon(Icons.check_rounded), label: Text(_isEdit ? context.local.saveChanges : context.local.addMeal)),
         ),
       ],
@@ -178,10 +179,7 @@ class _MemberField extends StatelessWidget {
             for (final m in members)
               DropdownMenuItem(
                 value: m.id,
-                child: Text(
-                  m.name,
-                  style: AppTextStyles.sfProRoundedMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: colors.textPrimaryColor),
-                ),
+                child: MemberDropdownItem(name: m.name, photoUrl: m.photoUrl, style: AppTextStyles.sfProRoundedMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: colors.textPrimaryColor)),
               ),
           ],
           onChanged: enabled ? (v) => v != null ? onChanged(v) : null : null,

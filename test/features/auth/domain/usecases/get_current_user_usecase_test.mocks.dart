@@ -68,7 +68,7 @@ class MockAuthRepository extends _i1.Mock implements _i2.AuthRepository {
   @override
   _i3.Future<_i4.Result<_i5.UserEntity>> register({
     required String? fullName,
-    required String? email,
+    String? email,
     required String? password,
     String? phone,
   }) => (super.noSuchMethod(

@@ -4,6 +4,7 @@ import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/extensions/overly_extensions.dart';
+import 'package:mess_pilot/core/widgets/member_dropdown_item.dart';
 import 'package:mess_pilot/features/cost/domain/entities/cost_entity.dart';
 import 'package:mess_pilot/features/cost/presentation/widgets/cost_formatters.dart';
 
@@ -149,7 +150,7 @@ class _CostEntryFormState extends State<CostEntryForm> {
           DropdownButtonFormField<String>(
             initialValue: _personId,
             decoration: _decoration(context),
-            items: [for (final m in widget.members) DropdownMenuItem(value: m.id, child: Text(m.name))],
+            items: [for (final m in widget.members) DropdownMenuItem(value: m.id, child: MemberDropdownItem(name: m.name, photoUrl: m.photoUrl))],
             onChanged: (v) => setState(() => _personId = v),
             validator: (v) => v == null ? context.local.selectMember : null,
           ),

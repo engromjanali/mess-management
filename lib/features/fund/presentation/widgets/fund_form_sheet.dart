@@ -264,13 +264,15 @@ class _Segment extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
+          height: Dimensions.buttonHeight,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
             border: Border.all(color: selected ? accent : colors.borderColor, width: selected ? 1.4 : 1),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Icon(icon, size: Dimensions.iconSizeSmall, color: selected ? accent : colors.textSecondaryColor),
               const SizedBox(width: Dimensions.paddingSizeExtraSmall),

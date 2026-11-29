@@ -35,6 +35,7 @@ class _StatRowScrollArrowsState extends State<StatRowScrollArrows> {
   void initState() {
     super.initState();
     widget.controller.addListener(_onScroll);
+    _evaluate();
   }
 
   @override
@@ -43,6 +44,7 @@ class _StatRowScrollArrowsState extends State<StatRowScrollArrows> {
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_onScroll);
       widget.controller.addListener(_onScroll);
+      _evaluate();
     }
   }
 
@@ -52,7 +54,12 @@ class _StatRowScrollArrowsState extends State<StatRowScrollArrows> {
     super.dispose();
   }
 
-  void _onScroll() {
+  void _onScroll() => _evaluate();
+
+  /// The controller only notifies on offset changes, never when a position
+  /// first attaches with its content dimensions — so this also runs post-frame
+  /// on init to resolve the initial enabled/disabled states.
+  void _evaluate() {
     void refresh() {
       if (!mounted) return;
       final back = _canScrollBack;

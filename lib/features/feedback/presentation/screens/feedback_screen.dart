@@ -728,7 +728,7 @@ class _FeedbackCardState extends State<_FeedbackCard> {
                       onTap: _toggleComments,
                       borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: (Dimensions.buttonHeight - 18) / 2),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [

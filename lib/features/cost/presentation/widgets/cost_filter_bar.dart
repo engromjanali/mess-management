@@ -3,6 +3,7 @@ import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
+import 'package:mess_pilot/core/widgets/member_dropdown_item.dart';
 import 'package:mess_pilot/features/cost/domain/entities/cost_entity.dart';
 import 'package:mess_pilot/features/cost/presentation/widgets/cost_formatters.dart';
 
@@ -175,7 +176,9 @@ class _SelectChip extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
+          height: Dimensions.buttonHeight,
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
             border: Border.all(color: selected ? colors.primaryColor : colors.borderColor, width: selected ? 1.4 : 1),
@@ -226,10 +229,12 @@ class _MemberMenuChip extends StatelessWidget {
       itemBuilder: (context) => [
         PopupMenuItem<String>(value: _allMembers, child: Text(context.local.uiAllMembers)),
         const PopupMenuDivider(),
-        for (final m in members) PopupMenuItem<String>(value: m.id, child: Text(m.name)),
+        for (final m in members) PopupMenuItem<String>(value: m.id, child: MemberDropdownItem(name: m.name, photoUrl: m.photoUrl)),
       ],
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
+        height: Dimensions.buttonHeight,
+        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: colors.primaryColor.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),

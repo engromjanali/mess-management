@@ -2,6 +2,7 @@ import 'package:mess_pilot/core/widgets/app_dialog.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/app_user_avatar.dart';
+import 'package:mess_pilot/core/widgets/member_dropdown_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -230,10 +231,7 @@ class _Filters extends StatelessWidget {
                   for (final m in members)
                     DropdownMenuItem<String?>(
                       value: m.id,
-                      child: Text(
-                        m.name,
-                        style: AppTextStyles.sfProRoundedMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: colors.textPrimaryColor),
-                      ),
+                      child: MemberDropdownItem(name: m.name, photoUrl: m.photoUrl, style: AppTextStyles.sfProRoundedMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: colors.textPrimaryColor)),
                     ),
                 ],
                 onChanged: (v) => bloc.add(MealAdminEvent.selectMember(v)),

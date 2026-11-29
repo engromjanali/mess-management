@@ -41,6 +41,7 @@ class Dimensions {
 
   // Button height (every button in the app uses this)
   static const double buttonHeight = 40.0;
+  static const double buttonHeightSmall = 32.0;
 
   // Web max width
   static const double webMaxWidth = 1200.0;

@@ -40,11 +40,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
 
+    final email = _emailController.text.trim();
     final phone = _phoneController.text.trim();
+    if (email.isEmpty && phone.isEmpty) {
+      context.showErrorSnackBar(context.local.validationEmailOrPhoneRequired);
+      return;
+    }
     context.read<AuthBloc>().add(
       AuthEvent.registerRequested(
         fullName: _nameController.text.trim(),
-        email: _emailController.text.trim(),
+        email: email.isEmpty ? null : email,
         password: _passwordController.text,
         phone: phone.isEmpty ? null : '$_dialCode$phone',
       ),

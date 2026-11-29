@@ -136,8 +136,11 @@ class AuthFooterPrompt extends StatelessWidget {
         ),
         GestureDetector(
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            height: Dimensions.buttonHeight,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
             child: Text(
               actionText,
               style: AppTextStyles.sfProRoundedBold.copyWith(color: colors.primaryColor, fontSize: Dimensions.fontSizeDefault),

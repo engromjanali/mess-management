@@ -27,6 +27,7 @@ class MembershipMenuButton extends StatefulWidget {
     this.maxSeasonChars = 20,
     this.maxWidth = 220,
     this.padding = const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
+    this.child,
     super.key,
   });
 
@@ -39,6 +40,11 @@ class MembershipMenuButton extends StatefulWidget {
   final int maxSeasonChars;
   final double maxWidth;
   final EdgeInsetsGeometry padding;
+
+  /// When provided, replaces the default [MembershipSummaryCard] so callers
+  /// can render their own identity (e.g. the phone app bar) that still opens
+  /// the mess/season switcher.
+  final Widget? child;
 
   @override
   State<MembershipMenuButton> createState() => _MembershipMenuButtonState();
@@ -150,7 +156,9 @@ class _MembershipMenuButtonState extends State<MembershipMenuButton> {
     );
   }
 
-  Widget _card(BuildContext context, String messName, String seasonName, String? imageUrl, bool hasSwitch, bool switching) => MembershipSummaryCard(
+  Widget _card(BuildContext context, String messName, String seasonName, String? imageUrl, bool hasSwitch, bool switching) {
+    if (widget.child != null) return widget.child!;
+    return MembershipSummaryCard(
     messName: messName,
     seasonName: seasonName,
     imageUrl: imageUrl,
@@ -161,6 +169,7 @@ class _MembershipMenuButtonState extends State<MembershipMenuButton> {
     maxWidth: widget.maxWidth,
     onDark: widget.onDark,
   );
+  }
 
   String _subtitle(BuildContext context, MembershipSummaryEntity membership) {
     final role = switch (membership.role) {

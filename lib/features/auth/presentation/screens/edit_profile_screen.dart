@@ -147,7 +147,7 @@ class _EditProfileFormState extends State<_EditProfileForm> {
           context.go(AppRoutes.home);
         }
       },
-      failure: (failure) => context.showErrorSnackBar(failure),
+      failure: (failure) => context.showErrorSnackBar(failure.error),
     );
   }
 

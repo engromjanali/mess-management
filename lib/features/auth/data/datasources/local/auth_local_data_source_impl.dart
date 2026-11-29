@@ -45,7 +45,7 @@ class AuthLocalDataSourceImpl implements AuthDataSource {
   }
 
   @override
-  Future<UserModel> register({required String fullName, required String email, required String password, String? phone}) async {
+  Future<UserModel> register({required String fullName, String? email, required String password, String? phone}) async {
     throw UnimplementedError('Local registration is not supported.');
   }
 

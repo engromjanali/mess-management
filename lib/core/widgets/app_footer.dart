@@ -166,7 +166,7 @@ class _FooterSection extends StatelessWidget {
         for (final link in links)
           TextButton(
             onPressed: () => context.go(link.route),
-            style: TextButton.styleFrom(foregroundColor: AppFooter._mutedTextColor, padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall), minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+            style: TextButton.styleFrom(foregroundColor: AppFooter._mutedTextColor, padding: EdgeInsets.zero, minimumSize: const Size(0, Dimensions.buttonHeight), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
             child: Text(link.label, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
       ],
@@ -187,7 +187,7 @@ class _FooterBottomLink extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: AppFooter._mutedTextColor,
         padding: EdgeInsets.zero,
-        minimumSize: Size.zero,
+        minimumSize: const Size(0, Dimensions.buttonHeight),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
       child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),

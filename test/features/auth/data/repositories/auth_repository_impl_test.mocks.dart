@@ -74,7 +74,7 @@ class MockAuthDataSource extends _i1.Mock implements _i3.AuthDataSource {
   @override
   _i4.Future<_i2.UserModel> register({
     required String? fullName,
-    required String? email,
+    String? email,
     required String? password,
     String? phone,
   }) => (super.noSuchMethod(
