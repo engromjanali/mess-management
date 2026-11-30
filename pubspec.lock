@@ -269,10 +269,10 @@ packages:
     dependency: "direct main"
     description:
       name: date_time_picker_sheet
-      sha256: "34fecfec6bf78ed8fac4ddc5da43f6fde7d649febe75cae4876fbc94669c2bf3"
+      sha256: "120d2dae04f53bb6775d2eb6f314e018ab5684abd0030d17f029d68dd3601f47"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0"
+    version: "0.2.0"
   dbus:
     dependency: transitive
     description:

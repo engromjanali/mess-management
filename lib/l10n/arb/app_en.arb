@@ -1342,5 +1342,11 @@
   "dateTimePickerPastTime": "You can't select a past time.",
   "dateTimePickerEndBeforeStart": "The end must be after the start.",
   "dateTimePickerPreviousYear": "Previous year",
-  "dateTimePickerNextYear": "Next year"
+  "dateTimePickerNextYear": "Next year",
+  "dateTimePickerDateTitle": "Select Date",
+  "dateTimePickerDateRangeTitle": "Select Date Range",
+  "dateTimePickerDateSubtitle": "Choose a date",
+  "dateTimePickerTimeTitle": "Select Time",
+  "dateTimePickerTimeSubtitle": "Choose a time",
+  "dateTimePickerPastDate": "You can't select a past date."
 }

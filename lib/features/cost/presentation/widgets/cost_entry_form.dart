@@ -112,7 +112,7 @@ class _CostEntryFormState extends State<CostEntryForm> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await AppDateTimePicker.pickDateTime(context, initial: _date, firstDate: DateTime(_date.year - 2), lastDate: DateTime(_date.year + 2));
+    final picked = await AppDateTimePicker.pickTime(context, initial: _date);
     if (picked != null) setState(() => _date = picked);
   }
 

@@ -829,5 +829,11 @@
   "dateTimePickerPastTime": "لا يمكنك اختيار وقت في الماضي.",
   "dateTimePickerEndBeforeStart": "يجب أن تكون النهاية بعد البداية.",
   "dateTimePickerPreviousYear": "السنة السابقة",
-  "dateTimePickerNextYear": "السنة التالية"
+  "dateTimePickerNextYear": "السنة التالية",
+  "dateTimePickerDateTitle": "اختر التاريخ",
+  "dateTimePickerDateRangeTitle": "اختر نطاق التاريخ",
+  "dateTimePickerDateSubtitle": "اختر تاريخًا",
+  "dateTimePickerTimeTitle": "اختر الوقت",
+  "dateTimePickerTimeSubtitle": "اختر وقتًا",
+  "dateTimePickerPastDate": "لا يمكنك اختيار تاريخ في الماضي."
 }

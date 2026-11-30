@@ -4,9 +4,7 @@ import 'package:mess_pilot/core/extensions/context_extensions.dart';
 
 /// The app's single entry to the `date_time_picker_sheet` picker: a bottom
 /// sheet on phones, a dialog on wide screens, with the app's translations.
-///
-/// Date-only fields use [showAppDatePicker] / [showAppDateRangePicker]; the
-/// picker still shows its time wheels, and the time is dropped from the result.
+/// Date fields show only the calendar, time fields only the wheels.
 class AppDateTimePicker {
   AppDateTimePicker._();
 
@@ -19,31 +17,43 @@ class AppDateTimePicker {
     return result?.start;
   }
 
-  /// Picks a day between [firstDate] and [lastDate]; the result has no time.
+  /// Picks a day between [firstDate] and [lastDate]; the result is at midnight.
   static Future<DateTime?> pickDate(BuildContext context, {required DateTime initial, required DateTime firstDate, required DateTime lastDate, String? title}) async {
-    final picked = await pickDateTime(context, initial: initial, firstDate: DateUtils.dateOnly(firstDate), lastDate: lastDate, title: title);
-    return picked == null ? null : DateUtils.dateOnly(picked);
+    final first = DateUtils.dateOnly(firstDate);
+    final result = await showDateTimePicker(
+      _root(context),
+      config: DateTimePickerConfig(pickerType: DateTimePickerType.date, initialStart: _clamp(DateUtils.dateOnly(initial), first, lastDate), firstDate: first, lastDate: lastDate, labels: _labels(context, dateTitle: title)),
+    );
+    return result?.start;
   }
 
-  /// Picks a range of days between [firstDate] and [lastDate]; the result has no times.
+  /// Picks a range of days between [firstDate] and [lastDate]; a one-day range is allowed.
   static Future<DateTimeRange?> pickDateRange(BuildContext context, {DateTimeRange? initial, required DateTime firstDate, required DateTime lastDate}) async {
     final first = DateUtils.dateOnly(firstDate);
-    final start = initial == null ? null : _clamp(DateUtils.dateOnly(initial.start), first, lastDate);
-    final end = initial == null ? null : DateUtils.dateOnly(initial.end);
     final result = await showDateTimePicker(
       _root(context),
       config: DateTimePickerConfig(
         mode: DateTimePickerMode.range,
-        initialStart: start,
-        // The end must come after the start, so a one-day range ends late that day.
-        initialEnd: end == null ? null : DateTime(end.year, end.month, end.day, 23, 59),
+        pickerType: DateTimePickerType.date,
+        initialStart: initial == null ? null : _clamp(DateUtils.dateOnly(initial.start), first, lastDate),
+        initialEnd: initial == null ? null : DateUtils.dateOnly(initial.end),
         firstDate: first,
         lastDate: lastDate,
         labels: _labels(context),
       ),
     );
     if (result == null) return null;
-    return DateTimeRange(start: DateUtils.dateOnly(result.start), end: DateUtils.dateOnly(result.end ?? result.start));
+    return DateTimeRange(start: result.start, end: result.end ?? result.start);
+  }
+
+  /// Picks a time on [initial]'s day; the day itself does not change.
+  static Future<DateTime?> pickTime(BuildContext context, {required DateTime initial, String? title}) async {
+    final result = await showDateTimePicker(
+      _root(context),
+      // allowPast: the day can be an old record's date.
+      config: DateTimePickerConfig(pickerType: DateTimePickerType.time, initialStart: initial, allowPast: true, labels: _labels(context, timeTitle: title)),
+    );
+    return result?.start;
   }
 
   // The package has no useRootNavigator option; its root context makes the sheet cover the bottom navigation bar.
@@ -51,7 +61,7 @@ class AppDateTimePicker {
 
   static DateTime _clamp(DateTime value, DateTime first, DateTime last) => value.isBefore(first) ? first : (value.isAfter(last) ? last : value);
 
-  static DateTimePickerLabels _labels(BuildContext context, {String? title}) {
+  static DateTimePickerLabels _labels(BuildContext context, {String? title, String? dateTitle, String? timeTitle}) {
     final local = context.local;
     return DateTimePickerLabels(
       title: title ?? local.dateTimePickerTitle,
@@ -67,6 +77,12 @@ class AppDateTimePicker {
       previousYear: local.dateTimePickerPreviousYear,
       nextYear: local.dateTimePickerNextYear,
       validationFailed: local.actionFailed,
+      dateTitle: dateTitle ?? local.dateTimePickerDateTitle,
+      dateRangeTitle: local.dateTimePickerDateRangeTitle,
+      dateSubtitle: local.dateTimePickerDateSubtitle,
+      timeTitle: timeTitle ?? local.dateTimePickerTimeTitle,
+      timeSubtitle: local.dateTimePickerTimeSubtitle,
+      dateInPast: local.dateTimePickerPastDate,
     );
   }
 }

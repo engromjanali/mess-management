@@ -829,5 +829,11 @@
   "dateTimePickerPastTime": "অতীতের সময় বাছাই করা যাবে না।",
   "dateTimePickerEndBeforeStart": "শেষ সময় শুরুর পরে হতে হবে।",
   "dateTimePickerPreviousYear": "আগের বছর",
-  "dateTimePickerNextYear": "পরের বছর"
+  "dateTimePickerNextYear": "পরের বছর",
+  "dateTimePickerDateTitle": "তারিখ বাছুন",
+  "dateTimePickerDateRangeTitle": "তারিখের পরিসর বাছুন",
+  "dateTimePickerDateSubtitle": "একটি তারিখ বাছুন",
+  "dateTimePickerTimeTitle": "সময় বাছুন",
+  "dateTimePickerTimeSubtitle": "একটি সময় বাছুন",
+  "dateTimePickerPastDate": "অতীতের তারিখ বাছাই করা যাবে না।"
 }
