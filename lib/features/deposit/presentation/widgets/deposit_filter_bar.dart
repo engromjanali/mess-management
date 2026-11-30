@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
@@ -30,7 +31,7 @@ class DepositFilterBar extends StatelessWidget {
   DepositBloc _bloc(BuildContext context) => context.read<DepositBloc>();
 
   Future<void> _pickDay(BuildContext context) async {
-    final picked = await showDatePicker(context: context, locale: const Locale('en'), initialDate: selectedDate, firstDate: DateTime(selectedDate.year - 2), lastDate: DateTime(selectedDate.year + 2));
+    final picked = await AppDateTimePicker.pickDate(context, initial: selectedDate, firstDate: DateTime(selectedDate.year - 2), lastDate: DateTime(selectedDate.year + 2));
     if (picked != null && context.mounted) {
       _bloc(context).add(DepositEvent.selectDate(picked));
     }
@@ -38,7 +39,7 @@ class DepositFilterBar extends StatelessWidget {
 
   Future<void> _pickRange(BuildContext context) async {
     final now = DateTime.now();
-    final picked = await showDateRangePicker(context: context, locale: const Locale('en'), initialDateRange: selectedRange, firstDate: DateTime(now.year - 2), lastDate: DateTime(now.year + 2));
+    final picked = await AppDateTimePicker.pickDateRange(context, initial: selectedRange, firstDate: DateTime(now.year - 2), lastDate: DateTime(now.year + 2));
     if (picked != null && context.mounted) {
       _bloc(context).add(DepositEvent.selectRange(start: picked.start, end: picked.end));
     }

@@ -820,5 +820,14 @@
   "menuSectionMess": "السكن",
   "menuSectionCommunity": "المجتمع",
   "menuSectionSupport": "المساعدة والدعم",
-  "menuSectionLegal": "القانونية"
+  "menuSectionLegal": "القانونية",
+  "dateTimePickerRangeTitle": "اختر البداية والنهاية",
+  "dateTimePickerSubtitle": "اختر التاريخ والوقت",
+  "dateTimePickerStartTime": "وقت البدء",
+  "dateTimePickerEndTime": "وقت الانتهاء",
+  "dateTimePickerNow": "الآن",
+  "dateTimePickerPastTime": "لا يمكنك اختيار وقت في الماضي.",
+  "dateTimePickerEndBeforeStart": "يجب أن تكون النهاية بعد البداية.",
+  "dateTimePickerPreviousYear": "السنة السابقة",
+  "dateTimePickerNextYear": "السنة التالية"
 }

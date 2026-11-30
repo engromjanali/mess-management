@@ -1333,5 +1333,14 @@
   "menuSectionMess": "Mess",
   "menuSectionCommunity": "Community",
   "menuSectionSupport": "Help & support",
-  "menuSectionLegal": "Legal"
+  "menuSectionLegal": "Legal",
+  "dateTimePickerRangeTitle": "Select Start & End",
+  "dateTimePickerSubtitle": "Choose a date and time",
+  "dateTimePickerStartTime": "Start Time",
+  "dateTimePickerEndTime": "End Time",
+  "dateTimePickerNow": "Now",
+  "dateTimePickerPastTime": "You can't select a past time.",
+  "dateTimePickerEndBeforeStart": "The end must be after the start.",
+  "dateTimePickerPreviousYear": "Previous year",
+  "dateTimePickerNextYear": "Next year"
 }

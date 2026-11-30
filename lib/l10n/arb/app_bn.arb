@@ -820,5 +820,14 @@
   "menuSectionMess": "মেস",
   "menuSectionCommunity": "কমিউনিটি",
   "menuSectionSupport": "সহায়তা",
-  "menuSectionLegal": "আইনি"
+  "menuSectionLegal": "আইনি",
+  "dateTimePickerRangeTitle": "শুরু ও শেষ বাছুন",
+  "dateTimePickerSubtitle": "তারিখ ও সময় বাছুন",
+  "dateTimePickerStartTime": "শুরুর সময়",
+  "dateTimePickerEndTime": "শেষের সময়",
+  "dateTimePickerNow": "এখন",
+  "dateTimePickerPastTime": "অতীতের সময় বাছাই করা যাবে না।",
+  "dateTimePickerEndBeforeStart": "শেষ সময় শুরুর পরে হতে হবে।",
+  "dateTimePickerPreviousYear": "আগের বছর",
+  "dateTimePickerNextYear": "পরের বছর"
 }

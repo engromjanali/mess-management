@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
@@ -98,12 +99,7 @@ class _PollFormState extends State<PollForm> {
     if (_lockDate) return;
     final today = DateTime.now();
     final firstDate = DateTime(today.year, today.month, today.day);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _pollDate.isBefore(firstDate) ? firstDate : _pollDate,
-      firstDate: firstDate,
-      lastDate: firstDate.add(const Duration(days: 365)),
-    );
+    final picked = await AppDateTimePicker.pickDate(context, initial: _pollDate.isBefore(firstDate) ? firstDate : _pollDate, firstDate: firstDate, lastDate: firstDate.add(const Duration(days: 365)));
     if (picked != null) setState(() => _pollDate = DateTime(picked.year, picked.month, picked.day));
   }
 

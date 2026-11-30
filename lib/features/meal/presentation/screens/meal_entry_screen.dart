@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
 import 'package:mess_pilot/config/route/app_router.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/main_page_body.dart';
@@ -71,7 +72,7 @@ class _MealEntryViewState extends State<_MealEntryView> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(context: context, locale: const Locale('en'), initialDate: _date, firstDate: DateTime(_date.year - 1), lastDate: DateTime(_date.year + 1, _date.month, _date.day));
+    final picked = await AppDateTimePicker.pickDate(context, initial: _date, firstDate: DateTime(_date.year - 1), lastDate: DateTime(_date.year + 1, _date.month, _date.day));
     if (picked != null && mounted) {
       setState(() => _date = dayOf(picked));
       // Load that day's records from the server.
@@ -172,7 +173,8 @@ class _BodyState extends State<_Body> {
   void didUpdateWidget(covariant _Body oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.date.year != widget.date.year || oldWidget.date.month != widget.date.month || oldWidget.date.day != widget.date.day) {
-      _drafts.clear();
+      // Keep the picked meals when only the day changes; move them to the new day.
+      _drafts.updateAll((_, meal) => MemberMealEntity(memberId: meal.memberId, date: widget.date, breakfast: meal.breakfast, lunch: meal.lunch, dinner: meal.dinner));
     }
   }
 

@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
 import 'package:mess_pilot/core/widgets/app_dialog.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
@@ -190,7 +191,7 @@ class _Filters extends StatelessWidget {
 
   Future<void> _pickDate(BuildContext context) async {
     final now = DateTime.now();
-    final picked = await showDatePicker(context: context, locale: const Locale('en'), initialDate: selectedDate ?? now, firstDate: DateTime(now.year - 1), lastDate: DateTime(now.year + 1, now.month, now.day));
+    final picked = await AppDateTimePicker.pickDate(context, initial: selectedDate ?? now, firstDate: DateTime(now.year - 1), lastDate: DateTime(now.year + 1, now.month, now.day));
     if (picked != null && context.mounted) {
       context.read<MealAdminBloc>().add(MealAdminEvent.selectDate(picked));
     }
