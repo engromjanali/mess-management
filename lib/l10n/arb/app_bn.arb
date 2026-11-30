@@ -798,5 +798,22 @@
   "mealRequestReopenedMessage": "মিলের অনুরোধ পুনরায় খোলা হয়েছে।",
   "mealSummary": "মিল সারসংক্ষেপ",
   "fundSummary": "ফান্ড সারসংক্ষেপ",
-  "validationEmailOrPhoneRequired": "ইমেইল অথবা ফোন নম্বর — অন্তত একটি দিন।"
+  "validationEmailOrPhoneRequired": "ইমেইল অথবা ফোন নম্বর — অন্তত একটি দিন।",
+  "temporary": "সাময়িক",
+  "addTemporaryMember": "সাময়িক সদস্য যোগ করুন",
+  "temporaryMemberNameLabel": "সাময়িক সদস্যের নাম",
+  "temporaryMemberHint": "শুধু নাম দিয়ে একজন সদস্য তৈরি হবে — কোনো অ্যাকাউন্ট লাগবে না। পরে তার মিল, জমা ও খরচ একজন আসল সদস্যের কাছে স্থানান্তর করা যাবে।",
+  "temporaryMemberCreated": "{name} সাময়িক সদস্য হিসেবে যোগ হয়েছেন।",
+  "@temporaryMemberCreated": {"placeholders": {"name": {"type": "String"}}},
+  "transferRecords": "আসল সদস্যের কাছে রেকর্ড স্থানান্তর",
+  "transferRecordsTitle": "{name} এর রেকর্ড স্থানান্তর",
+  "@transferRecordsTitle": {"placeholders": {"name": {"type": "String"}}},
+  "transferTargetsTitle": "একজন আসল সদস্য নির্বাচন করুন",
+  "transferTargetsHint": "এই মেসের যে আসল সদস্যের সাথে {name} এর রেকর্ড একত্রিত হবে, তাকে নির্বাচন করুন।",
+  "@transferTargetsHint": {"placeholders": {"name": {"type": "String"}}},
+  "transferTargetsEmpty": "এখনো কোনো আসল সদস্য এই মেসে যোগ দেয়নি। রেকর্ড স্থানান্তরের আগে তাকে মেসে যোগ দিতে হবে।",
+  "transferRecordsConfirm": "{name} এর সব মৌসুমের সব মিল, জমা ও খরচ {target} এর কাছে চলে যাবে এবং সাময়িক সদস্য মুছে যাবে। এটি ফেরানো যাবে না।",
+  "@transferRecordsConfirm": {"placeholders": {"name": {"type": "String"}, "target": {"type": "String"}}},
+  "transferRecordsDone": "রেকর্ড {target} এর কাছে স্থানান্তর হয়েছে।",
+  "@transferRecordsDone": {"placeholders": {"target": {"type": "String"}}}
 }

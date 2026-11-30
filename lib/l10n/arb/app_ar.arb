@@ -798,5 +798,22 @@
   "mealRequestReopenedMessage": "تم إعادة فتح طلب الوجبة.",
   "mealSummary": "ملخص الوجبات",
   "fundSummary": "ملخص الصندوق",
-  "validationEmailOrPhoneRequired": "أدخل البريد الإلكتروني أو رقم الهاتف — على الأقل واحد منهما."
+  "validationEmailOrPhoneRequired": "أدخل البريد الإلكتروني أو رقم الهاتف — على الأقل واحد منهما.",
+  "temporary": "مؤقت",
+  "addTemporaryMember": "إضافة عضو مؤقت",
+  "temporaryMemberNameLabel": "اسم العضو المؤقت",
+  "temporaryMemberHint": "يتم إنشاء عضو بالاسم فقط — لا حاجة لحساب. يمكن لاحقًا نقل وجباته وإيداعاته ومصروفاته إلى عضو حقيقي.",
+  "temporaryMemberCreated": "تمت إضافة {name} كعضو مؤقت.",
+  "@temporaryMemberCreated": {"placeholders": {"name": {"type": "String"}}},
+  "transferRecords": "نقل السجلات إلى عضو حقيقي",
+  "transferRecordsTitle": "نقل سجلات {name}",
+  "@transferRecordsTitle": {"placeholders": {"name": {"type": "String"}}},
+  "transferTargetsTitle": "اختر عضوًا حقيقيًا",
+  "transferTargetsHint": "اختر العضو الحقيقي في هذا المسعى الذي ستُدمج سجلاته مع سجلات {name}.",
+  "@transferTargetsHint": {"placeholders": {"name": {"type": "String"}}},
+  "transferTargetsEmpty": "لم ينضم أي عضو حقيقي إلى هذا المسعى بعد. يجب أن ينضم إلى المسعى قبل نقل السجلات.",
+  "transferRecordsConfirm": "ستُنقل جميع وجبات {name} وإيداعاته ومصروفاته في كل المواسم إلى {target}، وسيُحذف العضو المؤقت. لا يمكن التراجع عن ذلك.",
+  "@transferRecordsConfirm": {"placeholders": {"name": {"type": "String"}, "target": {"type": "String"}}},
+  "transferRecordsDone": "تم نقل السجلات إلى {target}.",
+  "@transferRecordsDone": {"placeholders": {"target": {"type": "String"}}}
 }

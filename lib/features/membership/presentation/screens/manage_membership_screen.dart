@@ -374,12 +374,14 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
   }
 
   /// The actions the signed-in [myRole] may take on [member]; the backend
-  /// enforces the same rules.
+  /// enforces the same rules. A temporary member can only have its records
+  /// transferred to a real member (or be disabled).
   List<MemberAction> _actionsFor(Map<String, dynamic> member, {required String? myRole, required bool isMe}) {
     if (isMe || myRole == null) return const [];
     final role = member['role'] as String? ?? 'member';
     if (role == 'manager' || member['state'] == 'left') return const [];
     if (member['disabled'] == true) return const [MemberAction.enable];
+    if (member['temporary'] == true) return const [MemberAction.transferRecords, MemberAction.disable];
     return [
       if (myRole == 'manager') ...[
         if (role == 'acting_manager') MemberAction.removeActingManager else MemberAction.makeActingManager,
@@ -396,6 +398,9 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
     final isActing = member['role'] == 'acting_manager';
     final currentActing = _members.where((m) => m['role'] == 'acting_manager' && m['state'] != 'left').firstOrNull;
 
+    // Temp member: pick a real member of the mess, then confirm the transfer.
+    if (action == MemberAction.transferRecords) return _transferRecords(member);
+
     if (action != MemberAction.enable) {
       final (title, body, confirmLabel) = switch (action) {
         MemberAction.disable => (local.disableMemberTitle(name), [local.disableMemberConfirm, if (isActing) local.disableActingManagerNote].join(' '), local.disable),
@@ -406,7 +411,7 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
         ),
         MemberAction.removeActingManager => (local.removeActingManagerTitle(name), local.removeActingManagerConfirm, local.remove),
         MemberAction.makePrimaryManager => (local.transferOwnershipTitle(name), local.transferOwnershipConfirm, local.transfer),
-        MemberAction.enable => ('', '', ''),
+        MemberAction.enable || MemberAction.transferRecords => ('', '', ''),
       };
       final destructive = action == MemberAction.disable || action == MemberAction.makePrimaryManager;
       final confirmed = await showAppConfirmDialog(
@@ -428,6 +433,7 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
         MemberAction.makeActingManager => local.actingManagerAssigned(name),
         MemberAction.removeActingManager => local.actingManagerRemoved(name),
         MemberAction.makePrimaryManager => local.ownershipTransferred(name),
+        MemberAction.transferRecords => '',
       };
       await switch (action) {
         MemberAction.disable => _service.disableMember(membershipId),
@@ -435,6 +441,7 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
         MemberAction.makeActingManager => _service.makeActingManager(membershipId),
         MemberAction.removeActingManager => _service.removeActingManager(membershipId),
         MemberAction.makePrimaryManager => _service.transferOwnership(membershipId),
+        MemberAction.transferRecords => Future.value(),
       };
       if (!mounted) return;
       context.showSuccessSnackBar(success);
@@ -445,6 +452,90 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
         context.go(AppRoutes.home);
         return;
       }
+      // Keep the row's spinner until the list shows the change.
+      final members = await _service.getManagerMembers(includeDisabled: true, includeLeft: true);
+      if (mounted) setState(() => _members = members);
+    } catch (e) {
+      if (mounted) context.showErrorSnackBar(e);
+    } finally {
+      if (mounted) setState(() => _busyMembershipId = null);
+    }
+  }
+
+  /// Asks the temporary member's name, which running season they join, then
+  /// creates the stub account.
+  Future<void> _addTemporaryMember() async {
+    final local = context.local;
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => const _TemporaryMemberDialog(),
+    );
+    if (name == null || !mounted) return;
+    final seasonId = await showSeasonPickerDialog(
+      context,
+      title: local.addTemporaryMember,
+      message: local.chooseSeasonToJoin(name),
+      confirmLabel: local.add,
+      seasons: _runningSeasons,
+      initialSeasonId: _seasons?.currentSeasonId,
+    );
+    if (seasonId == null || !mounted) return;
+
+    setState(() => _busyMembershipId = -1);
+    try {
+      await _service.createTemporaryMember(name, seasonId: seasonId);
+      if (mounted) context.showSuccessSnackBar(local.temporaryMemberCreated(name));
+      await _load();
+    } catch (e) {
+      if (mounted) context.showErrorSnackBar(e);
+    } finally {
+      if (mounted) setState(() => _busyMembershipId = null);
+    }
+  }
+
+  /// Moves every meal, deposit and cost of the temporary [member] to a real
+  /// member of the mess, across all seasons, and removes the temporary member.
+  Future<void> _transferRecords(Map<String, dynamic> member) async {
+    final local = context.local;
+    final name = member['name'] as String? ?? local.member;
+    final membershipId = member['membership_id'] as int;
+
+    var targets = const <Map<String, dynamic>>[];
+    setState(() => _busyMembershipId = membershipId);
+    try {
+      targets = await _service.getTransferTargets();
+    } catch (e) {
+      if (mounted) context.showErrorSnackBar(e);
+      return;
+    } finally {
+      if (mounted) setState(() => _busyMembershipId = null);
+    }
+    if (!mounted) return;
+    if (targets.isEmpty) {
+      context.showAlertSnackBar(local.transferTargetsEmpty);
+      return;
+    }
+
+    final target = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (_) => _TransferTargetDialog(memberName: name, targets: targets),
+    );
+    if (target == null || !mounted) return;
+    final targetName = target['name'] as String? ?? local.member;
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: local.transferRecordsTitle(name),
+      message: local.transferRecordsConfirm(name, targetName),
+      confirmLabel: local.transfer,
+      icon: Icons.move_up_rounded,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    setState(() => _busyMembershipId = membershipId);
+    try {
+      final message = await _service.transferRecords(membershipId, target['id'] as String);
+      if (mounted) context.showSuccessSnackBar(message.isNotEmpty ? message : local.transferRecordsDone(targetName));
       // Keep the row's spinner until the list shows the change.
       final members = await _service.getManagerMembers(includeDisabled: true, includeLeft: true);
       if (mounted) setState(() => _members = members);
@@ -754,6 +845,7 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
                                     role: member['role'] as String? ?? 'member',
                                     disabled: member['disabled'] == true,
                                     left: member['state'] == 'left',
+                                    temporary: member['temporary'] == true,
                                     isMe: isMe,
                                     actions: _actionsFor(member, myRole: myRole, isMe: isMe),
                                     busy: _busyMembershipId == member['membership_id'],
@@ -763,6 +855,11 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
                                 },
                               ),
                             ],
+                          const SizedBox(height: Dimensions.paddingSizeSmall),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: OutlinedButton.icon(onPressed: _addTemporaryMember, icon: const Icon(Icons.person_add_alt_rounded), label: Text(context.local.addTemporaryMember)),
+                          ),
                         ],
                       ),
                     ),
@@ -963,6 +1060,7 @@ String _statusLabel(BuildContext context, String status) => switch (status) {
   'disabled' => context.local.disabled,
   'left' => context.local.membershipLeft,
   'expired' => context.local.statusExpired,
+  'temporary' => context.local.temporary,
   _ => status,
 };
 
@@ -1076,6 +1174,132 @@ class _CopyValue extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Asks the name of the temporary member to add; confirms with the trimmed
+/// name (or `null` when dismissed).
+class _TemporaryMemberDialog extends StatefulWidget {
+  const _TemporaryMemberDialog();
+
+  @override
+  State<_TemporaryMemberDialog> createState() => _TemporaryMemberDialogState();
+}
+
+class _TemporaryMemberDialogState extends State<_TemporaryMemberDialog> {
+  final _nameController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final local = context.local;
+    final colors = context.customThemeColors;
+    return AppDialog(
+      icon: Icons.person_add_alt_rounded,
+      title: local.addTemporaryMember,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _nameController,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            maxLength: 150,
+            decoration: InputDecoration(labelText: local.temporaryMemberNameLabel),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+          Text(local.temporaryMemberHint, style: AppTextStyles.sfProRoundedRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.textSecondaryColor)),
+        ],
+      ),
+      actions: [
+        AppDialogAction(label: local.cancel, style: AppDialogActionStyle.secondary, onPressed: (dialogContext) => Navigator.of(dialogContext).pop()),
+        AppDialogAction(
+          label: local.add,
+          onPressed: _nameController.text.trim().isEmpty ? null : (dialogContext) => Navigator.of(dialogContext).pop(_nameController.text.trim()),
+        ),
+      ],
+    );
+  }
+}
+
+/// Lets the manager pick the real member that a temporary member's records
+/// move to; confirms with the chosen target (or `null` when dismissed).
+class _TransferTargetDialog extends StatefulWidget {
+  const _TransferTargetDialog({required this.memberName, required this.targets});
+
+  /// The temporary member whose records are transferred.
+  final String memberName;
+  final List<Map<String, dynamic>> targets;
+
+  @override
+  State<_TransferTargetDialog> createState() => _TransferTargetDialogState();
+}
+
+class _TransferTargetDialogState extends State<_TransferTargetDialog> {
+  Map<String, dynamic>? _selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final local = context.local;
+    final colors = context.customThemeColors;
+    return AppDialog(
+      icon: Icons.move_up_rounded,
+      title: local.transferTargetsTitle,
+      message: local.transferTargetsHint(widget.memberName),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 360),
+        child: ListView.builder(
+          shrinkWrap: true,
+          itemCount: widget.targets.length,
+          itemBuilder: (context, index) {
+            final target = widget.targets[index];
+            final selected = _selected == target;
+            final seasons = (target['memberships'] as List<dynamic>? ?? []).map((membership) => membership is Map<String, dynamic> ? membership['season_name'] as String? ?? '' : '').where((name) => name.isNotEmpty).join(' · ');
+            return Padding(
+              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+              child: Material(
+                color: selected ? colors.primaryColor.withValues(alpha: 0.06) : Colors.transparent,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusLarge), side: BorderSide(color: selected ? colors.primaryColor.withValues(alpha: 0.5) : colors.borderColor)),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => setState(() => _selected = target),
+                  child: Padding(
+                    padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                    child: Row(
+                      children: [
+                        AppUserAvatar(name: target['name'] as String? ?? '', photoUrl: target['photo'] as String?, radius: 20),
+                        const SizedBox(width: Dimensions.paddingSizeDefault),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(target['name'] as String? ?? local.member, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedSemiBold.copyWith(fontSize: Dimensions.fontSizeDefault)),
+                              Text(seasons, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.textHintColor)),
+                            ],
+                          ),
+                        ),
+                        if (selected) Icon(Icons.check_circle_rounded, color: colors.primaryColor),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+      actions: [
+        AppDialogAction(label: local.cancel, style: AppDialogActionStyle.secondary, onPressed: (dialogContext) => Navigator.of(dialogContext).pop()),
+        AppDialogAction(label: local.transfer, onPressed: _selected == null ? null : (dialogContext) => Navigator.of(dialogContext).pop(_selected)),
+      ],
     );
   }
 }

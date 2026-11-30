@@ -1311,5 +1311,22 @@
   "mealRequestReopenedMessage": "Meal request reopened.",
   "mealSummary": "Meal summary",
   "fundSummary": "Fund summary",
-  "validationEmailOrPhoneRequired": "Enter at least one of email or phone."
+  "validationEmailOrPhoneRequired": "Enter at least one of email or phone.",
+  "temporary": "Temporary",
+  "addTemporaryMember": "Add temporary member",
+  "temporaryMemberNameLabel": "Temporary member's name",
+  "temporaryMemberHint": "Creates a member with just a name — no account needed. Their meals, deposits and costs can be transferred to a real member later.",
+  "temporaryMemberCreated": "{name} was added as a temporary member.",
+  "@temporaryMemberCreated": {"placeholders": {"name": {"type": "String"}}},
+  "transferRecords": "Transfer records to a real member",
+  "transferRecordsTitle": "Transfer {name}'s records",
+  "@transferRecordsTitle": {"placeholders": {"name": {"type": "String"}}},
+  "transferTargetsTitle": "Select a real member",
+  "transferTargetsHint": "Pick the real member of this mess whose records will be merged with {name}'s.",
+  "@transferTargetsHint": {"placeholders": {"name": {"type": "String"}}},
+  "transferTargetsEmpty": "No real member has joined this mess yet. They must join the mess before the records can be transferred.",
+  "transferRecordsConfirm": "All meals, deposits and costs of {name} in every season will be moved to {target}, and the temporary member will be removed. This cannot be undone.",
+  "@transferRecordsConfirm": {"placeholders": {"name": {"type": "String"}, "target": {"type": "String"}}},
+  "transferRecordsDone": "Records transferred to {target}.",
+  "@transferRecordsDone": {"placeholders": {"target": {"type": "String"}}}
 }

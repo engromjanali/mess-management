@@ -6,7 +6,7 @@ import 'package:mess_pilot/core/widgets/app_user_avatar.dart';
 import 'package:mess_pilot/features/membership/presentation/widgets/mess_formatters.dart';
 
 /// What a manager can do to a member from the members list.
-enum MemberAction { makeActingManager, removeActingManager, makePrimaryManager, disable, enable }
+enum MemberAction { makeActingManager, removeActingManager, makePrimaryManager, disable, enable, transferRecords }
 
 /// One member in the manager's list: identity, role / disabled badges and a
 /// menu with the [actions] the caller may take. While [busy] the menu becomes
@@ -23,6 +23,7 @@ class ManagedMemberTile extends StatelessWidget {
     required this.busy,
     required this.onAction,
     this.left = false,
+    this.temporary = false,
     this.photoUrl,
     super.key,
   });
@@ -38,6 +39,9 @@ class ManagedMemberTile extends StatelessWidget {
 
   /// Left this season; shown dimmed with a "Left" badge.
   final bool left;
+
+  /// A stub account the manager added with just a name.
+  final bool temporary;
   final bool isMe;
   final List<MemberAction> actions;
   final bool busy;
@@ -81,6 +85,7 @@ class ManagedMemberTile extends StatelessWidget {
                   children: [
                     if (isMe) _Badge(label: context.local.you, color: colors.successColor),
                     if (role != 'member') _Badge(label: MessFormatters.role(context, role), color: accent),
+                    if (temporary) _Badge(label: context.local.temporary, color: colors.warningColor),
                     if (disabled) _Badge(label: context.local.disabled, color: colors.errorColor),
                     if (left) _Badge(label: context.local.membershipLeft, color: colors.textHintColor),
                   ],
@@ -114,6 +119,7 @@ class ManagedMemberTile extends StatelessWidget {
       MemberAction.makePrimaryManager => (Icons.workspace_premium_rounded, context.local.makePrimaryManager, colors.primaryColor),
       MemberAction.disable => (Icons.block_rounded, context.local.disableMember, colors.errorColor),
       MemberAction.enable => (Icons.check_circle_rounded, context.local.enableMember, colors.successColor),
+      MemberAction.transferRecords => (Icons.move_up_rounded, context.local.transferRecords, colors.primaryColor),
     };
     return PopupMenuItem<MemberAction>(
       value: action,
