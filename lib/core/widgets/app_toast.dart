@@ -5,8 +5,8 @@ import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:mess_pilot/core/widgets/app_snackbar_content.dart';
 import 'package:flutter/material.dart';
 
-/// A message toast: on phones and tablets [_edgeOffset] above the bottom edge,
-/// on desktop in the top-right corner.
+/// A message toast: on phones and tablets [_bottomOffset] above the bottom edge,
+/// on desktop in the top-right corner, [_topOffset] below the top edge.
 class AppToast extends StatefulWidget {
   const AppToast({required this.message, required this.icon, required this.color, required this.duration, required this.onDismiss, required this.onDispose, super.key});
 
@@ -18,8 +18,11 @@ class AppToast extends StatefulWidget {
   final VoidCallback onDispose;
   static OverlayEntry? _entry;
 
-  /// Distance of the toast from the bottom edge (phones, tablets) or top edge (desktop).
-  static const double _edgeOffset = 100;
+  /// Distance of the toast above the bottom edge on phones and tablets.
+  static const double _bottomOffset = 90;
+
+  /// Distance of the toast below the top edge on desktop.
+  static const double _topOffset = 100;
 
   static void dismiss() {
     final entry = _entry;
@@ -71,8 +74,8 @@ class _AppToastState extends State<AppToast> with SingleTickerProviderStateMixin
     final desktop = ResponsiveHelper.isDesktop(context);
     final width = (media.size.width - media.padding.horizontal - 32).clamp(0.0, desktop ? 480.0 : 560.0);
     return Positioned(
-      top: desktop ? media.padding.top + AppToast._edgeOffset : null,
-      bottom: desktop ? null : media.viewInsets.bottom + media.viewPadding.bottom + AppToast._edgeOffset,
+      top: desktop ? media.padding.top + AppToast._topOffset : null,
+      bottom: desktop ? null : media.viewInsets.bottom + media.viewPadding.bottom + AppToast._bottomOffset,
       right: desktop ? media.padding.right + 16 : (media.size.width - width) / 2,
       width: width,
       child: SlideTransition(
