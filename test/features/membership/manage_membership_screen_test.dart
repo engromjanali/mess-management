@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_pilot/config/theme/app_theme.dart';
 import 'package:mess_pilot/core/di/injection.dart';
 import 'package:mess_pilot/core/network/api_client.dart';
+import 'package:mess_pilot/core/role/role_cubit.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_event.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_state.dart';
@@ -50,9 +51,12 @@ void main() {
     addTearDown(() => getIt.reset());
 
     for (final language in ['en', 'bn', 'ar']) {
-      await tester.pumpWidget(BlocProvider<AuthBloc>(
+      await tester.pumpWidget(MultiBlocProvider(
         key: ValueKey(language),
-        create: (_) => _AuthBloc(),
+        providers: [
+          BlocProvider<AuthBloc>(create: (_) => _AuthBloc()),
+          BlocProvider(create: (context) => RoleCubit(context.read<AuthBloc>())),
+        ],
         child: MaterialApp(
           theme: AppTheme.light,
           locale: Locale(language),

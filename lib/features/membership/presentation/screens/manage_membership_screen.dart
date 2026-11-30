@@ -10,6 +10,7 @@ import 'package:mess_pilot/core/di/injection.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/extensions/overly_extensions.dart';
 import 'package:mess_pilot/core/network/api_client.dart';
+import 'package:mess_pilot/core/role/role_cubit.dart';
 import 'package:mess_pilot/core/usecase/usecase.dart';
 import 'package:mess_pilot/core/widgets/code_picker_widget.dart';
 import 'package:mess_pilot/core/widgets/home_back_button.dart';
@@ -21,6 +22,7 @@ import 'package:mess_pilot/features/membership/domain/entities/membership_status
 import 'package:mess_pilot/features/home/presentation/widgets/main_page_body.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer.dart';
 import 'package:mess_pilot/features/membership/presentation/widgets/managed_member_tile.dart';
+import 'package:mess_pilot/features/membership/presentation/widgets/temporary_member_banner.dart';
 import 'package:mess_pilot/features/membership/presentation/widgets/mess_avatar.dart';
 import 'package:mess_pilot/features/membership/presentation/widgets/mess_formatters.dart';
 import 'package:mess_pilot/features/membership/presentation/widgets/mess_item_tile.dart';
@@ -85,7 +87,12 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
   bool _sendingInvite = false;
 
   /// The mess side shows for the manager / acting manager of the current membership.
-  bool get _canManage => const {'manager', 'acting_manager'}.contains(_status?.current?.role);
+  /// Until the status arrives, the role from the signed-in profile decides, so
+  /// the manager's tabs show right away instead of popping in after the load.
+  bool get _canManage {
+    final status = _status;
+    return status == null ? context.read<RoleCubit>().state.canManage : const {'manager', 'acting_manager'}.contains(status.current?.role);
+  }
 
   List<SeasonEntity> get _runningSeasons => [...?_seasons?.seasons.where((season) => season.status == SeasonStatus.running)];
 
@@ -555,8 +562,8 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
     final showWebAppBar = MainPageBody.showWebAppBar(context);
     final membershipsByMess = _membershipsByMess;
     final selectedMemberships = membershipsByMess[_selectedMembershipMessId] ?? const <MembershipSummaryEntity>[];
-    /// Shown as "Label (n)" for the sections that have one.
-    final counts = <_ManagementSection, int>{
+    /// Shown as "Label (n)" for the sections that have one, once the numbers are loaded.
+    final counts = _status == null ? const <_ManagementSection, int>{} : <_ManagementSection, int>{
       _ManagementSection.memberships: membershipsByMess.length,
       _ManagementSection.invitations: _status?.invites.where((invite) => invite.status == 'pending').length ?? 0,
       _ManagementSection.requests: _status?.pendingRequests.length ?? 0,
@@ -654,7 +661,9 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
                         children: [
                           _filterField(_ManagementSection.invitations),
                           const SizedBox(height: Dimensions.paddingSizeLarge),
-                          if ((_status?.invites ?? const []).isEmpty)
+                          if (_status == null)
+                            const Center(child: AppLoader())
+                          else if ((_status?.invites ?? const []).isEmpty)
                             AppEmptyState(title: context.local.noInvitationsForYou, icon: Icons.mail_outline_rounded)
                           else if (!_status!.invites.any((invite) => _matchesFilter(_ManagementSection.invitations, invite.status)))
                             AppEmptyState(title: context.local.noMatchingRecords, icon: Icons.search_off_rounded)
@@ -687,7 +696,9 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
                         children: [
                           _filterField(_ManagementSection.requests),
                           const SizedBox(height: Dimensions.paddingSizeLarge),
-                          if ((_status?.joinRequests ?? const []).isEmpty)
+                          if (_status == null)
+                            const Center(child: AppLoader())
+                          else if ((_status?.joinRequests ?? const []).isEmpty)
                             AppEmptyState(title: context.local.noJoinRequestsSent, icon: Icons.person_add_alt_rounded)
                           else if (!_status!.joinRequests.any((request) => _matchesFilter(_ManagementSection.requests, request.status)))
                             AppEmptyState(title: context.local.noMatchingRecords, icon: Icons.search_off_rounded)
@@ -825,6 +836,8 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          TemporaryMemberBanner(onAdd: _addTemporaryMember),
+                          const SizedBox(height: Dimensions.paddingSizeLarge),
                           _filterField(_ManagementSection.members),
                           const SizedBox(height: Dimensions.paddingSizeLarge),
                           if (_loading)
@@ -855,11 +868,6 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
                                 },
                               ),
                             ],
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: OutlinedButton.icon(onPressed: _addTemporaryMember, icon: const Icon(Icons.person_add_alt_rounded), label: Text(context.local.addTemporaryMember)),
-                          ),
                         ],
                       ),
                     ),
