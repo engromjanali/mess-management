@@ -1,0 +1,97 @@
+import 'dart:async';
+
+import 'package:mess_pilot/core/extensions/context_extensions.dart';
+import 'package:mess_pilot/core/helpers/responsive_helper.dart';
+import 'package:mess_pilot/core/widgets/app_snackbar_content.dart';
+import 'package:flutter/material.dart';
+
+/// A message toast shown at the bottom of the screen, [_bottomOffset] above its edge.
+class AppToast extends StatefulWidget {
+  const AppToast({required this.message, required this.icon, required this.color, required this.duration, required this.onDismiss, required this.onDispose, super.key});
+
+  final String message;
+  final IconData icon;
+  final Color color;
+  final Duration duration;
+  final VoidCallback onDismiss;
+  final VoidCallback onDispose;
+  static OverlayEntry? _entry;
+
+  /// Distance of the toast above the bottom of the screen.
+  static const double _bottomOffset = 100;
+
+  static void dismiss() {
+    final entry = _entry;
+    _entry = null;
+    entry?.remove();
+    entry?.dispose();
+  }
+
+  static void show(BuildContext context, {required String message, required IconData icon, required Color color, required Duration duration}) {
+    dismiss();
+    late final OverlayEntry entry;
+    entry = OverlayEntry(builder: (context) => AppToast(
+      message: message, icon: icon, color: color, duration: duration,
+      onDismiss: () { if (identical(_entry, entry)) dismiss(); },
+      onDispose: () { if (identical(_entry, entry)) _entry = null; },
+    ));
+    _entry = entry;
+    Overlay.of(context, rootOverlay: true).insert(entry);
+  }
+
+  @override
+  State<AppToast> createState() => _AppToastState();
+}
+
+class _AppToastState extends State<AppToast> with SingleTickerProviderStateMixin {
+  late final Timer _timer;
+  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 350));
+  late final Animation<Offset> _slide = Tween<Offset>(begin: const Offset(0, 2.5), end: Offset.zero).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+  late final Animation<double> _fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(widget.duration, widget.onDismiss);
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    _controller.dispose();
+    widget.onDispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final desktop = ResponsiveHelper.isDesktop(context);
+    final width = (media.size.width - media.padding.horizontal - 32).clamp(0.0, desktop ? 480.0 : 560.0);
+    return Positioned(
+      bottom: media.viewInsets.bottom + media.viewPadding.bottom + AppToast._bottomOffset,
+      right: desktop ? media.padding.right + 16 : (media.size.width - width) / 2,
+      width: width,
+      child: SlideTransition(
+        position: _slide,
+        child: FadeTransition(
+          opacity: _fade,
+          child: Semantics(
+            liveRegion: true,
+            child: Material(
+              color: context.customThemeColors.surfaceColor,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: BorderSide(color: context.customThemeColors.borderColor)),
+              clipBehavior: Clip.antiAlias,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: AppSnackbarContent(message: widget.message, icon: widget.icon, color: widget.color, onDismiss: widget.onDismiss),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
