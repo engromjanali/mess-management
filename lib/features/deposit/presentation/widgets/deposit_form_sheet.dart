@@ -69,7 +69,7 @@ class _DepositFormState extends State<DepositForm> {
     _memberId = existing?.memberId ?? (widget.members.isNotEmpty ? widget.members.first.id : null);
     _type = existing?.type ?? DepositType.credit;
     _date = existing?.date ?? DateTime.now();
-    _amountController = TextEditingController(text: existing != null ? DepositFormatters.taka(existing.absoluteAmount).replaceAll('৳', '') : '');
+    _amountController = TextEditingController(text: existing != null ? DepositFormatters.plainAmount(existing.absoluteAmount) : '');
     _noteController = TextEditingController(text: existing?.note ?? '');
   }
 

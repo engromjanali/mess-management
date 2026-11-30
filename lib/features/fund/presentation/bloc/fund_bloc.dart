@@ -25,6 +25,9 @@ class FundBloc extends Bloc<FundEvent, FundState> {
   FundDateFilter _dateFilter = FundDateFilter.allTime;
   DateTime _selectedDate = DateTime.now();
   DateTimeRange? _selectedRange;
+  // Bumped by every reload; a response whose number is no longer current is dropped,
+  // so a slow earlier filter can't overwrite the list of a newer one.
+  int _reloadRequest = 0;
 
   FundBloc(this._getAllFunds, this._getFundsByDate, this._getFundsInRange, this._addFund, this._updateFund, this._deleteFund) : super(const FundState.initial()) {
     on<FundStarted>(_onStarted);
@@ -82,6 +85,7 @@ class FundBloc extends Bloc<FundEvent, FundState> {
 
   /// Loads funds for the current date scope and emits a loaded state.
   Future<void> _reload(Emitter<FundState> emit) async {
+    final request = ++_reloadRequest;
     final Result<List<FundEntity>> result;
     switch (_dateFilter) {
       case FundDateFilter.allTime:
@@ -92,6 +96,7 @@ class FundBloc extends Bloc<FundEvent, FundState> {
         final range = _selectedRange;
         result = range == null ? await _getAllFunds(const NoParams()) : await _getFundsInRange(FundRangeParams(start: range.start, end: range.end));
     }
+    if (request != _reloadRequest) return; // A newer filter or mutation took over.
 
     result.when(success: (s) => emit(_loaded(s.data)), failure: (f) => emit(FundState.error(f.error.toString())));
   }
