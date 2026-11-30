@@ -8,9 +8,10 @@ import 'package:mess_pilot/features/settings/presentation/bloc/theme/theme_event
 import 'package:mess_pilot/features/settings/presentation/screens/settings_screen.dart';
 import 'package:mess_pilot/features/settings/presentation/widgets/language_selection_overlay.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 // Manual Mock ThemeBloc
 class MockThemeBloc extends Bloc<ThemeEvent, ThemeState> implements ThemeBloc {
@@ -51,7 +52,7 @@ void main() {
         BlocProvider<LocalizationBloc>.value(value: mockLocalizationBloc),
       ],
       child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppConstants.languages.map((e) => Locale(e.code)).toList(),
         locale: const Locale('en'),
         theme: ThemeData(

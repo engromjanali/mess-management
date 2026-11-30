@@ -1,6 +1,6 @@
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/core/extensions/screen_matres_extensions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ResponsiveHelper {

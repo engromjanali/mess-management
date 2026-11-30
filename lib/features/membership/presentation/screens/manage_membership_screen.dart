@@ -29,7 +29,7 @@ import 'package:mess_pilot/features/membership/presentation/widgets/season_picke
 import 'package:mess_pilot/features/season/domain/entities/season_entity.dart';
 import 'package:mess_pilot/features/season/domain/entities/season_overview_entity.dart';
 import 'package:mess_pilot/features/season/domain/usecases/season_usecases.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';

@@ -50,12 +50,12 @@ class AuthLocalDataSourceImpl implements AuthDataSource {
   }
 
   @override
-  Future<void> forgotPassword({required String email}) async {
+  Future<void> forgotPassword({required String identifier}) async {
     throw UnimplementedError('Local forgotPassword is not supported.');
   }
 
   @override
-  Future<void> resetPassword({required String email, required String otp, required String password}) async {
+  Future<void> resetPassword({required String identifier, required String otp, required String password}) async {
     throw UnimplementedError('Local resetPassword is not supported.');
   }
 

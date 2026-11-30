@@ -1,5 +1,5 @@
 import 'package:mess_pilot/core/assets/fonts.gen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/theme/custom_theme_colors.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 

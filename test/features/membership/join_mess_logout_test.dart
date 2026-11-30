@@ -17,11 +17,12 @@ import 'package:mess_pilot/features/auth/presentation/bloc/auth_state.dart';
 import 'package:mess_pilot/features/membership/presentation/screens/join_mess_screen.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 class _AuthRepository implements AuthRepository {
   int logoutCalls = 0;
@@ -92,7 +93,7 @@ void main() {
       value: authBloc,
       child: MaterialApp.router(
         theme: AppTheme.light,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: testRouter,
         builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)), child: child!),

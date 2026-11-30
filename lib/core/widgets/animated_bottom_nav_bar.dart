@@ -1,5 +1,5 @@
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
@@ -52,7 +52,11 @@ class AnimatedBottomNavBar extends StatelessWidget {
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [for (var i = 0; i < items.length; i++) _NavCell(item: items[i], active: i == currentIndex, isDeposit: i == 2,)],
+                    children: [
+                      for (var i = 0; i < items.length; i++)
+                        // The active cell may shrink (its label ellipsizes) so the bar fits 320px phones and long translations.
+                        if (i == currentIndex) Flexible(child: _NavCell(item: items[i], active: true, isDeposit: i == 2)) else _NavCell(item: items[i], active: false, isDeposit: i == 2),
+                    ],
                   ),
                 ),
               ),
@@ -95,7 +99,7 @@ class _NavCell extends StatelessWidget {
                     : _ProfileNavImage(imageUrl: item.profileImageUrl!, fallbackIcon: active ? item.activeIcon : item.icon),
                 if (active) ...[
                   const SizedBox(width: Dimensions.paddingSizeSmall),
-                  Text(item.label, maxLines: 1, style: AppTextStyles.sfProRoundedSemiBold.copyWith(color: color, fontSize: Dimensions.fontSizeDefault)),
+                  Flexible(child: Text(item.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedSemiBold.copyWith(color: color, fontSize: Dimensions.fontSizeDefault))),
                 ],
               ],
             ),

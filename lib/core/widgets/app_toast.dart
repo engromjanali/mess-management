@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:mess_pilot/core/widgets/app_snackbar_content.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A message toast: on phones and tablets [_bottomOffset] above the bottom edge,
 /// on desktop in the top-right corner, [_topOffset] below the top edge.

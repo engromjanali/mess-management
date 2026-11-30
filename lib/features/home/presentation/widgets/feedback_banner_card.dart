@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mess_pilot/config/route/app_router.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';

@@ -4,7 +4,7 @@ import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/assets/assets.gen.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/widgets/notification_icon_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/dashboard_formatters.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/membership_menu_button.dart';

@@ -43,7 +43,7 @@ void main() {
     test('should return AuthenticationFailure when UnauthorizedException occurs', () async {
       // Arrange
       when(mockAuthDataSource.login(email: tEmail, password: tPassword))
-          .thenThrow(UnauthorizedException(message: 'Invalid credentials', statusCode: 401));
+          .thenThrow(UnauthorizedException(message: 'Invalid credentials'));
 
       // Act
       final result = await repository.login(email: tEmail, password: tPassword);
@@ -125,7 +125,7 @@ void main() {
 
     test('should return AuthenticationFailure when UnauthorizedException occurs', () async {
       // Arrange
-      when(mockAuthDataSource.getCurrentUser()).thenThrow(UnauthorizedException(message: 'Unauthorized', statusCode: 401));
+      when(mockAuthDataSource.getCurrentUser()).thenThrow(UnauthorizedException(message: 'Unauthorized'));
 
       // Act
       final result = await repository.getCurrentUser();

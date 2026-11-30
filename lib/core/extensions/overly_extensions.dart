@@ -3,7 +3,7 @@ import 'package:mess_pilot/core/errors/user_error_message.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:mess_pilot/core/widgets/app_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// SnackBar status types
 enum SnackBarStatus { error, success, alert, info }

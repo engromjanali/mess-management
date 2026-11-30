@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Clamping physics on every platform, so iOS/macOS never show the bouncing overscroll.
 class AppScrollBehavior extends MaterialScrollBehavior {

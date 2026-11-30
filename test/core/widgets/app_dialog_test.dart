@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_pilot/config/theme/app_theme.dart';
 import 'package:mess_pilot/core/widgets/app_dialog.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 void main() {
   testWidgets('AppDialog fits narrow screens with large text in every locale', (tester) async {
@@ -17,7 +18,7 @@ void main() {
         key: ValueKey(locale),
         theme: AppTheme.light,
         locale: Locale(locale),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)), child: child!),
         home: Builder(

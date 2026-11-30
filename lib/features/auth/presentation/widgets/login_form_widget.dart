@@ -3,7 +3,7 @@ import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/widgets/common_labeled_input_item_widget.dart';
 import 'package:country_code_picker/country_code_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Sign-in form: email-or-phone + password, with a "forgot password" affordance and a
 /// full-width primary action. Carried over from the legacy sign-in screen.

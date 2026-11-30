@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mess_pilot/config/route/app_router.dart';
 import 'package:mess_pilot/config/theme/app_theme.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/feedback_banner_card.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 void main() {
   testWidgets('FeedbackBannerCard renders message and navigates to feedback route', (tester) async {
@@ -30,7 +31,7 @@ void main() {
 
     await tester.pumpWidget(MaterialApp.router(
       theme: AppTheme.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
     ));
@@ -57,7 +58,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(
         theme: AppTheme.light,
         locale: Locale(locale),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),

@@ -12,8 +12,8 @@ import 'package:mess_pilot/features/auth/presentation/bloc/auth_state.dart';
 import 'package:mess_pilot/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:mess_pilot/features/auth/presentation/widgets/google_sign_in_button.dart';
 import 'package:mess_pilot/features/auth/presentation/widgets/login_form_widget.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 

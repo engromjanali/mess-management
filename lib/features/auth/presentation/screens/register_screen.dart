@@ -7,7 +7,7 @@ import 'package:mess_pilot/features/auth/presentation/bloc/auth_event.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_state.dart';
 import 'package:mess_pilot/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:mess_pilot/features/auth/presentation/widgets/register_form_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -51,7 +51,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         fullName: _nameController.text.trim(),
         email: email.isEmpty ? null : email,
         password: _passwordController.text,
-        phone: phone.isEmpty ? null : '$_dialCode$phone',
+        // Same E.164 form sign-in and phone reset send: no trunk zero after the dial code.
+        phone: phone.isEmpty ? null : '$_dialCode${phone.replaceFirst(RegExp(r'^0+'), '')}',
       ),
     );
   }

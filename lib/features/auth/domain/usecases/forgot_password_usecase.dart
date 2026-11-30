@@ -3,7 +3,7 @@ import 'package:mess_pilot/config/util/result.dart';
 import 'package:mess_pilot/core/usecase/usecase.dart';
 import 'package:mess_pilot/features/auth/domain/repositories/auth_repository.dart';
 
-/// Forgot-password use case - requests an OTP for the given email
+/// Forgot-password use case - sends a reset code to an email or phone number.
 @lazySingleton
 class ForgotPasswordUseCase implements UseCase<void, String> {
   final AuthRepository _repository;
@@ -11,7 +11,7 @@ class ForgotPasswordUseCase implements UseCase<void, String> {
   ForgotPasswordUseCase(this._repository);
 
   @override
-  ResultFuture<void> call(String email) {
-    return _repository.forgotPassword(email: email);
+  ResultFuture<void> call(String identifier) {
+    return _repository.forgotPassword(identifier: identifier);
   }
 }

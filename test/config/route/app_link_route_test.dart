@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +13,7 @@ import 'package:mess_pilot/features/splash/presentation/widgets/app_gate.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 class _LoadedSplashBloc extends Bloc<SplashEvent, SplashState> implements SplashBloc {
   _LoadedSplashBloc() : super(const SplashState.loaded(ConfigEntity(latestVersion: '1.0.0', minimumVersion: '1.0.0'))) {
@@ -282,7 +283,7 @@ void main() {
     await tester.pumpWidget(BlocProvider<SplashBloc>.value(value: splashBloc, child: MaterialApp.router(
       routerConfig: routes,
       theme: AppTheme.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
     )));
     await tester.pumpAndSettle();

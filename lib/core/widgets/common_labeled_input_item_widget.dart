@@ -4,7 +4,7 @@ import 'package:mess_pilot/core/extensions/common_extensions.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/widgets/code_picker_widget.dart';
 import 'package:mess_pilot/core/widgets/input_suffix_icon_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 
 class CommonLabeledInputItemWidget extends StatefulWidget {

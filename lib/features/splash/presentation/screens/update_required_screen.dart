@@ -1,5 +1,5 @@
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/features/splash/presentation/bloc/splash_bloc.dart';

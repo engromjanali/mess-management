@@ -1,3 +1,5 @@
+import 'package:mess_pilot/core/assets/fonts.gen.dart';
+import 'package:flutter/services.dart';
 import 'dart:async';
 
 import 'package:mess_pilot/config/route/app_router.dart';
@@ -9,10 +11,11 @@ import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_event.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_state.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 class _TestAuthBloc extends Bloc<AuthEvent, AuthState> implements AuthBloc {
   _TestAuthBloc() : super(const AuthState.authenticated(UserEntity(id: '1', email: 'member@example.com', name: 'Member'))) {
@@ -46,7 +49,7 @@ Widget _app(GoRouter testRouter, AuthBloc authBloc, {String language = 'en', dou
   child: MaterialApp.router(
     theme: AppTheme.light,
     locale: Locale(language),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     routerConfig: testRouter,
     builder: (context, child) => MediaQuery(
@@ -59,6 +62,9 @@ Widget _app(GoRouter testRouter, AuthBloc authBloc, {String language = 'en', dou
 void main() {
   late _TestAuthBloc authBloc;
 
+  // Nav labels are measured with the real font: the square test font is far
+  // wider and would overflow layouts that fit on a device.
+  setUpAll(loadAppFonts);
   setUp(() => authBloc = _TestAuthBloc());
   tearDown(() async => authBloc.close());
 
@@ -155,22 +161,27 @@ void main() {
             expect(avatar.width, avatar.height);
             final buttons = find.descendant(of: find.byType(AnimatedBottomNavBar), matching: find.byType(InkWell));
             final firstButton = tester.getRect(buttons.first);
-            final inactiveWidth = tester.getRect(buttons.at(index == 0 ? 1 : 0)).width;
+            final activeWidth = tester.getRect(buttons.at(index)).width;
             for (var button = 0; button < 5; button++) {
               final buttonRect = tester.getRect(buttons.at(button));
-              expect(buttonRect.width, closeTo(inactiveWidth * (button == index ? 2 : 1), 0.01));
+              // Only the active destination shows its label, so it is the widest.
+              expect(find.descendant(of: buttons.at(button), matching: find.byType(Text)), button == index ? findsOneWidget : findsNothing);
+              if (button != index) expect(buttonRect.width, lessThan(activeWidth));
               final symbol = find.descendant(of: buttons.at(button), matching: find.byType(button == 4 ? ClipOval : Icon));
               final symbolRect = tester.getRect(symbol.first);
-              expect(symbolRect.center.dy, buttonRect.center.dy);
+              expect(symbolRect.center.dy, closeTo(buttonRect.center.dy, 0.01));
               if (button != index) expect(symbolRect.center.dx, closeTo(buttonRect.center.dx, 0.01));
             }
+            // Destinations keep their natural width and share the free space evenly.
+            double gap(Rect a, Rect b) => (b.center.dx - a.center.dx).abs() - (a.width + b.width) / 2;
+            final firstGap = gap(firstButton, tester.getRect(buttons.at(1)));
             for (var button = 1; button < 5; button++) {
               final previousButton = tester.getRect(buttons.at(button - 1));
               final currentButton = tester.getRect(buttons.at(button));
               expect(previousButton.overlaps(currentButton), isFalse);
               expect(currentButton.height, firstButton.height);
               expect(currentButton.center.dy, firstButton.center.dy);
-              expect((currentButton.center.dx - previousButton.center.dx).abs() - (currentButton.width + previousButton.width) / 2, closeTo(8, 0.01));
+              expect(gap(previousButton, currentButton), closeTo(firstGap, 0.01));
             }
           }
         }
@@ -202,4 +213,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AnimatedBottomNavBar), findsNothing);
   });
+}
+
+/// Loads the app's bundled SF Pro Rounded faces so layout tests measure text
+/// with real glyph widths instead of the wide square test font.
+///
+/// Glyphs the font doesn't cover (Bengali, Arabic) still fall back to the test
+/// font, so those locales stay a worst case.
+Future<void> loadAppFonts() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final loader = FontLoader(FontFamily.sFProRounded);
+  for (final face in ['Regular', 'Medium', 'Semibold', 'Bold']) {
+    loader.addFont(rootBundle.load('assets/fonts/sf_pro_rounded/SF-Pro-Rounded-$face.otf'));
+  }
+  await loader.load();
 }

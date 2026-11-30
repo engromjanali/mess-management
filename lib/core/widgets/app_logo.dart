@@ -1,5 +1,5 @@
 import 'package:mess_pilot/core/assets/assets.gen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppLogo extends StatelessWidget {
   const AppLogo({required this.size, this.shape = BoxShape.rectangle, this.borderRadius, super.key});

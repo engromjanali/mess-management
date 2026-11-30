@@ -9,9 +9,9 @@ abstract class AuthRepository {
 
   ResultFuture<UserEntity> register({required String fullName, String? email, required String password, String? phone});
 
-  ResultFuture<void> forgotPassword({required String email});
+  ResultFuture<void> forgotPassword({required String identifier});
 
-  ResultFuture<void> resetPassword({required String email, required String otp, required String password});
+  ResultFuture<void> resetPassword({required String identifier, required String otp, required String password});
 
   ResultFuture<void> logout();
 

@@ -1,5 +1,4 @@
 import 'package:mess_pilot/config/util/result.dart';
-import 'package:mess_pilot/core/errors/failures.dart' hide Failure;
 import 'package:mess_pilot/core/usecase/usecase.dart';
 import 'package:mess_pilot/features/settings/domain/repositories/settings_repository.dart';
 import 'package:mess_pilot/features/settings/domain/usecases/get_locale_usecase.dart';

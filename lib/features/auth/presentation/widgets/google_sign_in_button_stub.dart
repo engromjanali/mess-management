@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef GoogleIdTokenCallback = void Function(String idToken);
 typedef GoogleSignInErrorCallback = void Function(String message);

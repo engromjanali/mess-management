@@ -1,7 +1,7 @@
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/widgets/app_shimmer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomeDashboardShimmer extends StatelessWidget {
   const HomeDashboardShimmer({super.key});

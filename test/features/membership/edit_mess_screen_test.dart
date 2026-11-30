@@ -6,9 +6,10 @@ import 'package:mess_pilot/core/widgets/app_snackbar_content.dart';
 import 'package:mess_pilot/features/membership/presentation/screens/edit_mess_screen.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +17,7 @@ void main() {
   Widget app(Widget home, {String language = 'en', double textScale = 1}) => MaterialApp(
     theme: AppTheme.light,
     locale: Locale(language),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)), child: child!),
     home: home,

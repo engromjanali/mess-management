@@ -1,6 +1,6 @@
 import 'package:mess_pilot/config/theme/custom_theme_colors.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Context extensions for common operations
 extension ContextExtensions on BuildContext {

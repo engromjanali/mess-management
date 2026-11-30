@@ -4,7 +4,7 @@ import 'package:mess_pilot/core/network/api_client.dart';
 import 'package:mess_pilot/features/membership/data/membership_api_service.dart';
 import 'package:mess_pilot/features/membership/presentation/bloc/membership_cubit.dart';
 import 'package:mess_pilot/features/membership/presentation/screens/membership_gate.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class JoinMessScreen extends StatelessWidget {

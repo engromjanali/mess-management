@@ -1,7 +1,7 @@
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/auth_ready_builder.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -368,9 +368,9 @@ class _DepositBreakdownTabState extends State<_DepositBreakdownTab> {
     final c = context.customThemeColors;
     final net = widget.deposits.net;
     return [
+      _Stat(context.local.netBalance, DepositFormatters.signedTaka(net), Icons.account_balance_wallet_rounded, net < 0 ? c.errorColor : c.primaryColor),
       _Stat(context.local.totalCredit, DepositFormatters.taka(widget.deposits.totalCredit), Icons.south_west_rounded, c.successColor),
       _Stat(context.local.totalDebit, DepositFormatters.taka(widget.deposits.totalDebit), Icons.north_east_rounded, c.errorColor),
-      _Stat(context.local.netBalance, DepositFormatters.signedTaka(net), Icons.account_balance_wallet_rounded, net < 0 ? c.errorColor : c.primaryColor),
       _Stat(context.local.entries, '${widget.deposits.length}', Icons.receipt_long_rounded, c.infoColor),
     ];
   }

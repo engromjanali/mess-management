@@ -2,7 +2,7 @@ import 'package:mess_pilot/config/theme/custom_theme_colors.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Accent used by [AppDialog] for its icon badge and primary action.
 enum AppDialogTone { primary, info, success, warning, danger, neutral }

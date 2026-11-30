@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +13,7 @@ import 'package:mess_pilot/features/auth/presentation/bloc/auth_event.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_state.dart';
 import 'package:mess_pilot/features/auth/presentation/screens/edit_profile_screen.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 class _FakeAuthBloc extends Bloc<AuthEvent, AuthState> implements AuthBloc {
   _FakeAuthBloc(UserEntity user) : super(AuthState.authenticated(user)) {
@@ -50,7 +51,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     if (getIt.isRegistered<UpdateProfileUseCase>()) {
-      getIt.unregister<UpdateProfileUseCase>();
+      await getIt.unregister<UpdateProfileUseCase>();
     }
     getIt.registerSingleton<UpdateProfileUseCase>(_FakeUpdateProfileUseCase(user));
     addTearDown(() => getIt.unregister<UpdateProfileUseCase>());
@@ -75,7 +76,7 @@ void main() {
         child: MaterialApp.router(
           theme: AppTheme.light,
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
         ),
@@ -100,7 +101,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     if (getIt.isRegistered<UpdateProfileUseCase>()) {
-      getIt.unregister<UpdateProfileUseCase>();
+      await getIt.unregister<UpdateProfileUseCase>();
     }
     getIt.registerSingleton<UpdateProfileUseCase>(_FakeUpdateProfileUseCase(user));
     addTearDown(() => getIt.unregister<UpdateProfileUseCase>());
@@ -130,7 +131,7 @@ void main() {
         child: MaterialApp.router(
           theme: AppTheme.light,
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
         ),

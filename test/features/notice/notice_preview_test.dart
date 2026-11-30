@@ -12,10 +12,11 @@ import 'package:mess_pilot/features/notice/domain/entities/notice_entity.dart';
 import 'package:mess_pilot/features/notice/presentation/screens/notice_details_screen.dart';
 import 'package:mess_pilot/features/notice/presentation/widgets/notice_card.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mess_pilot/config/route/app_router.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 class _AuthBloc extends Bloc<AuthEvent, AuthState> implements AuthBloc {
   _AuthBloc() : super(const AuthState.initial());
@@ -52,7 +53,7 @@ void main() {
       ], child: MaterialApp(
         theme: AppTheme.light,
         locale: Locale(language),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)), child: child!),
         home: NoticeDetailsScreen(notice: NoticeEntity(id: '1', title: 'Notice', description: 'Full details', createdAt: DateTime(2026, 10, 22))),
@@ -91,7 +92,7 @@ void main() {
     await tester.pumpWidget(MaterialApp.router(
       routerConfig: routes,
       theme: AppTheme.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)), child: child!),
     ));

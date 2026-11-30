@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:mess_pilot/core/widgets/app_dialog.dart';
 import 'package:mess_pilot/core/widgets/app_footer.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
@@ -11,13 +12,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mess_pilot/config/theme/app_theme.dart';
 import 'package:mess_pilot/core/role/role_cubit.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_pilot/core/di/injection.dart';
 import 'package:mess_pilot/core/network/api_client.dart';
 import 'package:mess_pilot/features/notifications/presentation/screens/notification_screen.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 class _AuthBloc extends Bloc<AuthEvent, AuthState> implements AuthBloc {
   _AuthBloc() : super(const AuthState.initial());
@@ -57,7 +59,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(
         key: ValueKey(locale),
         locale: Locale(locale),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)), child: child!),
         home: const NotificationScreen(),
@@ -104,7 +106,7 @@ void main() {
         ], child: MaterialApp(
           theme: AppTheme.light,
           locale: Locale(locale),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const NotificationScreen(),
         )));
@@ -120,10 +122,13 @@ void main() {
           expect(second.left, first.left);
         }
         }
-        if (width > 850) {
+        if (width <= ResponsiveHelper.tab) {
+          // The footer is desktop only (not phones or tablets).
+          expect(find.byType(AppFooter), findsNothing);
+        } else {
           final position = Scrollable.of(tester.element(find.byType(AppFooter))).position;
-          // The body is at least 105% of the screen, so the footer sits below
-          // the fold and is revealed by scrolling.
+          // The body fills at least the screen, so the footer sits below the
+          // fold and is revealed by scrolling.
           expect(position.maxScrollExtent, greaterThan(0));
           position.jumpTo(position.maxScrollExtent);
           await tester.pumpAndSettle();

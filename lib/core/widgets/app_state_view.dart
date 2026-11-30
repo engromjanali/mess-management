@@ -2,7 +2,7 @@ import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/errors/user_error_message.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppErrorState extends StatelessWidget {
   const AppErrorState({required this.error, required this.onRetry, this.secondaryAction, super.key});

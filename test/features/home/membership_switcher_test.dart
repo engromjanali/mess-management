@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +21,7 @@ import 'package:mess_pilot/features/settings/presentation/bloc/theme/theme_bloc.
 import 'package:mess_pilot/features/settings/presentation/bloc/theme/theme_event.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 class _TestAuthBloc extends Bloc<AuthEvent, AuthState> implements AuthBloc {
   _TestAuthBloc() : super(const AuthState.initial());
@@ -90,7 +91,7 @@ Widget _app({required GoRouter router, required MembershipCubit membershipCubit,
   child: MaterialApp.router(
     theme: AppTheme.light,
     locale: locale,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.2)), child: child!),
     routerConfig: router,

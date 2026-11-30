@@ -12,7 +12,7 @@ import 'package:mess_pilot/features/settings/presentation/bloc/localization/loca
 import 'package:mess_pilot/features/settings/presentation/bloc/theme/theme_bloc.dart';
 import 'package:mess_pilot/features/settings/presentation/bloc/theme/theme_event.dart';
 import 'package:mess_pilot/features/settings/presentation/widgets/language_selection_overlay.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Settings screen with theme and language toggles

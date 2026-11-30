@@ -7,7 +7,7 @@ import 'package:mess_pilot/features/auth/presentation/bloc/auth_state.dart';
 import 'package:mess_pilot/features/settings/presentation/bloc/theme/theme_event.dart';
 import 'package:mess_pilot/features/splash/presentation/bloc/splash_bloc.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
@@ -26,6 +26,7 @@ import 'package:mess_pilot/features/membership/presentation/bloc/membership_cubi
 import 'package:mess_pilot/features/settings/presentation/bloc/localization/localization_bloc.dart';
 import 'package:mess_pilot/features/settings/presentation/bloc/theme/theme_bloc.dart';
 import 'package:mess_pilot/features/splash/presentation/widgets/app_gate.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
 
 void main() async {
@@ -146,7 +147,7 @@ class _MyAppState extends State<MyApp> {
                     child: child ?? const SizedBox.shrink(),
                   ),
                 ),
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                localizationsDelegates: appLocalizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
               );
             },

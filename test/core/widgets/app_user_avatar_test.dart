@@ -4,7 +4,7 @@ import 'package:mess_pilot/features/cost/data/models/cost_model.dart';
 import 'package:mess_pilot/features/meal/data/models/meal_admin_model.dart';
 import 'package:mess_pilot/features/deposit/domain/entities/deposit_entity.dart';
 import 'package:mess_pilot/features/deposit/domain/entities/deposit_mess_summary_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

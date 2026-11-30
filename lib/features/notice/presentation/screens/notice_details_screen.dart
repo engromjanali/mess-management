@@ -13,7 +13,7 @@ import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer
 import 'package:mess_pilot/features/notice/domain/entities/notice_entity.dart';
 import 'package:mess_pilot/features/notice/domain/repositories/notice_repository.dart';
 import 'package:mess_pilot/features/notice/presentation/widgets/notice_formatters.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 class NoticeDetailsScreen extends StatefulWidget {

@@ -10,9 +10,10 @@ import 'package:mess_pilot/features/settings/presentation/bloc/theme/theme_event
 import 'package:mess_pilot/features/settings/presentation/screens/settings_screen.dart';
 import 'package:mess_pilot/features/settings/presentation/widgets/language_selection_overlay.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 class _ThemeBloc extends Bloc<ThemeEvent, ThemeState> implements ThemeBloc {
   _ThemeBloc() : super(const ThemeState.system());
@@ -56,7 +57,7 @@ void main() {
         ], child: MaterialApp(
           theme: AppTheme.light,
           locale: Locale(language),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)), child: child!),
           home: const SettingsScreen(),

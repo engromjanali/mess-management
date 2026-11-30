@@ -2,14 +2,15 @@ import 'package:mess_pilot/config/theme/app_theme.dart';
 import 'package:mess_pilot/features/cost/domain/entities/cost_entity.dart';
 import 'package:mess_pilot/features/cost/presentation/widgets/cost_entry_form.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 void main() {
   testWidgets('Next moves product to price, then appends and focuses the next product', (tester) async {
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: SingleChildScrollView(child: CostEntryForm(members: const [CostMemberEntity(id: '1', name: 'Member')], onSubmit: ({required personId, required date, required items}) {}))),
     ));
