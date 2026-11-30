@@ -593,6 +593,7 @@ class _MessDetailsCardState extends State<_MessDetailsCard> {
   Widget build(BuildContext context) {
     final colors = context.customThemeColors;
     final dashboard = widget.dashboard;
+    const compactButtonStyle = ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(0, Dimensions.buttonHeightSmall)), visualDensity: VisualDensity.standard);
 
     return Container(
       padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
@@ -601,24 +602,35 @@ class _MessDetailsCardState extends State<_MessDetailsCard> {
         borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
         border: Border.all(color: colors.borderColor.withValues(alpha: 0.5)),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 700;
-          final contactWidth = wide ? (constraints.maxWidth - Dimensions.paddingSizeLarge) / 2 : constraints.maxWidth;
+      child: Builder(
+        builder: (context) {
+          final contacts = [
+            if ([dashboard.managerName, dashboard.managerEmail, dashboard.managerPhone].any((value) => value.isNotEmpty))
+              _MessContact(title: context.local.roleManager, name: dashboard.managerName, email: dashboard.managerEmail, phone: dashboard.managerPhone),
+            if ([dashboard.actingManagerName, dashboard.actingManagerEmail, dashboard.actingManagerPhone].any((value) => value.isNotEmpty))
+              _MessContact(title: context.local.roleActingManager, name: dashboard.actingManagerName, email: dashboard.actingManagerEmail, phone: dashboard.actingManagerPhone),
+          ];
+          // Small phones stack the contacts; every other size shares the row equally.
+          final stacked = ResponsiveHelper.isSmallMobile(context);
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Wrap(
-                spacing: Dimensions.paddingSizeLarge,
-                runSpacing: Dimensions.paddingSizeLarge,
-                children: [
-                  if ([dashboard.managerName, dashboard.managerEmail, dashboard.managerPhone].any((value) => value.isNotEmpty))
-                    SizedBox(width: contactWidth, child: _MessContact(title: context.local.roleManager, name: dashboard.managerName, email: dashboard.managerEmail, phone: dashboard.managerPhone)),
-                  if ([dashboard.actingManagerName, dashboard.actingManagerEmail, dashboard.actingManagerPhone].any((value) => value.isNotEmpty))
-                    SizedBox(width: contactWidth, child: _MessContact(title: context.local.roleActingManager, name: dashboard.actingManagerName, email: dashboard.actingManagerEmail, phone: dashboard.actingManagerPhone)),
-                ],
-              ),
+              if (stacked)
+                for (var index = 0; index < contacts.length; index++) ...[
+                  if (index > 0) const SizedBox(height: Dimensions.paddingSizeLarge),
+                  contacts[index],
+                ]
+              else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var index = 0; index < contacts.length; index++) ...[
+                      if (index > 0) const SizedBox(width: Dimensions.paddingSizeLarge),
+                      Expanded(child: contacts[index]),
+                    ],
+                  ],
+                ),
               if (dashboard.messAddress.isNotEmpty) ...[
                 const SizedBox(height: Dimensions.paddingSizeLarge),
                 Row(
@@ -636,12 +648,13 @@ class _MessDetailsCardState extends State<_MessDetailsCard> {
                 runSpacing: Dimensions.paddingSizeSmall,
                 children: [
                   FilledButton.icon(
+                    style: compactButtonStyle,
                     onPressed: _openingMap ? null : _openMap,
                     icon: _openingMap ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.map_outlined),
                     label: Text(context.local.showOnMap),
                   ),
-                  OutlinedButton.icon(onPressed: () => context.go(AppRoutes.opinions), icon: const Icon(Icons.forum_outlined), label: Text(context.local.shareOpinion)),
-                  OutlinedButton.icon(onPressed: () => context.go(AppRoutes.polls), icon: const Icon(Icons.poll_outlined), label: Text(context.local.pollPolls)),
+                  OutlinedButton.icon(style: compactButtonStyle, onPressed: () => context.go(AppRoutes.opinions), icon: const Icon(Icons.forum_outlined), label: Text(context.local.shareOpinion)),
+                  OutlinedButton.icon(style: compactButtonStyle, onPressed: () => context.go(AppRoutes.polls), icon: const Icon(Icons.poll_outlined), label: Text(context.local.pollPolls)),
                 ],
               ),
             ],
@@ -696,10 +709,11 @@ class _MessContactLine extends StatelessWidget {
     final colors = context.customThemeColors;
 
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: Dimensions.iconSizeSmall, color: colors.textSecondaryColor),
         const SizedBox(width: Dimensions.paddingSizeSmall),
-        Expanded(child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedRegular.copyWith(color: colors.textSecondaryColor))),
+        Flexible(child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedRegular.copyWith(color: colors.textSecondaryColor))),
       ],
     );
   }

@@ -42,6 +42,9 @@ class Dimensions {
   // Button height (every button in the app uses this)
   static const double buttonHeight = 40.0;
 
+  // Compact button height (buttons inside dense cards)
+  static const double buttonHeightSmall = 32.0;
+
   // Text field height (every single-line text field uses this)
   static const double textFieldHeight = 40.0;
 
