@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/home_dashboard_shimmer.dart';
 import 'package:flutter/material.dart';
@@ -323,7 +321,7 @@ class _StatSliverGrid extends StatelessWidget {
       sliver: SliverLayoutBuilder(
         builder: (context, constraints) {
           final crossAxisExtent = constraints.crossAxisExtent - Dimensions.paddingSizeLarge * 2;
-          final columnCount = math.max(1, (crossAxisExtent / (130 + spacing)).ceil());
+          final columnCount = StatCard.columnsFor(context, crossAxisExtent, maxCardExtent: 130, spacing: spacing);
           final cardWidth = (crossAxisExtent - spacing * (columnCount - 1)) / columnCount;
           return SliverGrid.builder(
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

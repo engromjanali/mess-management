@@ -5,7 +5,8 @@ import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:mess_pilot/core/widgets/app_snackbar_content.dart';
 import 'package:flutter/material.dart';
 
-/// A message toast shown at the bottom of the screen, [_bottomOffset] above its edge.
+/// A message toast: on phones and tablets [_edgeOffset] above the bottom edge,
+/// on desktop in the top-right corner.
 class AppToast extends StatefulWidget {
   const AppToast({required this.message, required this.icon, required this.color, required this.duration, required this.onDismiss, required this.onDispose, super.key});
 
@@ -17,8 +18,8 @@ class AppToast extends StatefulWidget {
   final VoidCallback onDispose;
   static OverlayEntry? _entry;
 
-  /// Distance of the toast above the bottom of the screen.
-  static const double _bottomOffset = 100;
+  /// Distance of the toast from the bottom edge (phones, tablets) or top edge (desktop).
+  static const double _edgeOffset = 100;
 
   static void dismiss() {
     final entry = _entry;
@@ -46,7 +47,7 @@ class AppToast extends StatefulWidget {
 class _AppToastState extends State<AppToast> with SingleTickerProviderStateMixin {
   late final Timer _timer;
   late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 350));
-  late final Animation<Offset> _slide = Tween<Offset>(begin: const Offset(0, 2.5), end: Offset.zero).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+  late final CurvedAnimation _curve = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
   late final Animation<double> _fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
 
   @override
@@ -70,11 +71,13 @@ class _AppToastState extends State<AppToast> with SingleTickerProviderStateMixin
     final desktop = ResponsiveHelper.isDesktop(context);
     final width = (media.size.width - media.padding.horizontal - 32).clamp(0.0, desktop ? 480.0 : 560.0);
     return Positioned(
-      bottom: media.viewInsets.bottom + media.viewPadding.bottom + AppToast._bottomOffset,
+      top: desktop ? media.padding.top + AppToast._edgeOffset : null,
+      bottom: desktop ? null : media.viewInsets.bottom + media.viewPadding.bottom + AppToast._edgeOffset,
       right: desktop ? media.padding.right + 16 : (media.size.width - width) / 2,
       width: width,
       child: SlideTransition(
-        position: _slide,
+        // Enters from above on desktop, from below otherwise.
+        position: Tween<Offset>(begin: Offset(0, desktop ? -2.5 : 2.5), end: Offset.zero).animate(_curve),
         child: FadeTransition(
           opacity: _fade,
           child: Semantics(

@@ -122,15 +122,7 @@ class _ProfileHeader extends StatelessWidget {
           BlocBuilder<MembershipCubit, MembershipState>(
             builder: (context, membershipState) {
               final membership = membershipState is MembershipLoaded ? membershipState.status.current : null;
-              return Wrap(
-                alignment: WrapAlignment.center,
-                spacing: Dimensions.paddingSizeSmall,
-                runSpacing: Dimensions.paddingSizeSmall,
-                children: [
-                  if (membership != null) _MessBadge(messName: membership.messName, seasonName: membership.seasonName),
-                  BlocBuilder<RoleCubit, UserRole>(builder: (context, role) => _RoleBadge(role: role)),
-                ],
-              );
+              return BlocBuilder<RoleCubit, UserRole>(builder: (context, role) => _MessRoleBadge(role: role, messName: membership?.messName));
             },
           ),
         ],
@@ -139,42 +131,26 @@ class _ProfileHeader extends StatelessWidget {
   }
 }
 
-/// Small pill with the mess (and its running season) the user is working in.
-class _MessBadge extends StatelessWidget {
-  const _MessBadge({required this.messName, required this.seasonName});
+/// One compact pill with the mess the user works in and their [UserRole]
+/// there, e.g. "Green House · Manager"; just the role without a mess.
+class _MessRoleBadge extends StatelessWidget {
+  const _MessRoleBadge({required this.role, this.messName});
 
-  final String messName;
-  final String seasonName;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.customThemeColors;
-    final label = seasonName.isEmpty ? messName : '$messName · $seasonName';
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 280),
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 6),
-      decoration: BoxDecoration(color: colors.secondaryColor.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(Dimensions.radiusExtra2Large)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.home_work_rounded, size: Dimensions.iconSizeSmall, color: colors.secondaryColor),
-          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.secondaryColor))),
-        ],
-      ),
-    );
-  }
-}
-
-/// Small pill showing the current [UserRole].
-class _RoleBadge extends StatelessWidget {
-  const _RoleBadge({required this.role});
   final UserRole role;
+  final String? messName;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.customThemeColors;
+    final roleLabel = switch (role) {
+      UserRole.manager => context.local.roleManager,
+      UserRole.actingManager => context.local.roleActingManager,
+      UserRole.member => context.local.roleMember,
+    };
+    final name = messName;
+    final label = name == null || name.isEmpty ? roleLabel : '$name · $roleLabel';
     return Container(
+      constraints: const BoxConstraints(maxWidth: 300),
       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 6),
       decoration: BoxDecoration(color: colors.primaryColor.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(Dimensions.radiusExtra2Large)),
       child: Row(
@@ -182,14 +158,7 @@ class _RoleBadge extends StatelessWidget {
         children: [
           Icon(role.icon, size: Dimensions.iconSizeSmall, color: colors.primaryColor),
           const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-          Text(
-            switch (role) {
-              UserRole.manager => context.local.roleManager,
-              UserRole.actingManager => context.local.roleActingManager,
-              UserRole.member => context.local.roleMember,
-            },
-            style: AppTextStyles.sfProRoundedSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.primaryColor),
-          ),
+          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.primaryColor))),
         ],
       ),
     );
