@@ -1,3 +1,4 @@
+import 'package:mess_pilot/config/route/app_router.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/main_page_body.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer.dart';
@@ -70,20 +71,12 @@ class _MealEntryViewState extends State<_MealEntryView> {
   }
 
   Future<void> _pickDate() async {
-    // Meals can't be added for a future date (the backend rejects it too).
-    final picked = await showDatePicker(context: context, locale: const Locale('en'), initialDate: _date, firstDate: DateTime(_date.year - 1), lastDate: _today());
+    final picked = await showDatePicker(context: context, locale: const Locale('en'), initialDate: _date, firstDate: DateTime(_date.year - 1), lastDate: DateTime(_date.year + 1, _date.month, _date.day));
     if (picked != null && mounted) {
       setState(() => _date = dayOf(picked));
       // Load that day's records from the server.
       context.read<MealAdminBloc>().add(MealAdminEvent.selectDate(_date));
     }
-  }
-
-  void _resetAfterSave() {
-    if (!mounted) return;
-    setState(() {
-      _date = _today();
-    });
   }
 
   @override
@@ -98,8 +91,7 @@ class _MealEntryViewState extends State<_MealEntryView> {
               _lastMutation = mutation;
               context.showSuccessSnackBar(mutation.action == 'apply_requests' ? context.local.mealRequestApplied : context.local.mealAddedForMembers(mutation.createdCount));
               if (widget.embedded) {
-                _resetAfterSave();
-                context.read<MealAdminBloc>().add(MealAdminEvent.selectDate(_today()));
+                context.go(AppRoutes.mealsManage);
               } else if (context.canPop()) {
                 context.pop(mutation.action == 'apply_requests');
               }
