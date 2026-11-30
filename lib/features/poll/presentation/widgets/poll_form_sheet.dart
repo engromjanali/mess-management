@@ -175,7 +175,7 @@ class _PollFormState extends State<PollForm> {
     final fields = _buildFields(context);
 
     if (widget.embedded) {
-      final showFooter = ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isBigTab(context);
+      final showFooter = ResponsiveHelper.isDesktop(context);
       final submitButton = ElevatedButton(
         onPressed: _submitting ? null : _submit,
         style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(Dimensions.buttonHeight)),

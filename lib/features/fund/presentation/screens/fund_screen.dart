@@ -294,7 +294,7 @@ class _FundBody extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (showWebAppBar) const AppFooter(),
+                if (ResponsiveHelper.isDesktop(context)) const AppFooter(),
               ],
             ),
           ),

@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:mess_pilot/core/widgets/app_footer.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/main_page_body.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer.dart';
@@ -104,7 +105,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (showWebAppBar) const AppFooter(),
+                if (ResponsiveHelper.isDesktop(context)) const AppFooter(),
               ],
             ),
           ),

@@ -290,7 +290,7 @@ class _NoticeBody extends StatelessWidget {
                       ),
                     ),
                   ),
-                if (isDesktop) const AppFooter(),
+                if (ResponsiveHelper.isDesktop(context)) const AppFooter(),
               ],
             ),
           ),

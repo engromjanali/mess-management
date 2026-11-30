@@ -525,7 +525,7 @@ class _OpinionBody extends StatelessWidget {
                 ),
               ),
             ),
-              if (ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isBigTab(context)) const AppFooter(),
+              if (ResponsiveHelper.isDesktop(context)) const AppFooter(),
           ],
         ),
       ),

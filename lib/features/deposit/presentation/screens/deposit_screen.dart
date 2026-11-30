@@ -323,7 +323,7 @@ class _DepositOverviewTab extends StatelessWidget {
                 ),
               ),
             ),
-            if (showWebAppBar) const AppFooter(),
+            if (ResponsiveHelper.isDesktop(context)) const AppFooter(),
           ],
         ),
       ),
@@ -441,7 +441,7 @@ class _DepositBreakdownTabState extends State<_DepositBreakdownTab> {
     // Show the member name whenever the list can span more than one member.
     final showMember = widget.mode == DepositViewMode.byDate || (widget.mode == DepositViewMode.byMember && widget.selectedMember == null);
     final stats = _summary(context);
-    final showFooter = ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isBigTab(context);
+    final showFooter = ResponsiveHelper.isDesktop(context);
     _measureFilterBar();
 
     return LayoutBuilder(
@@ -752,7 +752,7 @@ class _AddDepositTabState extends State<_AddDepositTab> {
                 ),
               ),
             ),
-            if (showWebAppBar) const AppFooter(),
+            if (ResponsiveHelper.isDesktop(context)) const AppFooter(),
           ],
         ),
       );

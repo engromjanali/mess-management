@@ -204,7 +204,7 @@ class _MessBodyState extends State<_MessBody> {
                       ),
                     ),
                   ),
-                if (isDesktop) const AppFooter(),
+                if (ResponsiveHelper.isDesktop(context)) const AppFooter(),
               ],
             ),
           ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
-import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
+import 'package:mess_pilot/features/home/presentation/widgets/section_header_row.dart';
 
 /// A section title that stays pinned to the top of the viewport while its
 /// content scrolls beneath it. Used via [SliverPersistentHeader].
@@ -59,24 +59,7 @@ class _PinnedHeaderContent extends StatelessWidget {
         boxShadow: pinned ? [BoxShadow(color: colors.shadowColor, blurRadius: 8, offset: const Offset(0, 4))] : null,
       ),
       alignment: AlignmentDirectional.centerStart,
-      child: Row(
-        children: [
-          Container(
-            width: 4,
-            height: 20,
-            decoration: BoxDecoration(color: colors.primaryColor, borderRadius: BorderRadius.circular(4)),
-          ),
-          const SizedBox(width: Dimensions.paddingSizeSmall),
-          if (icon != null) ...[Icon(icon, size: Dimensions.iconSizeSmall, color: colors.primaryColor), const SizedBox(width: Dimensions.paddingSizeExtraSmall)],
-          Expanded(
-            child: Text(
-              title,
-              style: AppTextStyles.sfProRoundedBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: colors.textPrimaryColor),
-            ),
-          ),
-          ?trailing,
-        ],
-      ),
+      child: SectionHeaderRow(title: title, icon: icon, trailing: trailing),
     );
   }
 }

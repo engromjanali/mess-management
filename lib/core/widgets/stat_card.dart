@@ -40,15 +40,7 @@ class StatCard extends StatelessWidget {
           padding: EdgeInsets.all(compact ? Dimensions.paddingSizeDefault : Dimensions.paddingSizeLarge),
           decoration: BoxDecoration(
             borderRadius: radius,
-            border: Border.all(color: colors.borderColor.withValues(alpha: 0.4)),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                accent.withValues(alpha: context.isDarkMode ? 0.18 : 0.10),
-                colors.cardBackgroundColor.withValues(alpha: 0),
-              ],
-            ),
+            border: Border.all(color: colors.borderColor.withValues(alpha: 0.6)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,7 +48,7 @@ class StatCard extends StatelessWidget {
             children: [
               Container(
                 padding: EdgeInsets.all(compact ? Dimensions.paddingSizeExtraSmall + 2 : Dimensions.paddingSizeSmall),
-                decoration: BoxDecoration(color: accent.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
+                decoration: BoxDecoration(color: accent.withValues(alpha: context.isDarkMode ? 0.22 : 0.12), borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
                 child: Icon(icon, color: accent, size: compact ? 20 : Dimensions.iconSizeDefault),
               ),
               SizedBox(height: compact ? Dimensions.paddingSizeSmall : Dimensions.paddingSizeDefault),

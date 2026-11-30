@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:mess_pilot/core/widgets/app_footer.dart';
 import 'package:mess_pilot/config/route/app_router.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
@@ -118,7 +119,7 @@ class _NoticeDetailsScreenState extends State<NoticeDetailsScreen> {
                     ),
                   ),
                 ),
-                if (web) const AppFooter(),
+                if (ResponsiveHelper.isDesktop(context)) const AppFooter(),
                       ],
                   ),
                   ),

@@ -23,7 +23,7 @@ class AppPageScrollView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final showFooter = this.showFooter && (ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isBigTab(context));
+    final showFooter = this.showFooter && ResponsiveHelper.isDesktop(context);
     return LayoutBuilder(
       builder: (context, viewport) => SingleChildScrollView(
         controller: controller,

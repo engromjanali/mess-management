@@ -290,7 +290,7 @@ class _ListTabState extends State<_ListTab> {
   Widget build(BuildContext context) {
     final filtered = _filteredCosts();
     final members = _resolvedMembers();
-    final showFooter = ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isBigTab(context);
+    final showFooter = ResponsiveHelper.isDesktop(context);
     _measureFilterBar();
 
     return LayoutBuilder(
@@ -582,7 +582,7 @@ class _CostTabScroll extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, viewportConstraints) {
-        final showFooter = (ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isBigTab(context));
+        final showFooter = ResponsiveHelper.isDesktop(context);
         return SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
