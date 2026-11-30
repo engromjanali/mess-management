@@ -7,6 +7,8 @@ import 'package:mess_pilot/config/util/dimensions.dart';
 ThemeData darkThemeData = ThemeData(
   fontFamily: FontFamily.sFProRounded,
   useMaterial3: true,
+  // Keep the 40px button / field heights on desktop and web too (the adaptive default is compact there).
+  visualDensity: VisualDensity.standard,
   brightness: Brightness.dark,
 
   // Color scheme
@@ -110,7 +112,9 @@ ThemeData darkThemeData = ThemeData(
       borderRadius: BorderRadius.circular(8),
       borderSide: const BorderSide(color: Color(0xFFEF5350)),
     ),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    isDense: true,
+    constraints: const BoxConstraints(minHeight: Dimensions.textFieldHeight),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
   ),
 
   // Dialog

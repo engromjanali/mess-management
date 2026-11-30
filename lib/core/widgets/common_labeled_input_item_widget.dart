@@ -240,6 +240,7 @@ class _CommonLabeledInputItemWidgetState extends State<CommonLabeledInputItemWid
             //   vertical: Dimensions.paddingSizeExtraSmall,
             //   horizontal: Dimensions.paddingSizeDefault,
             // ),
+            constraints: const BoxConstraints(minHeight: Dimensions.textFieldHeight),
             contentPadding: widget.contentPadding ?? EdgeInsets.zero,
             prefix: Padding(padding: EdgeInsets.only(left: _isPhoneField ? 0 : Dimensions.paddingSizeDefault)),
             prefixIcon: _isPhoneField

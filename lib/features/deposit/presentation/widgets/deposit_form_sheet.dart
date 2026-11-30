@@ -261,7 +261,8 @@ class _DepositFormState extends State<DepositForm> {
       hintText: hint,
       prefixText: prefixText,
       prefixStyle: AppTextStyles.sfProRoundedBold.copyWith(fontSize: Dimensions.fontSizeOverLarge, color: colors.textSecondaryColor),
-      contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault),
+      constraints: const BoxConstraints(minHeight: Dimensions.textFieldHeight),
+      contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall + 2),
       filled: true,
       fillColor: colors.cardBackgroundColor,
       border: OutlineInputBorder(

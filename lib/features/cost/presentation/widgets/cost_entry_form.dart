@@ -263,7 +263,8 @@ class _CostEntryFormState extends State<CostEntryForm> {
     return InputDecoration(
       isDense: true,
       hintText: hint,
-      contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault),
+      constraints: const BoxConstraints(minHeight: Dimensions.textFieldHeight),
+      contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall + 2),
       filled: true,
       fillColor: colors.cardBackgroundColor,
       border: OutlineInputBorder(

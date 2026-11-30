@@ -320,9 +320,9 @@ class _DialogActionButton extends StatelessWidget {
         opacity: onPressed == null ? 0.55 : 1,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color, Color.lerp(color, Colors.black, 0.18)!]),
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(color, Colors.black, 0.14)!, Color.lerp(color, Colors.black, 0.34)!]),
             borderRadius: BorderRadius.circular(Dimensions.radiusLarge + 2),
-            boxShadow: [BoxShadow(color: color.withValues(alpha: 0.28), blurRadius: 18, offset: const Offset(0, 8))],
+            boxShadow: [BoxShadow(color: color.withValues(alpha: 0.22), blurRadius: 12, offset: const Offset(0, 4))],
           ),
           child: FilledButton(
             onPressed: onPressed,
@@ -335,6 +335,7 @@ class _DialogActionButton extends StatelessWidget {
               shadowColor: Colors.transparent,
               elevation: 0,
               minimumSize: const Size(0, Dimensions.buttonHeight),
+              visualDensity: VisualDensity.standard,
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
               shape: shape,
             ),
@@ -350,9 +351,10 @@ class _DialogActionButton extends StatelessWidget {
         autofocus: action.autofocus,
         style: OutlinedButton.styleFrom(
           foregroundColor: colors.textPrimaryColor,
-          backgroundColor: colors.backgroundColor,
-          side: BorderSide(color: colors.borderColor),
+          backgroundColor: colors.surfaceColor,
+          side: BorderSide(color: colors.textHintColor.withValues(alpha: 0.5), width: 1.2),
           minimumSize: const Size(0, Dimensions.buttonHeight),
+          visualDensity: VisualDensity.standard,
           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
           shape: shape,
         ),
@@ -366,6 +368,7 @@ class _DialogActionButton extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: colors.textSecondaryColor,
         minimumSize: const Size(0, Dimensions.buttonHeight),
+        visualDensity: VisualDensity.standard,
         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
         shape: shape,
       ),
