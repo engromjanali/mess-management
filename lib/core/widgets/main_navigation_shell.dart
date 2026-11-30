@@ -124,10 +124,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           Positioned.fill(
             child: NotificationListener<ScrollNotification>(
               onNotification: _onScrollNotification,
-              child: ScrollConfiguration(
-                behavior: ScrollConfiguration.of(context).copyWith(physics: const ClampingScrollPhysics()),
-                child: navigationShell,
-              ),
+              child: navigationShell,
             ),
           ),
           if (MediaQuery.viewInsetsOf(context).bottom == 0)

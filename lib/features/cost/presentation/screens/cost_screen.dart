@@ -28,8 +28,6 @@ import 'package:mess_pilot/features/cost/domain/entities/cost_entity.dart';
 import 'package:mess_pilot/features/cost/presentation/bloc/cost_bloc.dart';
 import 'package:mess_pilot/features/cost/presentation/bloc/cost_event.dart';
 import 'package:mess_pilot/features/cost/presentation/bloc/cost_state.dart';
-import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:mess_pilot/features/auth/presentation/bloc/auth_state.dart';
 import 'package:mess_pilot/features/cost/presentation/widgets/cost_entry_form.dart';
 import 'package:mess_pilot/features/cost/presentation/widgets/cost_filter_bar.dart';
 import 'package:mess_pilot/features/cost/presentation/widgets/cost_formatters.dart';
@@ -110,7 +108,7 @@ class _CostViewState extends State<_CostView> {
     return BlocConsumer<CostBloc, CostState>(
       listener: (context, state) {
         state.maybeWhen(
-          loaded: (costs, seasonName, members, isAdmin, saving, justSaved) {
+          loaded: (costs, summary, seasonName, members, isAdmin, saving, justSaved) {
             if (justSaved) {
               setState(() => _tab = _CostTab.list);
               context.showSuccessSnackBar(context.local.costSaved);
@@ -124,7 +122,7 @@ class _CostViewState extends State<_CostView> {
         return state.maybeWhen(
           loading: () => const Center(child: AppLoader()),
           error: (message) => _ErrorView(message: message),
-          loaded: (costs, seasonName, members, isAdmin, saving, _) {
+          loaded: (costs, summary, seasonName, members, isAdmin, saving, _) {
             final tab = isAdmin ? _tab : _CostTab.list;
             return Stack(
               children: [
@@ -146,7 +144,7 @@ class _CostViewState extends State<_CostView> {
                       ),
                     Expanded(
                       child: tab == _CostTab.list
-                          ? _ListTab(costs: costs, seasonName: seasonName, isAdmin: isAdmin, members: members, summaryRowController: _summaryRowController)
+                          ? _ListTab(costs: costs, summary: summary, seasonName: seasonName, isAdmin: isAdmin, members: members, summaryRowController: _summaryRowController)
                           : _EntryTab(members: members),
                     ),
                   ],
@@ -169,9 +167,10 @@ class _CostViewState extends State<_CostView> {
 // ─────────────────────────────────────────────────────────────────────────
 
 class _ListTab extends StatefulWidget {
-  const _ListTab({required this.costs, required this.seasonName, required this.isAdmin, required this.members, required this.summaryRowController});
+  const _ListTab({required this.costs, required this.summary, required this.seasonName, required this.isAdmin, required this.members, required this.summaryRowController});
 
   final List<CostEntity> costs;
+  final CostSummaryEntity summary;
   final String seasonName;
   final bool isAdmin;
   final List<CostMemberEntity> members;
@@ -204,60 +203,32 @@ class _ListTabState extends State<_ListTab> {
     });
   }
 
-  List<CostMemberEntity> _resolvedMembers() {
-    if (widget.members.isNotEmpty) return widget.members;
-    final map = <String, CostMemberEntity>{};
-    for (final c in widget.costs) {
-      if (c.personId.isNotEmpty && !map.containsKey(c.personId)) {
-        map[c.personId] = CostMemberEntity(photoUrl: c.personPhotoUrl, id: c.personId, name: c.personName);
-      }
-    }
-    return map.values.toList();
+  /// The server-side filter matching what the filter bar shows. Any change
+  /// reloads the list from the server, so the list and its summary always
+  /// describe the same entries.
+  CostFilter get _filter => switch (_mode) {
+    CostViewMode.byMember => CostFilter(memberId: _selectedMember?.id),
+    CostViewMode.mine => const CostFilter(mine: true),
+    CostViewMode.byDate => switch (_dateFilter) {
+      CostDateFilter.allTime => CostFilter.empty,
+      CostDateFilter.day => CostFilter(date: _selectedDate),
+      CostDateFilter.range => _selectedRange == null ? CostFilter.empty : CostFilter(start: _selectedRange!.start, end: _selectedRange!.end),
+    },
+  };
+
+  void _applyFilter(VoidCallback change) {
+    setState(change);
+    context.read<CostBloc>().add(CostEvent.filterChanged(_filter));
   }
 
-  List<CostEntity> _filteredCosts() {
-    final user = context.read<AuthBloc>().state.maybeWhen(authenticated: (u) => u, orElse: () => null);
-
-    return widget.costs.where((cost) {
-      switch (_mode) {
-        case CostViewMode.byMember:
-          if (_selectedMember != null) {
-            if (cost.personId != _selectedMember!.id && cost.personName.toLowerCase() != _selectedMember!.name.toLowerCase()) {
-              return false;
-            }
-          }
-          return true;
-
-        case CostViewMode.byDate:
-          switch (_dateFilter) {
-            case CostDateFilter.allTime:
-              return true;
-            case CostDateFilter.day:
-              return cost.date.year == _selectedDate.year &&
-                  cost.date.month == _selectedDate.month &&
-                  cost.date.day == _selectedDate.day;
-            case CostDateFilter.range:
-              if (_selectedRange == null) return true;
-              final start = DateTime(_selectedRange!.start.year, _selectedRange!.start.month, _selectedRange!.start.day);
-              final end = DateTime(_selectedRange!.end.year, _selectedRange!.end.month, _selectedRange!.end.day, 23, 59, 59);
-              return !cost.date.isBefore(start) && !cost.date.isAfter(end);
-          }
-
-        case CostViewMode.mine:
-          if (user == null) return true;
-          return cost.personId == user.id || cost.personName.toLowerCase() == user.name.toLowerCase();
-      }
-    }).toList();
-  }
-
-  List<_Stat> _summary(BuildContext context, List<CostEntity> filtered) {
+  List<_Stat> _summary(BuildContext context) {
     final c = context.customThemeColors;
-    final avg = filtered.isEmpty ? 0.0 : filtered.grandTotal / filtered.length;
+    final summary = widget.summary;
     return [
-      _Stat(context.local.totalCost, CostFormatters.taka(filtered.grandTotal), Icons.shopping_cart_rounded, c.primaryColor),
-      _Stat(context.local.entries, '${filtered.length}', Icons.receipt_long_rounded, c.infoColor),
-      _Stat(context.local.products, '${filtered.totalItems}', Icons.inventory_2_rounded, c.secondaryColor),
-      _Stat(context.local.avgPerEntry, CostFormatters.taka(avg), Icons.trending_up_rounded, c.successColor),
+      _Stat(context.local.totalCost, CostFormatters.taka(summary.total), Icons.shopping_cart_rounded, c.primaryColor),
+      _Stat(context.local.entries, '${summary.entries}', Icons.receipt_long_rounded, c.infoColor),
+      _Stat(context.local.products, '${summary.items}', Icons.inventory_2_rounded, c.secondaryColor),
+      _Stat(context.local.avgPerEntry, CostFormatters.taka(summary.average), Icons.trending_up_rounded, c.successColor),
     ];
   }
 
@@ -288,8 +259,8 @@ class _ListTabState extends State<_ListTab> {
 
   @override
   Widget build(BuildContext context) {
-    final filtered = _filteredCosts();
-    final members = _resolvedMembers();
+    final filtered = widget.costs;
+    final members = widget.members;
     final showFooter = ResponsiveHelper.isDesktop(context);
     _measureFilterBar();
 
@@ -318,7 +289,7 @@ class _ListTabState extends State<_ListTab> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 if (widget.seasonName.isNotEmpty) SectionTitle(title: context.local.seasonName(widget.seasonName), icon: Icons.event_note_rounded, trailing: StatRowScrollArrows(controller: widget.summaryRowController, strideBuilder: (viewport) => StatCardSlider.strideFor(context, viewport, maxCardWidth: 200))),
-                                _SummaryGrid(stats: _summary(context, filtered), controller: widget.summaryRowController),
+                                _SummaryGrid(stats: _summary(context), controller: widget.summaryRowController),
                               ],
                             ),
                           ),
@@ -335,14 +306,14 @@ class _ListTabState extends State<_ListTab> {
                         dateFilter: _dateFilter,
                         selectedDate: _selectedDate,
                         selectedRange: _selectedRange,
-                        onModeChanged: (m) => setState(() => _mode = m),
-                        onMemberChanged: (m) => setState(() => _selectedMember = m),
-                        onDateFilterChanged: (d) => setState(() => _dateFilter = d),
-                        onDateChanged: (d) => setState(() {
+                        onModeChanged: (m) => _applyFilter(() => _mode = m),
+                        onMemberChanged: (m) => _applyFilter(() => _selectedMember = m),
+                        onDateFilterChanged: (d) => _applyFilter(() => _dateFilter = d),
+                        onDateChanged: (d) => _applyFilter(() {
                           _selectedDate = d;
                           _dateFilter = CostDateFilter.day;
                         }),
-                        onRangeChanged: (r) => setState(() {
+                        onRangeChanged: (r) => _applyFilter(() {
                           _selectedRange = r;
                           _dateFilter = CostDateFilter.range;
                         }),

@@ -6,16 +6,16 @@ part 'meal_admin_event.freezed.dart';
 /// Admin meal-management events. Runtime-only, so no JSON serialization.
 @Freezed(toJson: false, fromJson: false)
 class MealAdminEvent with _$MealAdminEvent {
-  /// Initial load of the admin meal data.
-  const factory MealAdminEvent.load() = MealAdminLoad;
+  /// Initial load of the admin meal data, optionally narrowed to one [date].
+  const factory MealAdminEvent.load({DateTime? date}) = MealAdminLoad;
 
   /// Reload after an external change (pull-to-refresh).
   const factory MealAdminEvent.refresh() = MealAdminRefresh;
 
-  /// Filter the records by member. `null` shows every member.
+  /// Filter the records by member (on the server). `null` shows every member.
   const factory MealAdminEvent.selectMember(String? memberId) = MealAdminSelectMember;
 
-  /// Filter the records by date. `null` shows every date.
+  /// Filter the records by date (on the server). `null` shows every date.
   const factory MealAdminEvent.selectDate(DateTime? date) = MealAdminSelectDate;
 
   /// Add [meals] (one per member) for a day with no meals yet, all or none.

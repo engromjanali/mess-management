@@ -8,13 +8,14 @@ import 'package:mess_pilot/features/auth/domain/entities/user_entity.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_state.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/profile_menu.dart';
+import 'package:mess_pilot/features/home/presentation/widgets/section_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 /// Desktop / big-tablet profile drawer (the `endDrawer` opened from the
 /// `DashboardTopBar`). It offers the same features as the phone profile
-/// screen — see [profileMenuItems]; the header opens the profile screen.
+/// screen — see [profileMenuSections]; the header opens the profile screen.
 class WebProfileDrawer extends StatelessWidget {
   const WebProfileDrawer({super.key});
 
@@ -34,8 +35,13 @@ class WebProfileDrawer extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
                 children: [
-                  for (final item in profileMenuItems(context, canManage: canManage, deletionScheduledFor: user?.deletionScheduledFor))
-                    _DrawerItem(icon: item.icon, label: item.title, danger: item.danger, onTap: () => _navigate(context, item.route)),
+                  for (final section in profileMenuSections(context, canManage: canManage, deletionScheduledFor: user?.deletionScheduledFor)) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+                      child: SectionTitle(title: section.title),
+                    ),
+                    for (final item in section.items) _DrawerItem(icon: item.icon, label: item.title, danger: item.danger, onTap: () => _navigate(context, item.route)),
+                  ],
                 ],
               ),
             ),

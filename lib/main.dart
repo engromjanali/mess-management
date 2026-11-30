@@ -16,6 +16,7 @@ import 'package:mess_pilot/config/route/app_router.dart';
 import 'package:mess_pilot/config/theme/app_theme.dart';
 import 'package:mess_pilot/core/di/injection.dart';
 import 'package:mess_pilot/core/helpers/auth_helper.dart';
+import 'package:mess_pilot/core/helpers/app_scroll_behavior.dart';
 import 'package:mess_pilot/core/network/api_client.dart';
 import 'package:mess_pilot/core/role/role_cubit.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
@@ -127,6 +128,7 @@ class _MyAppState extends State<MyApp> {
 
               return MaterialApp.router(
                 debugShowCheckedModeBanner: false,
+                scrollBehavior: const AppScrollBehavior(),
                 theme: AppTheme.light,
                 darkTheme: AppTheme.dark,
                 themeMode: themeMode,

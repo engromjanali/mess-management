@@ -14,15 +14,16 @@ class MealAdminRemoteDataSourceImpl implements MealAdminDataSource {
   MealAdminRemoteDataSourceImpl(this._apiClient);
 
   @override
-  Future<MealAdminModel> getAdminData() async {
-    final response = await _apiClient.get<Map<String, dynamic>>(AppConstants.adminMealsEndpoint);
+  Future<MealAdminModel> getAdminData(MealAdminFilter filter) async {
+    final response = await _apiClient.get<Map<String, dynamic>>(AppConstants.adminMealsEndpoint, queryParameters: _query(filter));
     return MealAdminModel.fromJson(response.data!);
   }
 
   @override
-  Future<MealAdminModel> addMealsForDay({required DateTime date, required List<MemberMealEntity> meals}) async {
+  Future<MealAdminModel> addMealsForDay({required DateTime date, required List<MemberMealEntity> meals, required MealAdminFilter filter}) async {
     final response = await _apiClient.post<Map<String, dynamic>>(
       AppConstants.adminMealsBulkEndpoint,
+      queryParameters: _query(filter),
       data: {
         'date': _date(date),
         'meals': [
@@ -34,9 +35,10 @@ class MealAdminRemoteDataSourceImpl implements MealAdminDataSource {
   }
 
   @override
-  Future<MealAdminModel> applyMealRequests({required DateTime date, required List<String> requestIds, required List<MemberMealEntity> meals}) async {
+  Future<MealAdminModel> applyMealRequests({required DateTime date, required List<String> requestIds, required List<MemberMealEntity> meals, required MealAdminFilter filter}) async {
     final response = await _apiClient.post<Map<String, dynamic>>(
       AppConstants.adminMealRequestsApplyEndpoint,
+      queryParameters: _query(filter),
       data: {
         'date': _date(date),
         'request_ids': requestIds.map(int.parse).toList(),
@@ -50,22 +52,27 @@ class MealAdminRemoteDataSourceImpl implements MealAdminDataSource {
   }
 
   @override
-  Future<MealAdminModel> updateMemberMeal({required String memberId, required DateTime date, required double breakfast, required double lunch, required double dinner}) async {
+  Future<MealAdminModel> updateMemberMeal({required String memberId, required DateTime date, required double breakfast, required double lunch, required double dinner, required MealAdminFilter filter}) async {
     final response = await _apiClient.patch<Map<String, dynamic>>(
       AppConstants.adminMealsEndpoint,
+      queryParameters: _query(filter),
       data: {'member_id': int.parse(memberId), 'date': _date(date), 'breakfast': breakfast, 'lunch': lunch, 'dinner': dinner},
     );
     return MealAdminModel.fromJson(response.data!);
   }
 
   @override
-  Future<MealAdminModel> deleteMemberMeal({required String memberId, required DateTime date}) async {
+  Future<MealAdminModel> deleteMemberMeal({required String memberId, required DateTime date, required MealAdminFilter filter}) async {
     final response = await _apiClient.delete<Map<String, dynamic>>(
       AppConstants.adminMealsEndpoint,
+      queryParameters: _query(filter),
       data: {'member_id': int.parse(memberId), 'date': _date(date)},
     );
     return MealAdminModel.fromJson(response.data!);
   }
+
+  /// The server-side filter as query parameters (omitted when unfiltered).
+  Map<String, dynamic> _query(MealAdminFilter filter) => {if (filter.memberId != null) 'member_id': filter.memberId, if (filter.date != null) 'date': _date(filter.date!)};
 
   String _date(DateTime date) {
     final month = date.month.toString().padLeft(2, '0');

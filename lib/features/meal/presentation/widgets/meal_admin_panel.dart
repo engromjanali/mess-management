@@ -134,7 +134,7 @@ class _ManageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.customThemeColors;
-    final entries = data.filtered(memberId: selectedMemberId, date: selectedDate);
+    final entries = data.entries;
     final recordCount = Text(
       '${entries.length} '
       '${entries.length == 1 ? 'record' : 'records'}',

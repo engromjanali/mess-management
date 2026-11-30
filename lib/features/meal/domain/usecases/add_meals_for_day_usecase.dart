@@ -9,11 +9,12 @@ import 'package:mess_pilot/features/meal/domain/repositories/meal_admin_reposito
 class AddMealsForDayParams extends Equatable {
   final DateTime date;
   final List<MemberMealEntity> meals;
+  final MealAdminFilter filter;
 
-  const AddMealsForDayParams({required this.date, required this.meals});
+  const AddMealsForDayParams({required this.date, required this.meals, required this.filter});
 
   @override
-  List<Object?> get props => [date, meals];
+  List<Object?> get props => [date, meals, filter];
 }
 
 /// Adds a day's meals for the given members in one all-or-nothing action.
@@ -25,6 +26,6 @@ class AddMealsForDayUseCase implements UseCase<MealAdminEntity, AddMealsForDayPa
 
   @override
   ResultFuture<MealAdminEntity> call(AddMealsForDayParams params) {
-    return _repository.addMealsForDay(date: params.date, meals: params.meals);
+    return _repository.addMealsForDay(date: params.date, meals: params.meals, filter: params.filter);
   }
 }

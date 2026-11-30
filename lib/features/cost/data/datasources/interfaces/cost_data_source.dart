@@ -5,8 +5,8 @@ import 'package:mess_pilot/features/cost/data/models/cost_model.dart';
 abstract class CostDataSource {
   Future<List<CostMemberModel>> getMembers();
 
-  /// The active season's cost entries.
-  Future<CostSeasonModel> getCosts();
+  /// The active season's cost entries matching [filter] (filtered by the server).
+  Future<CostSeasonModel> getCosts(CostFilter filter);
 
   Future<CostModel> addCost({required String personId, required DateTime date, required List<CostItemEntity> items});
 

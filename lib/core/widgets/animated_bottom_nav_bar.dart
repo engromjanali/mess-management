@@ -76,7 +76,7 @@ class _NavCell extends StatelessWidget {
     final color = active ? colors.primaryColor : colors.textSecondaryColor;
 
     return SizedBox(
-      height: 48,
+      height: 40,
       child: Material(
         color: Colors.transparent,
         child: InkWell(

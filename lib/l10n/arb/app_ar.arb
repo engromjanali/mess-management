@@ -815,5 +815,10 @@
   "transferRecordsConfirm": "ستُنقل جميع وجبات {name} وإيداعاته ومصروفاته في كل المواسم إلى {target}، وسيُحذف العضو المؤقت. لا يمكن التراجع عن ذلك.",
   "@transferRecordsConfirm": {"placeholders": {"name": {"type": "String"}, "target": {"type": "String"}}},
   "transferRecordsDone": "تم نقل السجلات إلى {target}.",
-  "@transferRecordsDone": {"placeholders": {"target": {"type": "String"}}}
+  "@transferRecordsDone": {"placeholders": {"target": {"type": "String"}}},
+  "menuSectionAccount": "الحساب",
+  "menuSectionMess": "السكن",
+  "menuSectionCommunity": "المجتمع",
+  "menuSectionSupport": "المساعدة والدعم",
+  "menuSectionLegal": "القانونية"
 }

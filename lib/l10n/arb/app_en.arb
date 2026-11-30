@@ -1328,5 +1328,10 @@
   "transferRecordsConfirm": "All meals, deposits and costs of {name} in every season will be moved to {target}, and the temporary member will be removed. This cannot be undone.",
   "@transferRecordsConfirm": {"placeholders": {"name": {"type": "String"}, "target": {"type": "String"}}},
   "transferRecordsDone": "Records transferred to {target}.",
-  "@transferRecordsDone": {"placeholders": {"target": {"type": "String"}}}
+  "@transferRecordsDone": {"placeholders": {"target": {"type": "String"}}},
+  "menuSectionAccount": "Account",
+  "menuSectionMess": "Mess",
+  "menuSectionCommunity": "Community",
+  "menuSectionSupport": "Help & support",
+  "menuSectionLegal": "Legal"
 }

@@ -51,7 +51,8 @@ class DashboardHeroBanner extends StatelessWidget {
                   ),
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                   Text(userName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeExtraOverLarge)),
-                  const SizedBox(height: Dimensions.paddingSizeExtraLarge24),
+                  // Shrinks when the banner is stretched to a shorter row height (tablet).
+                  const Flexible(child: SizedBox(height: Dimensions.paddingSizeExtraLarge24)),
                   Text(context.local.uiTotalBalance, style: AppTextStyles.sfProRoundedMedium.copyWith(color: Colors.white.withValues(alpha: 0.78), fontSize: Dimensions.fontSizeSmall)),
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                   FittedBox(

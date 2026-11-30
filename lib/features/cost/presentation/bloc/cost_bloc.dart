@@ -19,10 +19,12 @@ class CostBloc extends Bloc<CostEvent, CostState> {
 
   bool _isAdmin = false;
   List<CostMemberEntity> _members = const [];
+  CostFilter _filter = CostFilter.empty;
 
   CostBloc(this._getMembers, this._getCosts, this._addCost, this._updateCost, this._deleteCost) : super(const CostState.initial()) {
     on<CostStarted>(_onStarted);
     on<CostRefresh>(_onRefresh);
+    on<CostFilterChanged>(_onFilterChanged);
     on<CostAdd>(_onAdd);
     on<CostUpdate>(_onUpdate);
     on<CostDelete>(_onDelete);
@@ -53,6 +55,12 @@ class CostBloc extends Bloc<CostEvent, CostState> {
     await _reload(emit);
   }
 
+  Future<void> _onFilterChanged(CostFilterChanged event, Emitter<CostState> emit) async {
+    if (event.filter == _filter) return;
+    _filter = event.filter;
+    await _reload(emit);
+  }
+
   Future<void> _onAdd(CostAdd event, Emitter<CostState> emit) async {
     _emitSaving(emit);
     final result = await _addCost(AddCostParams(personId: event.personId, date: event.date, items: event.items));
@@ -73,7 +81,7 @@ class CostBloc extends Bloc<CostEvent, CostState> {
 
   /// Loads the entry list and emits a loaded state.
   Future<void> _reload(Emitter<CostState> emit, {bool justSaved = false}) async {
-    final result = await _getCosts(const NoParams());
+    final result = await _getCosts(_filter);
     result.when(
       success: (s) => emit(_loaded(s.data, justSaved: justSaved)),
       failure: (f) => emit(CostState.error(f.error.toString())),
@@ -100,6 +108,18 @@ class CostBloc extends Bloc<CostEvent, CostState> {
     await _reload(emit, justSaved: flagSaved);
   }
 
-  CostState _loaded(CostSeasonEntity season, {bool justSaved = false}) =>
-      CostState.loaded(costs: season.costs, seasonName: season.seasonName, members: _members, isAdmin: _isAdmin, justSaved: justSaved);
+  CostState _loaded(CostSeasonEntity season, {bool justSaved = false}) {
+    // Members can't list the roster, so it's read off the unfiltered list once
+    // and kept: a filtered list would shrink the member picker.
+    if (!_isAdmin && _filter == CostFilter.empty) _members = _rosterOf(season.costs);
+    return CostState.loaded(costs: season.costs, summary: season.summary, seasonName: season.seasonName, members: _members, isAdmin: _isAdmin, justSaved: justSaved);
+  }
+
+  List<CostMemberEntity> _rosterOf(List<CostEntity> costs) {
+    final roster = <String, CostMemberEntity>{};
+    for (final cost in costs) {
+      roster.putIfAbsent(cost.personId, () => CostMemberEntity(id: cost.personId, name: cost.personName, photoUrl: cost.personPhotoUrl));
+    }
+    return roster.values.toList();
+  }
 }

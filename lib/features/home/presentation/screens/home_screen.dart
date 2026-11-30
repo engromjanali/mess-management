@@ -398,8 +398,8 @@ class _DesktopDashboardState extends State<_DesktopDashboard> {
     final sections = [
       if (dashboard.isManager) ...[_messSection(context, dashboard), _mySection(context, dashboard)] else ...[_mySection(context, dashboard), _messSection(context, dashboard)],
       AnimatedEntrance(child: _MessDetailsCard(dashboard: dashboard)),
-      if (showMembers) _membersSection(context, dashboard),
       const AnimatedEntrance(child: FeedbackBannerCard()),
+      if (showMembers) _membersSection(context, dashboard),
     ];
 
     return Scrollbar(

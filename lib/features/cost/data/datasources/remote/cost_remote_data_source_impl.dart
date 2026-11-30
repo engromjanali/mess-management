@@ -30,11 +30,22 @@ class CostRemoteDataSourceImpl implements CostDataSource {
   }
 
   @override
-  Future<CostSeasonModel> getCosts() async {
-    final response = await _apiClient.get<Map<String, dynamic>>(AppConstants.costsEndpoint);
+  Future<CostSeasonModel> getCosts(CostFilter filter) async {
+    final response = await _apiClient.get<Map<String, dynamic>>(
+      AppConstants.costsEndpoint,
+      queryParameters: {
+        if (filter.memberId != null) 'member_id': filter.memberId,
+        if (filter.mine) 'mine': 'true',
+        if (filter.date != null) 'date': _day.format(filter.date!),
+        if (filter.start != null) 'start_date': _day.format(filter.start!),
+        if (filter.end != null) 'end_date': _day.format(filter.end!),
+      },
+    );
     final data = response.data ?? const {};
     final season = data['season'] as Map<String, dynamic>?;
+    final summary = data['summary'] as Map<String, dynamic>?;
     return CostSeasonModel(
+      summary: CostSummaryEntity(total: (summary?['total'] as num?)?.toDouble() ?? 0, entries: (summary?['entries'] as num?)?.toInt() ?? 0, items: (summary?['items'] as num?)?.toInt() ?? 0),
       seasonName: season?['name'] as String? ?? '',
       costs: ((data['data'] as List<dynamic>?) ?? const []).map((item) => _parse(item as Map<String, dynamic>)).toList(),
     );

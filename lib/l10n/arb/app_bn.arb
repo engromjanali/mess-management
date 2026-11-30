@@ -815,5 +815,10 @@
   "transferRecordsConfirm": "{name} এর সব মৌসুমের সব মিল, জমা ও খরচ {target} এর কাছে চলে যাবে এবং সাময়িক সদস্য মুছে যাবে। এটি ফেরানো যাবে না।",
   "@transferRecordsConfirm": {"placeholders": {"name": {"type": "String"}, "target": {"type": "String"}}},
   "transferRecordsDone": "রেকর্ড {target} এর কাছে স্থানান্তর হয়েছে।",
-  "@transferRecordsDone": {"placeholders": {"target": {"type": "String"}}}
+  "@transferRecordsDone": {"placeholders": {"target": {"type": "String"}}},
+  "menuSectionAccount": "অ্যাকাউন্ট",
+  "menuSectionMess": "মেস",
+  "menuSectionCommunity": "কমিউনিটি",
+  "menuSectionSupport": "সহায়তা",
+  "menuSectionLegal": "আইনি"
 }

@@ -38,7 +38,9 @@ class MealEntryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<MealAdminBloc>(create: (_) => getIt<MealAdminBloc>()..add(const MealAdminEvent.load()), child: _MealEntryView(embedded: embedded, initialDate: initialDate, requestPrefill: requestPrefill));
+    // The screen edits one day at a time, so only that day's records are loaded.
+    final date = _MealEntryViewState.dayOf(requestPrefill?.date ?? initialDate ?? DateTime.now());
+    return BlocProvider<MealAdminBloc>(create: (_) => getIt<MealAdminBloc>()..add(MealAdminEvent.load(date: date)), child: _MealEntryView(embedded: embedded, initialDate: initialDate, requestPrefill: requestPrefill));
   }
 }
 
@@ -57,23 +59,23 @@ class _MealEntryViewState extends State<_MealEntryView> {
   late DateTime _date;
   MealMutationEntity? _lastMutation;
 
-  static DateTime _today() {
-    final n = DateTime.now();
-    return DateTime(n.year, n.month, n.day);
-  }
+  static DateTime dayOf(DateTime value) => DateTime(value.year, value.month, value.day);
+
+  static DateTime _today() => dayOf(DateTime.now());
 
   @override
   void initState() {
     super.initState();
-    final initialDate = widget.requestPrefill?.date ?? widget.initialDate ?? _today();
-    _date = DateTime(initialDate.year, initialDate.month, initialDate.day);
+    _date = dayOf(widget.requestPrefill?.date ?? widget.initialDate ?? _today());
   }
 
   Future<void> _pickDate() async {
     // Meals can't be added for a future date (the backend rejects it too).
     final picked = await showDatePicker(context: context, locale: const Locale('en'), initialDate: _date, firstDate: DateTime(_date.year - 1), lastDate: _today());
-    if (picked != null) {
-      setState(() => _date = DateTime(picked.year, picked.month, picked.day));
+    if (picked != null && mounted) {
+      setState(() => _date = dayOf(picked));
+      // Load that day's records from the server.
+      context.read<MealAdminBloc>().add(MealAdminEvent.selectDate(_date));
     }
   }
 
@@ -97,7 +99,7 @@ class _MealEntryViewState extends State<_MealEntryView> {
               context.showSuccessSnackBar(mutation.action == 'apply_requests' ? context.local.mealRequestApplied : context.local.mealAddedForMembers(mutation.createdCount));
               if (widget.embedded) {
                 _resetAfterSave();
-                context.read<MealAdminBloc>().add(const MealAdminEvent.refresh());
+                context.read<MealAdminBloc>().add(MealAdminEvent.selectDate(_today()));
               } else if (context.canPop()) {
                 context.pop(mutation.action == 'apply_requests');
               }
@@ -110,7 +112,7 @@ class _MealEntryViewState extends State<_MealEntryView> {
       builder: (context, state) {
         return state.maybeWhen(
           loading: () => const Center(child: AppLoader()),
-          error: (message) => _ErrorView(message: message),
+          error: (message) => _ErrorView(message: message, date: _date),
           loaded: (data, _, _, busy) => Stack(
             children: [
               _Body(data: data, date: _date, onPickDate: _pickDate, saving: busy, requestPrefill: widget.requestPrefill),
@@ -134,12 +136,15 @@ class _MealEntryViewState extends State<_MealEntryView> {
 }
 
 class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message});
+  const _ErrorView({required this.message, required this.date});
   final String message;
+
+  /// The day the screen shows; the retry loads that day again.
+  final DateTime date;
 
   @override
   Widget build(BuildContext context) {
-    return AppErrorState(error: message, onRetry: () => context.read<MealAdminBloc>().add(const MealAdminEvent.load()));
+    return AppErrorState(error: message, onRetry: () => context.read<MealAdminBloc>().add(MealAdminEvent.load(date: date)));
   }
 }
 

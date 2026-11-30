@@ -48,14 +48,14 @@ class MealAdminLocalDataSourceImpl implements MealAdminDataSource {
   }
 
   @override
-  Future<MealAdminModel> getAdminData() async {
+  Future<MealAdminModel> getAdminData(MealAdminFilter filter) async {
     // Simulate IO latency so loading + refresh states are visible.
     await Future<void>.delayed(const Duration(milliseconds: 500));
-    return _payload();
+    return _payload(filter);
   }
 
   @override
-  Future<MealAdminModel> addMealsForDay({required DateTime date, required List<MemberMealEntity> meals}) async {
+  Future<MealAdminModel> addMealsForDay({required DateTime date, required List<MemberMealEntity> meals, required MealAdminFilter filter}) async {
     final key = DateTime(date.year, date.month, date.day);
     // Add-only, like the backend: a day that already has meals is edited per record.
     if (_entries.any((e) => e.date.year == key.year && e.date.month == key.month && e.date.day == key.day)) {
@@ -65,11 +65,11 @@ class MealAdminLocalDataSourceImpl implements MealAdminDataSource {
     for (final meal in meals) {
       _entries.add(MemberMealModel(memberId: meal.memberId, date: key, breakfast: meal.breakfast, lunch: meal.lunch, dinner: meal.dinner));
     }
-    return _payload(mutation: MealMutationModel(action: 'add', createdCount: meals.length, updatedCount: 0));
+    return _payload(filter, mutation: MealMutationModel(action: 'add', createdCount: meals.length, updatedCount: 0));
   }
 
   @override
-  Future<MealAdminModel> applyMealRequests({required DateTime date, required List<String> requestIds, required List<MemberMealEntity> meals}) async {
+  Future<MealAdminModel> applyMealRequests({required DateTime date, required List<String> requestIds, required List<MemberMealEntity> meals, required MealAdminFilter filter}) async {
     var created = 0;
     var updated = 0;
     for (final meal in meals) {
@@ -87,11 +87,11 @@ class MealAdminLocalDataSourceImpl implements MealAdminDataSource {
         updated++;
       }
     }
-    return _payload(mutation: MealMutationModel(action: 'apply_requests', createdCount: created, updatedCount: updated));
+    return _payload(filter, mutation: MealMutationModel(action: 'apply_requests', createdCount: created, updatedCount: updated));
   }
 
   @override
-  Future<MealAdminModel> updateMemberMeal({required String memberId, required DateTime date, required double breakfast, required double lunch, required double dinner}) async {
+  Future<MealAdminModel> updateMemberMeal({required String memberId, required DateTime date, required double breakfast, required double lunch, required double dinner, required MealAdminFilter filter}) async {
     final key = DateTime(date.year, date.month, date.day);
     final index = _indexOf(memberId, key);
     if (index == -1) {
@@ -99,19 +99,24 @@ class MealAdminLocalDataSourceImpl implements MealAdminDataSource {
     }
 
     _entries[index] = MemberMealModel(memberId: memberId, date: key, breakfast: breakfast, lunch: lunch, dinner: dinner);
-    return _payload();
+    return _payload(filter);
   }
 
   @override
-  Future<MealAdminModel> deleteMemberMeal({required String memberId, required DateTime date}) async {
+  Future<MealAdminModel> deleteMemberMeal({required String memberId, required DateTime date, required MealAdminFilter filter}) async {
     final index = _indexOf(memberId, date);
     if (index != -1) _entries.removeAt(index);
-    return _payload();
+    return _payload(filter);
   }
 
   String _memberName(String memberId) => _members.firstWhere((m) => m.id == memberId, orElse: () => MealMemberModel(id: memberId, name: 'This member')).name;
 
   String _date(DateTime date) => '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-  MealAdminModel _payload({MealMutationModel? mutation}) => MealAdminModel(members: _members, mealRate: _mealRate, entries: List<MemberMealModel>.unmodifiable(_entries), mutation: mutation);
+  /// The roster and rate with the records matching [filter].
+  MealAdminModel _payload(MealAdminFilter filter, {MealMutationModel? mutation}) {
+    final date = filter.date;
+    final entries = _entries.where((e) => (filter.memberId == null || e.memberId == filter.memberId) && (date == null || (e.date.year == date.year && e.date.month == date.month && e.date.day == date.day)));
+    return MealAdminModel(members: _members, mealRate: _mealRate, entries: List<MemberMealModel>.unmodifiable(entries), mutation: mutation);
+  }
 }
