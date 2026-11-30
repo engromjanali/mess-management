@@ -65,6 +65,7 @@ extension OverlayExtensions on BuildContext {
   Future<T?> showCustomBottomSheet<T>({required Widget child, bool isDismissible = true, bool enableDrag = true, Color? backgroundColor}) {
     return showModalBottomSheet<T>(
       context: this,
+      useRootNavigator: true,
       isDismissible: isDismissible,
       enableDrag: enableDrag,
       backgroundColor: backgroundColor,

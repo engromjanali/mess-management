@@ -13,7 +13,7 @@ class AppDateTimePicker {
   /// Picks a date and time between [firstDate] and [lastDate] (inclusive).
   static Future<DateTime?> pickDateTime(BuildContext context, {required DateTime initial, required DateTime firstDate, required DateTime lastDate, String? title}) async {
     final result = await showDateTimePicker(
-      context,
+      _root(context),
       config: DateTimePickerConfig(initialStart: _clamp(initial, firstDate, lastDate), firstDate: firstDate, lastDate: lastDate, labels: _labels(context, title: title)),
     );
     return result?.start;
@@ -31,7 +31,7 @@ class AppDateTimePicker {
     final start = initial == null ? null : _clamp(DateUtils.dateOnly(initial.start), first, lastDate);
     final end = initial == null ? null : DateUtils.dateOnly(initial.end);
     final result = await showDateTimePicker(
-      context,
+      _root(context),
       config: DateTimePickerConfig(
         mode: DateTimePickerMode.range,
         initialStart: start,
@@ -45,6 +45,9 @@ class AppDateTimePicker {
     if (result == null) return null;
     return DateTimeRange(start: DateUtils.dateOnly(result.start), end: DateUtils.dateOnly(result.end ?? result.start));
   }
+
+  // The package has no useRootNavigator option; its root context makes the sheet cover the bottom navigation bar.
+  static BuildContext _root(BuildContext context) => Navigator.of(context, rootNavigator: true).context;
 
   static DateTime _clamp(DateTime value, DateTime first, DateTime last) => value.isBefore(first) ? first : (value.isAfter(last) ? last : value);
 

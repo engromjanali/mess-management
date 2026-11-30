@@ -29,7 +29,7 @@ Future<MessMapLocation?> showMessGoogleMap({required BuildContext context, doubl
   if (ResponsiveHelper.isDesktop(context)) {
     return showDialog<MessMapLocation>(context: context, builder: (_) => Dialog(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 900, maxHeight: 720), child: content)));
   }
-  return showModalBottomSheet<MessMapLocation>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => SizedBox(height: MediaQuery.sizeOf(context).height * .9, child: content));
+  return showModalBottomSheet<MessMapLocation>(context: context, useRootNavigator: true, isScrollControlled: true, useSafeArea: true, builder: (_) => SizedBox(height: MediaQuery.sizeOf(context).height * .9, child: content));
 }
 
 class MessGoogleMapSheet extends StatefulWidget {

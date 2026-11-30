@@ -184,6 +184,7 @@ class _CodePickerWidgetState extends State<CodePickerWidget> {
     } else {
       showModalBottomSheet(
         context: context,
+        useRootNavigator: true,
         isScrollControlled: true,
         backgroundColor: Colors.white,
         shape: const RoundedRectangleBorder(
