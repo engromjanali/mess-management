@@ -1,3 +1,5 @@
+import 'package:mess_pilot/core/helpers/responsive_helper.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -205,57 +207,56 @@ class _StatCardSliderState extends State<StatCardSlider> {
   Widget build(BuildContext context) {
     const spacing = Dimensions.paddingSizeDefault;
     final compact = StatCard.isCompact(context);
-    return Scrollbar(
-      controller: _controller,
-      thumbVisibility: false,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final double cardWidth;
-          if (compact) {
-            cardWidth = (width / 4.5).clamp(widget.compactMinCardWidth, widget.compactMaxCardWidth).toDouble();
-          } else if (width.isFinite && width > 0) {
-            final columns = math.max(1, (width / (widget.maxCardWidth + spacing)).ceil());
-            cardWidth = (width - spacing * (columns - 1)) / columns;
-          } else {
-            cardWidth = widget.maxCardWidth;
-          }
-          return SizedBox(
-            height: StatCard.gridMainAxisExtent(context, cardWidth: cardWidth, regular: widget.regularExtent),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: ListView.builder(
-                    controller: _controller,
-                    scrollDirection: Axis.horizontal,
-                    clipBehavior: widget.clipBehavior,
-                    padding: widget.padding,
-                    itemCount: widget.itemCount,
-                    itemBuilder: (context, index) => Padding(
-                      padding: EdgeInsets.only(right: index == widget.itemCount - 1 ? 0 : spacing),
-                      child: SizedBox(width: cardWidth, child: widget.itemBuilder(context, index)),
+    final slider = LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final double cardWidth;
+        if (compact) {
+          cardWidth = (width / 4.5).clamp(widget.compactMinCardWidth, widget.compactMaxCardWidth).toDouble();
+        } else if (width.isFinite && width > 0) {
+          final columns = math.max(1, (width / (widget.maxCardWidth + spacing)).ceil());
+          cardWidth = (width - spacing * (columns - 1)) / columns;
+        } else {
+          cardWidth = widget.maxCardWidth;
+        }
+        return SizedBox(
+          height: StatCard.gridMainAxisExtent(context, cardWidth: cardWidth, regular: widget.regularExtent),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: ListView.builder(
+                  controller: _controller,
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: widget.clipBehavior,
+                  padding: widget.padding,
+                  itemCount: widget.itemCount,
+                  itemBuilder: (context, index) => Padding(
+                    padding: EdgeInsets.only(right: index == widget.itemCount - 1 ? 0 : spacing),
+                    child: SizedBox(width: cardWidth, child: widget.itemBuilder(context, index)),
+                  ),
+                ),
+              ),
+              if (widget.overlayArrows)
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: StatRowScrollArrows(
+                      controller: _controller,
+                      strideBuilder: (_) =>
+                          StatCardSlider.strideFor(context, width, compactMinCardWidth: widget.compactMinCardWidth, compactMaxCardWidth: widget.compactMaxCardWidth, maxCardWidth: widget.maxCardWidth),
+                      overlay: true,
+                      hideWhenDisabled: true,
                     ),
                   ),
                 ),
-                if (widget.overlayArrows)
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    bottom: 0,
-                    child: Center(
-                      child: StatRowScrollArrows(
-                        controller: _controller,
-                        strideBuilder: (_) => StatCardSlider.strideFor(context, width, compactMinCardWidth: widget.compactMinCardWidth, compactMaxCardWidth: widget.compactMaxCardWidth, maxCardWidth: widget.maxCardWidth),
-                        overlay: true,
-                        hideWhenDisabled: true,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          );
-        },
-      ),
+            ],
+          ),
+        );
+      },
     );
+    // The scrollbar thumb is drawn across the cards, so only desktop (mouse) gets it.
+    return ResponsiveHelper.isDesktop(context) ? Scrollbar(controller: _controller, child: slider) : slider;
   }
 }
