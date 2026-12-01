@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:material_ui/material_ui.dart';
 
 /// Lightweight staggered entrance animation (fade + upward slide).
@@ -9,6 +8,10 @@ import 'package:material_ui/material_ui.dart';
 /// produce a cascading reveal. Built on a single [AnimationController] so it is
 /// cheap to use across a grid of cards. [delay] is capped at [maxDelay] so rows
 /// deep in a long list never wait seconds (or hold a pending timer) to appear.
+///
+/// The reveal only plays while the surrounding list is at rest: the moment the
+/// user starts scrolling, every pending or running entrance completes
+/// instantly, so tiles at the scroll edges never flash blank space.
 class AnimatedEntrance extends StatefulWidget {
   const AnimatedEntrance({required this.child, this.delay = Duration.zero, this.duration = const Duration(milliseconds: 450), this.offset = const Offset(0, 0.18), super.key});
 
@@ -33,6 +36,7 @@ class _AnimatedEntranceState extends State<AnimatedEntrance> with SingleTickerPr
 
   Timer? _timer;
 
+  ScrollPosition? _scrollPosition;
   bool _revealedInstantly = false;
 
   @override
@@ -49,20 +53,28 @@ class _AnimatedEntranceState extends State<AnimatedEntrance> with SingleTickerPr
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_revealedInstantly) return;
-    // Lazy list tiles that come into the tree while the user is already
-    // scrolling appear instantly — animating them would flash blank space at
-    // the list's edges during the scroll. Only the initial, idle reveal
-    // staggers.
-    if (Scrollable.maybeOf(context)?.position.userScrollDirection != ScrollDirection.idle) {
-      _revealedInstantly = true;
-      _timer?.cancel();
-      _controller.value = 1;
-    }
+    final position = Scrollable.maybeOf(context)?.position;
+    if (identical(position, _scrollPosition)) return;
+    _scrollPosition?.isScrollingNotifier.removeListener(_revealInstantly);
+    _scrollPosition = position;
+    position?.isScrollingNotifier.addListener(_revealInstantly);
+    // Mounting mid-scroll (lazy list tiles) skips the entrance too.
+    _revealInstantly();
+  }
+
+  /// Completes the entrance immediately: no pending timer, no fade, no slide.
+  void _revealInstantly() {
+    if (_revealedInstantly || !(_scrollPosition?.isScrollingNotifier.value ?? false)) return;
+    _revealedInstantly = true;
+    _timer?.cancel();
+    _timer = null;
+    _controller.stop();
+    _controller.value = 1;
   }
 
   @override
   void dispose() {
+    _scrollPosition?.isScrollingNotifier.removeListener(_revealInstantly);
     _timer?.cancel();
     _controller.dispose();
     super.dispose();
