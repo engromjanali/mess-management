@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/auth_ready_builder.dart';
@@ -319,46 +321,30 @@ class _ListTabState extends State<_ListTab> {
                         }),
                       ),
                     ),
+                    // Lazy rows: only the visible tiles are built (and animated).
                     SliverLayoutBuilder(
                       builder: (context, sliverConstraints) {
-                        final remaining = sliverConstraints.viewportMainAxisExtent - sliverConstraints.precedingScrollExtent;
-                        final list = Align(alignment: Alignment.topCenter,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeSmall, Dimensions.paddingSizeLarge, Dimensions.paddingSizeDefault),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  if (filtered.isEmpty)
-                                    const _EmptyView()
-                                  else
-                                    for (var i = 0; i < filtered.length; i++)
-                                      Padding(
+                        final side = math.max(0.0, (sliverConstraints.crossAxisExtent - Dimensions.webMaxWidth) / 2) + Dimensions.paddingSizeLarge;
+                        return SliverMainAxisGroup(
+                          slivers: [
+                            SliverPadding(
+                              padding: EdgeInsets.fromLTRB(side, Dimensions.paddingSizeSmall, side, Dimensions.paddingSizeDefault + context.bottomPadding),
+                              sliver: filtered.isEmpty
+                                  ? const SliverToBoxAdapter(child: _EmptyView())
+                                  : SliverList.builder(
+                                      itemCount: filtered.length,
+                                      itemBuilder: (context, i) => Padding(
                                         padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
                                         child: AnimatedEntrance(
                                           delay: Duration(milliseconds: 30 * i),
                                           child: CostTile(cost: filtered[i], index: i, maskCost: false, showActions: widget.isAdmin, onEdit: () => _onEdit(context, filtered[i]), onDelete: () => _onDelete(context, filtered[i])),
                                         ),
                                       ),
-                                  SizedBox(height: context.bottomPadding),
-                                ],
-                              ),
+                                    ),
                             ),
-                          ),
-                        );
-                        if (!showFooter) return SliverToBoxAdapter(child: list);
-                        return SliverToBoxAdapter(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              ConstrainedBox(
-                                constraints: BoxConstraints(minHeight: remaining),
-                                child: list,
-                              ),
-                              const AppFooter(),
-                            ],
-                          ),
+                            // Short list: the footer sits at the viewport bottom; long list: it follows the rows.
+                            if (showFooter) const SliverFillRemaining(hasScrollBody: false, child: Align(alignment: Alignment.bottomCenter, child: AppFooter())),
+                          ],
                         );
                       },
                     ),

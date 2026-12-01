@@ -1,12 +1,18 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 /// Lightweight staggered entrance animation (fade + upward slide).
 ///
 /// Wrap any widget with an increasing [delay] (commonly `index * 60ms`) to
 /// produce a cascading reveal. Built on a single [AnimationController] so it is
-/// cheap to use across a grid of cards.
+/// cheap to use across a grid of cards. [delay] is capped at [maxDelay] so rows
+/// deep in a long list never wait seconds (or hold a pending timer) to appear.
 class AnimatedEntrance extends StatefulWidget {
   const AnimatedEntrance({required this.child, this.delay = Duration.zero, this.duration = const Duration(milliseconds: 450), this.offset = const Offset(0, 0.18), super.key});
+
+  /// Longest stagger any item waits, however far down the list it is.
+  static const Duration maxDelay = Duration(milliseconds: 240);
 
   final Widget child;
   final Duration delay;
@@ -24,20 +30,22 @@ class _AnimatedEntranceState extends State<AnimatedEntrance> with SingleTickerPr
 
   late final Animation<Offset> _slide = Tween<Offset>(begin: widget.offset, end: Offset.zero).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
+  Timer? _timer;
+
   @override
   void initState() {
     super.initState();
-    if (widget.delay == Duration.zero) {
+    final delay = widget.delay > AnimatedEntrance.maxDelay ? AnimatedEntrance.maxDelay : widget.delay;
+    if (delay == Duration.zero) {
       _controller.forward();
     } else {
-      Future<void>.delayed(widget.delay, () {
-        if (mounted) _controller.forward();
-      });
+      _timer = Timer(delay, _controller.forward);
     }
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _controller.dispose();
     super.dispose();
   }
