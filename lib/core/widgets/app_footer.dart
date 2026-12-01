@@ -36,10 +36,15 @@ class AppFooter extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
               child: Padding(
                 padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge32),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final columns = constraints.maxWidth >= 1000 ? 5 : constraints.maxWidth >= 480 ? 2 : 1;
-                    final itemWidth = (constraints.maxWidth - (Dimensions.spaceLarge * (columns - 1))) / columns;
+                // Width from MediaQuery, not LayoutBuilder: hosts like
+                // SliverFillRemaining ask for the child's intrinsic height,
+                // which a LayoutBuilder can't provide.
+                child: Builder(
+                  builder: (context) {
+                    final available = (MediaQuery.sizeOf(context).width < Dimensions.webMaxWidth ? MediaQuery.sizeOf(context).width : Dimensions.webMaxWidth) -
+                        Dimensions.paddingSizeExtraLarge32 * 2;
+                    final columns = available >= 1000 ? 5 : available >= 480 ? 2 : 1;
+                    final itemWidth = (available - (Dimensions.spaceLarge * (columns - 1))) / columns;
 
                     return Wrap(
                       spacing: Dimensions.spaceLarge,

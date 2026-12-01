@@ -110,7 +110,7 @@ class _CostViewState extends State<_CostView> {
     return BlocConsumer<CostBloc, CostState>(
       listener: (context, state) {
         state.maybeWhen(
-          loaded: (costs, summary, seasonName, members, isAdmin, saving, justSaved) {
+          loaded: (costs, summary, seasonName, members, isAdmin, saving, justSaved, isLoading) {
             if (justSaved) {
               setState(() => _tab = _CostTab.list);
               context.showSuccessSnackBar(context.local.costSaved);
@@ -124,7 +124,7 @@ class _CostViewState extends State<_CostView> {
         return state.maybeWhen(
           loading: () => const Center(child: AppLoader()),
           error: (message) => _ErrorView(message: message),
-          loaded: (costs, summary, seasonName, members, isAdmin, saving, _) {
+          loaded: (costs, summary, seasonName, members, isAdmin, saving, _, isLoading) {
             final tab = isAdmin ? _tab : _CostTab.list;
             return Stack(
               children: [
@@ -151,7 +151,7 @@ class _CostViewState extends State<_CostView> {
                     ),
                   ],
                 ),
-                if (saving) const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(minHeight: 2)),
+                if (saving || isLoading) const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(minHeight: 2)),
               ],
             );
           },
@@ -183,7 +183,7 @@ class _ListTab extends StatefulWidget {
 }
 
 class _ListTabState extends State<_ListTab> {
-  CostViewMode _mode = CostViewMode.byDate;
+  CostViewMode _mode = CostViewMode.byMember;
   CostDateFilter _dateFilter = CostDateFilter.allTime;
   DateTime _selectedDate = DateTime.now();
   DateTimeRange? _selectedRange;
@@ -205,18 +205,17 @@ class _ListTabState extends State<_ListTab> {
     });
   }
 
-  /// The server-side filter matching what the filter bar shows. Any change
-  /// reloads the list from the server, so the list and its summary always
-  /// describe the same entries.
-  CostFilter get _filter => switch (_mode) {
-    CostViewMode.byMember => CostFilter(memberId: _selectedMember?.id),
-    CostViewMode.mine => const CostFilter(mine: true),
-    CostViewMode.byDate => switch (_dateFilter) {
-      CostDateFilter.allTime => CostFilter.empty,
-      CostDateFilter.day => CostFilter(date: _selectedDate),
-      CostDateFilter.range => _selectedRange == null ? CostFilter.empty : CostFilter(start: _selectedRange!.start, end: _selectedRange!.end),
-    },
-  };
+  /// The server-side filter matching what the filter bar shows: the member /
+  /// mine selection narrowed further by the date scope. Any change reloads
+  /// the list from the server, so the list and its summary always describe
+  /// the same entries.
+  CostFilter get _filter => CostFilter(
+    memberId: _mode == CostViewMode.byMember ? _selectedMember?.id : null,
+    mine: _mode == CostViewMode.mine,
+    date: _dateFilter == CostDateFilter.day ? _selectedDate : null,
+    start: _dateFilter == CostDateFilter.range ? _selectedRange?.start : null,
+    end: _dateFilter == CostDateFilter.range ? _selectedRange?.end : null,
+  );
 
   void _applyFilter(VoidCallback change) {
     setState(change);
@@ -309,7 +308,10 @@ class _ListTabState extends State<_ListTab> {
                         selectedDate: _selectedDate,
                         selectedRange: _selectedRange,
                         onModeChanged: (m) => _applyFilter(() => _mode = m),
-                        onMemberChanged: (m) => _applyFilter(() => _selectedMember = m),
+                        onMemberChanged: (m) => _applyFilter(() {
+                          _selectedMember = m;
+                          _mode = CostViewMode.byMember;
+                        }),
                         onDateFilterChanged: (d) => _applyFilter(() => _dateFilter = d),
                         onDateChanged: (d) => _applyFilter(() {
                           _selectedDate = d;

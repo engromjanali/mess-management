@@ -68,16 +68,11 @@ class _Repo implements DepositRepository {
   Future<Result<List<DepositMemberEntity>>> getMembers() async => Result.success(data: _members);
 
   @override
-  Future<Result<List<DepositEntity>>> getAllDeposits() async => Result.success(data: _deposits);
-
-  @override
-  Future<Result<List<DepositEntity>>> getMemberDeposits(String memberId) async => Result.success(data: _deposits.where((d) => d.memberId == memberId).toList());
-
-  @override
-  Future<Result<List<DepositEntity>>> getDepositsByDate(DateTime date) async => Result.success(data: _deposits);
-
-  @override
-  Future<Result<List<DepositEntity>>> getDepositsInRange(DateTime start, DateTime end) async => Result.success(data: _deposits);
+  Future<Result<List<DepositEntity>>> getDeposits(DepositFilter filter) async {
+    Iterable<DepositEntity> result = _deposits;
+    if (filter.memberId != null) result = result.where((d) => d.memberId == filter.memberId);
+    return Result.success(data: result.toList());
+  }
 
   @override
   Future<Result<List<DepositEntity>>> getMyDeposits() async => Result.success(data: _deposits);
@@ -101,10 +96,7 @@ void main() {
     getIt.registerFactory<DepositBloc>(
       () => DepositBloc(
         GetDepositMembersUseCase(repo),
-        GetAllDepositsUseCase(repo),
-        GetMemberDepositsUseCase(repo),
-        GetDepositsByDateUseCase(repo),
-        GetDepositsInRangeUseCase(repo),
+        GetDepositsUseCase(repo),
         GetMyDepositsUseCase(repo),
         AddDepositUseCase(repo),
         UpdateDepositUseCase(repo),

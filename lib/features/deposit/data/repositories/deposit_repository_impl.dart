@@ -20,26 +20,8 @@ class DepositRepositoryImpl implements DepositRepository {
   });
 
   @override
-  ResultFuture<List<DepositEntity>> getAllDeposits() => _guard(() async {
-    final models = await _dataSource.getAllDeposits();
-    return models.map((m) => m.toEntity()).toList();
-  });
-
-  @override
-  ResultFuture<List<DepositEntity>> getMemberDeposits(String memberId) => _guard(() async {
-    final models = await _dataSource.getMemberDeposits(memberId);
-    return models.map((m) => m.toEntity()).toList();
-  });
-
-  @override
-  ResultFuture<List<DepositEntity>> getDepositsByDate(DateTime date) => _guard(() async {
-    final models = await _dataSource.getDepositsByDate(date);
-    return models.map((m) => m.toEntity()).toList();
-  });
-
-  @override
-  ResultFuture<List<DepositEntity>> getDepositsInRange(DateTime start, DateTime end) => _guard(() async {
-    final models = await _dataSource.getDepositsInRange(start, end);
+  ResultFuture<List<DepositEntity>> getDeposits(DepositFilter filter) => _guard(() async {
+    final models = await _dataSource.getDeposits(filter);
     return models.map((m) => m.toEntity()).toList();
   });
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:material_ui/material_ui.dart';
 
 /// Lightweight staggered entrance animation (fade + upward slide).
@@ -32,6 +33,8 @@ class _AnimatedEntranceState extends State<AnimatedEntrance> with SingleTickerPr
 
   Timer? _timer;
 
+  bool _revealedInstantly = false;
+
   @override
   void initState() {
     super.initState();
@@ -40,6 +43,21 @@ class _AnimatedEntranceState extends State<AnimatedEntrance> with SingleTickerPr
       _controller.forward();
     } else {
       _timer = Timer(delay, _controller.forward);
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_revealedInstantly) return;
+    // Lazy list tiles that come into the tree while the user is already
+    // scrolling appear instantly — animating them would flash blank space at
+    // the list's edges during the scroll. Only the initial, idle reveal
+    // staggers.
+    if (Scrollable.maybeOf(context)?.position.userScrollDirection != ScrollDirection.idle) {
+      _revealedInstantly = true;
+      _timer?.cancel();
+      _controller.value = 1;
     }
   }
 

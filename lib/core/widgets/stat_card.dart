@@ -36,9 +36,10 @@ class _StatCardMetrics {
 
   /// Height of a card of these metrics: padding plus the one-line value and
   /// up to two label lines (beside the icon chip when [horizontal], else
-  /// below it), with text sized by [textScale].
+  /// below it), with text sized by [textScale]. The line factors round up on
+  /// purpose — a card that computes a hair too short overflows its extent.
   double height(double textScale) {
-    final text = valueSize * 1.25 * textScale + 2 + labelSize * 1.3 * 2 * textScale;
+    final text = valueSize * 1.4 * textScale + 2 + labelSize * 1.45 * 2 * textScale;
     return padding * 2 + (horizontal ? math.max(chip, text) : chip + gap + text);
   }
 }

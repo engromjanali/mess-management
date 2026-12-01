@@ -140,7 +140,7 @@ class _DepositViewState extends State<_DepositView> {
                   return state.maybeWhen(
                     loading: () => const Center(child: AppLoader()),
                     error: (message) => _ErrorView(message: message),
-                    loaded: (mode, deposits, members, dateFilter, selectedDate, isAdmin, selectedMember, selectedRange, saving, isLoading, messSummary) {
+                    loaded: (mode, deposits, members, dateFilter, selectedDate, isAdmin, selectedMember, selectedRange, saving, isLoading, messSummary, memberOverview) {
                       return _LoadedContent(
                         mode: mode,
                         deposits: deposits,
@@ -238,7 +238,7 @@ class _LoadedContent extends StatelessWidget {
           summaryRowController: summaryRowController,
         );
       case DepositTab.add:
-        return _AddDepositTab(members: members, deposits: deposits, onSaved: onSaved);
+        return _AddDepositTab(members: members, onSaved: onSaved);
     }
   }
 
@@ -406,16 +406,6 @@ class _DepositBreakdownTabState extends State<_DepositBreakdownTab> {
     switch (widget.mode) {
       case DepositViewMode.byMember:
         return widget.selectedMember == null ? context.local.uiAllMembers : context.local.uiMemberDeposits(widget.selectedMember!.name);
-      case DepositViewMode.byDate:
-        switch (widget.dateFilter) {
-          case DepositDateFilter.allTime:
-            return context.local.uiAllDeposits;
-          case DepositDateFilter.day:
-            return context.local.uiDepositsForDate(DepositFormatters.shortDate(widget.selectedDate));
-          case DepositDateFilter.range:
-            final r = widget.selectedRange;
-            return r == null ? context.local.uiAllDeposits : context.local.uiDepositsForDate(DepositFormatters.rangeLabel(r.start, r.end));
-        }
       case DepositViewMode.mine:
         return context.local.myDeposits;
     }
@@ -439,7 +429,7 @@ class _DepositBreakdownTabState extends State<_DepositBreakdownTab> {
   @override
   Widget build(BuildContext context) {
     // Show the member name whenever the list can span more than one member.
-    final showMember = widget.mode == DepositViewMode.byDate || (widget.mode == DepositViewMode.byMember && widget.selectedMember == null);
+    final showMember = widget.mode == DepositViewMode.byMember && widget.selectedMember == null;
     final stats = _summary(context);
     final showFooter = ResponsiveHelper.isDesktop(context);
     _measureFilterBar();
@@ -619,10 +609,9 @@ class _DepositFilterHeader extends SliverPersistentHeaderDelegate {
 
 /// The "Add deposit" tab — the same form used in the sheet, hosted inline.
 class _AddDepositTab extends StatefulWidget {
-  const _AddDepositTab({required this.members, required this.deposits, required this.onSaved});
+  const _AddDepositTab({required this.members, required this.onSaved});
 
   final List<DepositMemberEntity> members;
-  final List<DepositEntity> deposits;
   final VoidCallback onSaved;
 
   @override
@@ -636,25 +625,23 @@ class _AddDepositTabState extends State<_AddDepositTab> {
   void initState() {
     super.initState();
     _selectedMemberId = widget.members.isNotEmpty ? widget.members.first.id : null;
-    _ensureAllDeposits();
+    _loadOverview();
   }
 
-  /// The history panel needs every member's deposits. If the current filter
-  /// only holds a subset, switch the bloc to "all members" once.
-  void _ensureAllDeposits() {
-    final showingAll = context.read<DepositBloc>().state.maybeWhen(
-          loaded: (mode, deposits, members, dateFilter, selectedDate, isAdmin, selectedMember, selectedRange, saving, isLoading, messSummary) =>
-              mode == DepositViewMode.byMember && selectedMember == null,
-          orElse: () => true,
-        );
-    if (!showingAll) context.read<DepositBloc>().add(const DepositEvent.selectMember(null));
+  /// The preview panel reads one member's deposits straight from the server,
+  /// so it never depends on (or disturbs) the active list filter.
+  void _loadOverview() {
+    context.read<DepositBloc>().add(DepositEvent.loadMemberOverview(_selectedMemberId));
   }
 
   @override
   void didUpdateWidget(covariant _AddDepositTab oldWidget) {
     super.didUpdateWidget(oldWidget);
     final stillExists = widget.members.any((m) => m.id == _selectedMemberId);
-    if (!stillExists) _selectedMemberId = widget.members.isNotEmpty ? widget.members.first.id : null;
+    if (!stillExists) {
+      _selectedMemberId = widget.members.isNotEmpty ? widget.members.first.id : null;
+      _loadOverview();
+    }
   }
 
   DepositMemberEntity? get _selectedMember {
@@ -673,7 +660,10 @@ class _AddDepositTabState extends State<_AddDepositTab> {
       inline: true,
       showHeader: false,
       popOnSave: false,
-      onMemberChanged: (id) => setState(() => _selectedMemberId = id),
+      onMemberChanged: (id) {
+        setState(() => _selectedMemberId = id);
+        context.read<DepositBloc>().add(DepositEvent.loadMemberOverview(id));
+      },
       onCancel: widget.onSaved,
       onSave: ({required memberId, required amount, required date, note}) {
         bloc.add(DepositEvent.add(memberId: memberId, amount: amount, date: date, note: note));
@@ -681,17 +671,21 @@ class _AddDepositTabState extends State<_AddDepositTab> {
       },
     );
 
-    final memberDeposits = widget.deposits.where((d) => d.memberId == _selectedMemberId).toList();
-    final recent = [...memberDeposits]..sort((a, b) => b.date.compareTo(a.date));
+    return BlocBuilder<DepositBloc, DepositState>(
+      builder: (context, state) {
+        final memberDeposits = state.maybeWhen(
+          loaded: (mode, deposits, members, dateFilter, selectedDate, isAdmin, selectedMember, selectedRange, saving, isLoading, messSummary, memberOverview) => memberOverview,
+          orElse: () => const <DepositEntity>[],
+        );
 
-    final summary = _MemberSummaryCard(
-      member: _selectedMember,
-      entries: memberDeposits.length,
-      credit: memberDeposits.totalCredit,
-      debit: memberDeposits.totalDebit,
-      net: memberDeposits.net,
-    );
-    final breakdown = _MemberBreakdownCard(deposits: recent.take(6).toList());
+        final summary = _MemberSummaryCard(
+          member: _selectedMember,
+          entries: memberDeposits.length,
+          credit: memberDeposits.totalCredit,
+          debit: memberDeposits.totalDebit,
+          net: memberDeposits.net,
+        );
+        final breakdown = _MemberBreakdownCard(deposits: memberDeposits.take(6).toList());
 
     return LayoutBuilder(
       builder: (context, viewportConstraints) {
@@ -756,6 +750,8 @@ class _AddDepositTabState extends State<_AddDepositTab> {
           ],
         ),
       );
+      },
+    );
       },
     );
   }

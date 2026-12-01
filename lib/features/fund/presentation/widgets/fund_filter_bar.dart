@@ -1,4 +1,4 @@
-import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
+import 'package:mess_pilot/core/widgets/date_scope_filter_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
@@ -9,11 +9,11 @@ import 'package:mess_pilot/features/fund/presentation/bloc/fund_date_filter.dart
 import 'package:mess_pilot/features/fund/presentation/bloc/fund_event.dart';
 import 'package:mess_pilot/features/fund/presentation/widgets/fund_formatters.dart';
 
-/// Compact, wrap-based date filter for the fund view.
+/// Compact date filter for the fund view.
 ///
-/// Funds have no member dimension, so the only filter is the date scope:
-/// `[All time] [Day] [Range]`. The chips reflow onto multiple rows on a phone
-/// and stay inline on tablet / desktop.
+/// Funds have no member dimension, so the only control is the date-scope
+/// filter button on the far right: it opens the shared All time / Day /
+/// Range picker.
 class FundFilterBar extends StatelessWidget {
   const FundFilterBar({required this.dateFilter, required this.selectedDate, required this.selectedRange, super.key});
 
@@ -23,79 +23,62 @@ class FundFilterBar extends StatelessWidget {
 
   FundBloc _bloc(BuildContext context) => context.read<FundBloc>();
 
-  Future<void> _pickDay(BuildContext context) async {
-    final picked = await AppDateTimePicker.pickDate(context, initial: selectedDate, firstDate: DateTime(selectedDate.year - 2), lastDate: DateTime(selectedDate.year + 2));
-    if (picked != null && context.mounted) {
-      _bloc(context).add(FundEvent.selectDate(picked));
-    }
-  }
+  String _scopeLabel(BuildContext context) => switch (dateFilter) {
+    FundDateFilter.allTime => context.local.uiFilter,
+    FundDateFilter.day => FundFormatters.shortDate(selectedDate),
+    FundDateFilter.range => selectedRange == null ? context.local.range : FundFormatters.rangeLabel(selectedRange!.start, selectedRange!.end),
+  };
 
-  Future<void> _pickRange(BuildContext context) async {
-    final now = DateTime.now();
-    final picked = await AppDateTimePicker.pickDateRange(context, initial: selectedRange, firstDate: DateTime(now.year - 2), lastDate: DateTime(now.year + 2));
-    if (picked != null && context.mounted) {
-      _bloc(context).add(FundEvent.selectRange(start: picked.start, end: picked.end));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: Dimensions.paddingSizeSmall,
-      runSpacing: Dimensions.paddingSizeSmall,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        _SelectChip(label: context.local.allTime, selected: dateFilter == FundDateFilter.allTime, onTap: () => _bloc(context).add(const FundEvent.changeDateFilter(FundDateFilter.allTime))),
-        _SelectChip(
-          label: dateFilter == FundDateFilter.day ? FundFormatters.shortDate(selectedDate) : context.local.day,
-          icon: Icons.event_rounded,
-          selected: dateFilter == FundDateFilter.day,
-          onTap: () => _pickDay(context),
-        ),
-        _SelectChip(
-          label: dateFilter == FundDateFilter.range && selectedRange != null ? FundFormatters.rangeLabel(selectedRange!.start, selectedRange!.end) : context.local.range,
-          icon: Icons.date_range_rounded,
-          selected: dateFilter == FundDateFilter.range,
-          onTap: () => _pickRange(context),
-        ),
-      ],
+  Future<void> _pickScope(BuildContext context) async {
+    final picked = await showDateScopeFilter(
+      context,
+      scope: switch (dateFilter) {
+        FundDateFilter.allTime => DateScope.allTime,
+        FundDateFilter.day => DateScope.day,
+        FundDateFilter.range => DateScope.range,
+      },
+      day: dateFilter == FundDateFilter.day ? selectedDate : null,
+      range: dateFilter == FundDateFilter.range ? selectedRange : null,
+      dayLabel: dateFilter == FundDateFilter.day ? FundFormatters.shortDate(selectedDate) : null,
+      rangeLabel: dateFilter == FundDateFilter.range && selectedRange != null ? FundFormatters.rangeLabel(selectedRange!.start, selectedRange!.end) : null,
     );
+    if (picked == null || !context.mounted) return;
+    switch (picked.scope) {
+      case DateScope.allTime:
+        _bloc(context).add(const FundEvent.changeDateFilter(FundDateFilter.allTime));
+      case DateScope.day:
+        _bloc(context).add(FundEvent.selectDate(picked.day!));
+      case DateScope.range:
+        _bloc(context).add(FundEvent.selectRange(start: picked.range!.start, end: picked.range!.end));
+    }
   }
-}
-
-/// A small selectable pill.
-class _SelectChip extends StatelessWidget {
-  const _SelectChip({required this.label, required this.selected, required this.onTap, this.icon});
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.customThemeColors;
+    final selected = dateFilter != FundDateFilter.allTime;
     final fg = selected ? colors.primaryColor : colors.textSecondaryColor;
 
-    return Material(
-      color: selected ? colors.primaryColor.withValues(alpha: 0.12) : colors.cardBackgroundColor,
-      borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-      clipBehavior: Clip.antiAlias,
+    return Align(
+      alignment: Alignment.centerRight,
       child: InkWell(
-        onTap: onTap,
+        onTap: () => _pickScope(context),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
         child: Container(
           height: Dimensions.buttonHeightSmall,
           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-            border: Border.all(color: selected ? colors.primaryColor : colors.borderColor, width: selected ? 1.4 : 1),
+            color: selected ? colors.primaryColor.withValues(alpha: 0.12) : colors.cardBackgroundColor,
+            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            border: Border.all(color: selected ? colors.primaryColor : colors.borderColor, width: 1.4),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[Icon(icon, size: Dimensions.iconSizeSmall, color: fg), const SizedBox(width: Dimensions.paddingSizeExtraSmall)],
+              Icon(Icons.tune_rounded, size: Dimensions.iconSizeSmall, color: fg),
+              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
               Text(
-                label,
+                _scopeLabel(context),
                 style: AppTextStyles.sfProRoundedSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: fg),
               ),
             ],

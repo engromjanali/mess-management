@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:mess_pilot/config/util/app_constants.dart';
 import 'package:mess_pilot/core/network/api_client.dart';
 import 'package:mess_pilot/features/deposit/data/models/deposit_model.dart';
+import 'package:mess_pilot/features/deposit/domain/entities/deposit_entity.dart';
 import 'package:mess_pilot/features/deposit/data/datasources/interfaces/deposit_data_source.dart';
 
 /// Deposit data source backed by the Django API (active season only).
@@ -27,16 +28,12 @@ class DepositRemoteDataSourceImpl implements DepositDataSource {
   }
 
   @override
-  Future<List<DepositModel>> getAllDeposits() => _adminList(const {});
-
-  @override
-  Future<List<DepositModel>> getMemberDeposits(String memberId) => _adminList({'member_id': memberId});
-
-  @override
-  Future<List<DepositModel>> getDepositsByDate(DateTime date) => _adminList({'date': _day.format(date)});
-
-  @override
-  Future<List<DepositModel>> getDepositsInRange(DateTime start, DateTime end) => _adminList({'start': _day.format(start), 'end': _day.format(end)});
+  Future<List<DepositModel>> getDeposits(DepositFilter filter) => _adminList({
+    if (filter.memberId != null) 'member_id': filter.memberId,
+    if (filter.date != null) 'date': _day.format(filter.date!),
+    if (filter.start != null) 'start': _day.format(filter.start!),
+    if (filter.end != null) 'end': _day.format(filter.end!),
+  });
 
   @override
   Future<List<DepositModel>> getMyDeposits() async {

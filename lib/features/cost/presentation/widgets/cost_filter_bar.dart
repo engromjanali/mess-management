@@ -1,4 +1,4 @@
-import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
+import 'package:mess_pilot/core/widgets/date_scope_filter_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
@@ -8,14 +8,16 @@ import 'package:mess_pilot/core/widgets/member_dropdown_item.dart';
 import 'package:mess_pilot/features/cost/domain/entities/cost_entity.dart';
 import 'package:mess_pilot/features/cost/presentation/widgets/cost_formatters.dart';
 
-enum CostViewMode { byDate, byMember, mine }
+enum CostViewMode { byMember, mine }
 
 enum CostDateFilter { allTime, day, range }
 
 /// Compact filter controls for the cost view.
 ///
-/// Supports filtering by date (all time, single day, date range),
-/// by member, and by "mine".
+/// `[All members ▾] [Mine]` on the left, the date-scope filter button on the
+/// far right. The member chip opens the member picker; the filter button
+/// opens the shared All time / Day / Range picker. The date scope combines
+/// with whatever member / mine selection is active.
 class CostFilterBar extends StatelessWidget {
   const CostFilterBar({
     required this.mode,
@@ -45,113 +47,94 @@ class CostFilterBar extends StatelessWidget {
   final ValueChanged<DateTime> onDateChanged;
   final ValueChanged<DateTimeRange> onRangeChanged;
 
-  Future<void> _pickDay(BuildContext context) async {
-    final picked = await AppDateTimePicker.pickDate(context, initial: selectedDate, firstDate: DateTime(selectedDate.year - 2), lastDate: DateTime(selectedDate.year + 2));
-    if (picked != null && context.mounted) {
-      onDateChanged(picked);
-    }
-  }
+  String _scopeLabel(BuildContext context) => switch (dateFilter) {
+    CostDateFilter.allTime => context.local.uiFilter,
+    CostDateFilter.day => CostFormatters.shortDate(selectedDate),
+    CostDateFilter.range => selectedRange == null ? context.local.range : CostFormatters.rangeLabel(selectedRange!.start, selectedRange!.end),
+  };
 
-  Future<void> _pickRange(BuildContext context) async {
-    final now = DateTime.now();
-    final picked = await AppDateTimePicker.pickDateRange(context, initial: selectedRange, firstDate: DateTime(now.year - 2), lastDate: DateTime(now.year + 2));
-    if (picked != null && context.mounted) {
-      onRangeChanged(picked);
+  Future<void> _pickScope(BuildContext context) async {
+    final picked = await showDateScopeFilter(
+      context,
+      scope: switch (dateFilter) {
+        CostDateFilter.allTime => DateScope.allTime,
+        CostDateFilter.day => DateScope.day,
+        CostDateFilter.range => DateScope.range,
+      },
+      day: dateFilter == CostDateFilter.day ? selectedDate : null,
+      range: dateFilter == CostDateFilter.range ? selectedRange : null,
+      dayLabel: dateFilter == CostDateFilter.day ? CostFormatters.shortDate(selectedDate) : null,
+      rangeLabel: dateFilter == CostDateFilter.range && selectedRange != null ? CostFormatters.rangeLabel(selectedRange!.start, selectedRange!.end) : null,
+    );
+    if (picked == null || !context.mounted) return;
+    switch (picked.scope) {
+      case DateScope.allTime:
+        onDateFilterChanged(CostDateFilter.allTime);
+      case DateScope.day:
+        onDateChanged(picked.day!);
+      case DateScope.range:
+        onRangeChanged(picked.range!);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final byMember = mode == CostViewMode.byMember;
-    final byDate = mode == CostViewMode.byDate;
+    final mine = mode == CostViewMode.mine;
 
-    final chips = <Widget>[
-      // Mode selector
-      _SelectChip(
-        label: context.local.uiByDate,
-        icon: Icons.calendar_today_rounded,
-        selected: byDate,
-        onTap: () => onModeChanged(CostViewMode.byDate),
-      ),
-      _SelectChip(
-        label: context.local.uiByMember,
-        icon: Icons.person_rounded,
-        selected: byMember,
-        onTap: () => onModeChanged(CostViewMode.byMember),
-      ),
-      _SelectChip(
-        label: context.local.mine,
-        icon: Icons.account_circle_outlined,
-        selected: mode == CostViewMode.mine,
-        onTap: () => onModeChanged(CostViewMode.mine),
-      ),
-
-      if (byMember || byDate) const _ChipDivider(),
-
-      // Contextual sub-filters
-      if (byMember)
+    // The member picker and the mine toggle. On phones they scroll when a
+    // member name is too long; the filter button stays pinned at the right.
+    final chips = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
         _MemberMenuChip(
           members: members,
           selectedMember: selectedMember,
-          onSelected: onMemberChanged,
-        )
-      else if (byDate) ...[
-        _SelectChip(
-          label: context.local.allTime,
-          selected: dateFilter == CostDateFilter.allTime,
-          onTap: () => onDateFilterChanged(CostDateFilter.allTime),
+          selected: byMember,
+          onSelected: (member) => onMemberChanged(member),
         ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
         _SelectChip(
-          label: dateFilter == CostDateFilter.day ? CostFormatters.shortDate(selectedDate) : context.local.day,
-          icon: Icons.event_rounded,
-          selected: dateFilter == CostDateFilter.day,
-          onTap: () => _pickDay(context),
-        ),
-        _SelectChip(
-          label: dateFilter == CostDateFilter.range && selectedRange != null
-              ? CostFormatters.rangeLabel(selectedRange!.start, selectedRange!.end)
-              : context.local.range,
-          icon: Icons.date_range_rounded,
-          selected: dateFilter == CostDateFilter.range,
-          onTap: () => _pickRange(context),
+          label: context.local.mine,
+          icon: Icons.account_circle_outlined,
+          selected: mine,
+          onTap: () => onModeChanged(CostViewMode.mine),
         ),
       ],
-    ];
+    );
 
+    // Costs support any member / mine + date combination, so the filter
+    // button stays available in both modes.
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth <= ResponsiveHelper.mobile) {
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < chips.length; i++) ...[
-                  if (i > 0) const SizedBox(width: Dimensions.paddingSizeSmall),
-                  chips[i],
-                ],
-              ],
+        final scrollable = constraints.maxWidth <= ResponsiveHelper.mobile;
+        return Row(
+          children: [
+            Expanded(child: scrollable ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: chips) : Align(alignment: Alignment.centerLeft, child: chips)),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+            _SelectChip(
+              label: _scopeLabel(context),
+              icon: Icons.tune_rounded,
+              selected: dateFilter != CostDateFilter.allTime,
+              radius: Dimensions.radiusDefault,
+              onTap: () => _pickScope(context),
             ),
-          );
-        }
-        return Wrap(
-          spacing: Dimensions.paddingSizeSmall,
-          runSpacing: Dimensions.paddingSizeSmall,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: chips,
+          ],
         );
       },
     );
   }
 }
 
+/// A small selectable pill, or a rectangle when [radius] is passed.
 class _SelectChip extends StatelessWidget {
-  const _SelectChip({required this.label, required this.selected, required this.onTap, this.icon});
+  const _SelectChip({required this.label, required this.selected, required this.onTap, this.icon, this.radius = Dimensions.radiusExtraLarge});
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
   final IconData? icon;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
@@ -160,7 +143,7 @@ class _SelectChip extends StatelessWidget {
 
     return Material(
       color: selected ? colors.primaryColor.withValues(alpha: 0.12) : colors.cardBackgroundColor,
-      borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+      borderRadius: BorderRadius.circular(radius),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -168,7 +151,7 @@ class _SelectChip extends StatelessWidget {
           height: Dimensions.buttonHeightSmall,
           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+            borderRadius: BorderRadius.circular(radius),
             border: Border.all(color: selected ? colors.primaryColor : colors.borderColor, width: selected ? 1.4 : 1),
           ),
           child: Row(
@@ -187,12 +170,16 @@ class _SelectChip extends StatelessWidget {
   }
 }
 
+/// A pill that opens a member menu (incl. an "All members" entry).
 class _MemberMenuChip extends StatelessWidget {
-  const _MemberMenuChip({required this.members, required this.selectedMember, required this.onSelected});
+  const _MemberMenuChip({required this.members, required this.selectedMember, required this.onSelected, required this.selected});
 
   final List<CostMemberEntity> members;
   final CostMemberEntity? selectedMember;
   final ValueChanged<CostMemberEntity?> onSelected;
+
+  /// Whether the member view is the active mode (the chip dims in "mine" mode).
+  final bool selected;
 
   static const String _allMembers = '__all_members__';
 
@@ -200,6 +187,7 @@ class _MemberMenuChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.customThemeColors;
     final label = selectedMember?.name ?? context.local.uiAllMembers;
+    final fg = selected ? colors.primaryColor : colors.textSecondaryColor;
 
     return PopupMenuButton<String>(
       tooltip: context.local.uiFilterByMember,
@@ -223,14 +211,14 @@ class _MemberMenuChip extends StatelessWidget {
         height: Dimensions.buttonHeightSmall,
         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
         decoration: BoxDecoration(
-          color: colors.primaryColor.withValues(alpha: 0.12),
+          color: selected ? colors.primaryColor.withValues(alpha: 0.12) : colors.cardBackgroundColor,
           borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-          border: Border.all(color: colors.primaryColor, width: 1.4),
+          border: Border.all(color: selected ? colors.primaryColor : colors.borderColor, width: 1.4),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.groups_rounded, size: Dimensions.iconSizeSmall, color: colors.primaryColor),
+            Icon(Icons.groups_rounded, size: Dimensions.iconSizeSmall, color: fg),
             const SizedBox(width: Dimensions.paddingSizeExtraSmall),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 160),
@@ -238,28 +226,13 @@ class _MemberMenuChip extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.sfProRoundedSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.primaryColor),
+                style: AppTextStyles.sfProRoundedSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: fg),
               ),
             ),
-            Icon(Icons.arrow_drop_down_rounded, size: Dimensions.iconSizeSmall, color: colors.primaryColor),
+            Icon(Icons.arrow_drop_down_rounded, size: Dimensions.iconSizeSmall, color: fg),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _ChipDivider extends StatelessWidget {
-  const _ChipDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.customThemeColors;
-    return Container(
-      width: 1,
-      height: 24,
-      margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-      color: colors.borderColor,
     );
   }
 }

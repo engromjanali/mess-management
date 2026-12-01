@@ -835,5 +835,6 @@
   "resetPasswordPrompt": "আপনার ইমেইল বা ফোন নম্বর লিখুন, আমরা রিসেট কোড পাঠাব",
   "resetCodeSentTo": "{destination}-এ একটি রিসেট কোড পাঠানো হয়েছে।",
   "resetCodeInstructions": "{destination}-এ পাঠানো কোড লিখে নতুন পাসওয়ার্ড দিন",
-  "useAnotherEmailOrPhone": "অন্য ইমেইল বা ফোন ব্যবহার করুন"
+  "useAnotherEmailOrPhone": "অন্য ইমেইল বা ফোন ব্যবহার করুন",
+  "uiFilter": "ফিল্টার"
 }

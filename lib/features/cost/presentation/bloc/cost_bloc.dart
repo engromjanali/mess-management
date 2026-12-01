@@ -21,6 +21,10 @@ class CostBloc extends Bloc<CostEvent, CostState> {
   List<CostMemberEntity> _members = const [];
   CostFilter _filter = CostFilter.empty;
 
+  // Bumped by every reload; a response whose number is no longer current is dropped,
+  // so a slow earlier filter can't overwrite the list of a newer one.
+  int _reloadRequest = 0;
+
   CostBloc(this._getMembers, this._getCosts, this._addCost, this._updateCost, this._deleteCost) : super(const CostState.initial()) {
     on<CostStarted>(_onStarted);
     on<CostRefresh>(_onRefresh);
@@ -52,12 +56,14 @@ class CostBloc extends Bloc<CostEvent, CostState> {
   }
 
   Future<void> _onRefresh(CostRefresh event, Emitter<CostState> emit) async {
+    _emitLoading(emit);
     await _reload(emit);
   }
 
   Future<void> _onFilterChanged(CostFilterChanged event, Emitter<CostState> emit) async {
     if (event.filter == _filter) return;
     _filter = event.filter;
+    _emitLoading(emit);
     await _reload(emit);
   }
 
@@ -79,13 +85,32 @@ class CostBloc extends Bloc<CostEvent, CostState> {
     await _afterMutation(emit, result);
   }
 
-  /// Loads the entry list and emits a loaded state.
+  /// Loads the entry list and emits a loaded state. A stale response (a newer
+  /// filter or mutation already reloaded) is dropped.
   Future<void> _reload(Emitter<CostState> emit, {bool justSaved = false}) async {
+    final request = ++_reloadRequest;
     final result = await _getCosts(_filter);
+    if (request != _reloadRequest) return; // A newer filter or mutation took over.
     result.when(
       success: (s) => emit(_loaded(s.data, justSaved: justSaved)),
-      failure: (f) => emit(CostState.error(f.error.toString())),
+      failure: (f) => _emitErrorKeepingContent(emit, f.error.toString()),
     );
+  }
+
+  /// Keeps the current list on screen while a filter / refresh reload is in
+  /// flight, instead of blanking the whole UI with a full loader. Only the
+  /// initial load falls back to [CostState.loading].
+  void _emitLoading(Emitter<CostState> emit) {
+    final current = state;
+    if (current is CostLoaded) emit(current.copyWith(isLoading: true, justSaved: false));
+  }
+
+  /// Emits [message] for the screen's snack bar, then puts the loaded content
+  /// back so a failed filter reload doesn't blank the page.
+  void _emitErrorKeepingContent(Emitter<CostState> emit, String message) {
+    final current = state;
+    emit(CostState.error(message));
+    if (current is CostLoaded) emit(current.copyWith(saving: false, isLoading: false, justSaved: false));
   }
 
   /// Keeps current data visible while a mutation is in flight.

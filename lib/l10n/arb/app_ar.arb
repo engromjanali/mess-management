@@ -835,5 +835,6 @@
   "resetPasswordPrompt": "أدخل بريدك الإلكتروني أو رقم هاتفك لنرسل إليك رمز إعادة التعيين",
   "resetCodeSentTo": "أرسلنا رمز إعادة تعيين إلى {destination}.",
   "resetCodeInstructions": "أدخل الرمز المرسل إلى {destination} واختر كلمة مرور جديدة",
-  "useAnotherEmailOrPhone": "استخدام بريد أو هاتف آخر"
+  "useAnotherEmailOrPhone": "استخدام بريد أو هاتف آخر",
+  "uiFilter": "تصفية"
 }

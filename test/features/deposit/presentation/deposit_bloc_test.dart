@@ -23,10 +23,11 @@ class _FakeDepositRepository implements DepositRepository {
   ResultFuture<List<DepositMemberEntity>> getMembers() async => members;
 
   @override
-  ResultFuture<List<DepositEntity>> getAllDeposits() async => Success(data: [_deposit('1', 'a'), _deposit('2', 'b')]);
-
-  @override
-  ResultFuture<List<DepositEntity>> getMemberDeposits(String memberId) => (memberRequests[memberId] = Completer()).future;
+  ResultFuture<List<DepositEntity>> getDeposits(DepositFilter filter) async {
+    final memberId = filter.memberId;
+    if (memberId == null) return Success(data: [_deposit('1', 'a'), _deposit('2', 'b')]);
+    return (memberRequests[memberId] = Completer()).future;
+  }
 
   @override
   ResultFuture<List<DepositEntity>> getMyDeposits() async => Success(data: const []);
@@ -46,10 +47,7 @@ void main() {
     repository = _FakeDepositRepository();
     bloc = DepositBloc(
       GetDepositMembersUseCase(repository),
-      GetAllDepositsUseCase(repository),
-      GetMemberDepositsUseCase(repository),
-      GetDepositsByDateUseCase(repository),
-      GetDepositsInRangeUseCase(repository),
+      GetDepositsUseCase(repository),
       GetMyDepositsUseCase(repository),
       AddDepositUseCase(repository),
       UpdateDepositUseCase(repository),

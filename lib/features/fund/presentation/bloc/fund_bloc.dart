@@ -47,21 +47,21 @@ class FundBloc extends Bloc<FundEvent, FundState> {
 
   Future<void> _onChangeDateFilter(FundChangeDateFilter event, Emitter<FundState> emit) async {
     _dateFilter = event.filter;
-    emit(const FundState.loading());
+    _emitLoading(emit);
     await _reload(emit);
   }
 
   Future<void> _onSelectDate(FundSelectDate event, Emitter<FundState> emit) async {
     _dateFilter = FundDateFilter.day;
     _selectedDate = DateTime(event.date.year, event.date.month, event.date.day);
-    emit(const FundState.loading());
+    _emitLoading(emit);
     await _reload(emit);
   }
 
   Future<void> _onSelectRange(FundSelectRange event, Emitter<FundState> emit) async {
     _dateFilter = FundDateFilter.range;
     _selectedRange = DateTimeRange(start: event.start, end: event.end);
-    emit(const FundState.loading());
+    _emitLoading(emit);
     await _reload(emit);
   }
 
@@ -98,7 +98,23 @@ class FundBloc extends Bloc<FundEvent, FundState> {
     }
     if (request != _reloadRequest) return; // A newer filter or mutation took over.
 
-    result.when(success: (s) => emit(_loaded(s.data)), failure: (f) => emit(FundState.error(f.error.toString())));
+    result.when(success: (s) => emit(_loaded(s.data)), failure: (f) => _emitErrorKeepingContent(emit, f.error.toString()));
+  }
+
+  /// Keeps the current list on screen while a scope reload is in flight,
+  /// instead of blanking the whole UI with a full loader. Only the initial
+  /// load falls back to [FundState.loading].
+  void _emitLoading(Emitter<FundState> emit) {
+    final current = state;
+    if (current is FundLoaded) emit(current.copyWith(isLoading: true));
+  }
+
+  /// Emits [message] for the screen's snack bar, then puts the loaded content
+  /// back so a failed scope reload doesn't blank the page.
+  void _emitErrorKeepingContent(Emitter<FundState> emit, String message) {
+    final current = state;
+    emit(FundState.error(message));
+    if (current is FundLoaded) emit(current.copyWith(saving: false, isLoading: false));
   }
 
   /// Keeps current data visible while a mutation is in flight.

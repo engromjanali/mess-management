@@ -105,7 +105,7 @@ class _FundViewState extends State<_FundView> {
         return state.maybeWhen(
           loading: () => const Center(child: AppLoader()),
           error: (message) => _ErrorView(message: message),
-          loaded: (funds, dateFilter, selectedDate, isAdmin, selectedRange, saving) => isAdmin
+          loaded: (funds, dateFilter, selectedDate, isAdmin, selectedRange, saving, isLoading) => isAdmin
               ? Column(
                   children: [
                     Align(alignment: Alignment.topCenter,
@@ -126,12 +126,12 @@ class _FundViewState extends State<_FundView> {
                     ),
                     Expanded(
                       child: _tab == _FundTab.funds
-                          ? _FundBody(funds: funds, dateFilter: dateFilter, selectedDate: selectedDate, isAdmin: isAdmin, selectedRange: selectedRange, saving: saving, summaryRowController: _summaryRowController)
+                          ? _FundBody(funds: funds, dateFilter: dateFilter, selectedDate: selectedDate, isAdmin: isAdmin, selectedRange: selectedRange, saving: saving, isLoading: isLoading, summaryRowController: _summaryRowController)
                           : _AddFundTab(onSaved: _onSaved),
                     ),
                   ],
                 )
-              : _FundBody(funds: funds, dateFilter: dateFilter, selectedDate: selectedDate, isAdmin: isAdmin, selectedRange: selectedRange, saving: saving, summaryRowController: _summaryRowController),
+              : _FundBody(funds: funds, dateFilter: dateFilter, selectedDate: selectedDate, isAdmin: isAdmin, selectedRange: selectedRange, saving: saving, isLoading: isLoading, summaryRowController: _summaryRowController),
           orElse: () => const Center(child: AppLoader()),
         );
       },
@@ -205,7 +205,7 @@ class _ErrorView extends StatelessWidget {
 }
 
 class _FundBody extends StatelessWidget {
-  const _FundBody({required this.funds, required this.dateFilter, required this.selectedDate, required this.isAdmin, required this.selectedRange, required this.saving, required this.summaryRowController});
+  const _FundBody({required this.funds, required this.dateFilter, required this.selectedDate, required this.isAdmin, required this.selectedRange, required this.saving, required this.isLoading, required this.summaryRowController});
 
   final List<FundEntity> funds;
   final FundDateFilter dateFilter;
@@ -214,6 +214,7 @@ class _FundBody extends StatelessWidget {
   final DateTimeRange? selectedRange;
   final ScrollController summaryRowController;
   final bool saving;
+  final bool isLoading;
 
   List<_Stat> _summary(BuildContext context) {
     final c = context.customThemeColors;
@@ -299,7 +300,7 @@ class _FundBody extends StatelessWidget {
             ),
           ),
         ),
-        if (saving) const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(minHeight: 2)),
+        if (saving || isLoading) const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(minHeight: 2)),
       ],
     );
   }

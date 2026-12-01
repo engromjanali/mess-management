@@ -80,10 +80,16 @@ class DepositTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: Dimensions.paddingSizeSmall),
-          // Signed amount.
-          Text(
-            DepositFormatters.signedTaka(deposit.amount),
-            style: AppTextStyles.sfProRoundedBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: accent),
+          // Signed amount. Flexible + scale-down so on narrow tiles it yields
+          // before the title / badge column gets squeezed to overflowing.
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                DepositFormatters.signedTaka(deposit.amount),
+                style: AppTextStyles.sfProRoundedBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: accent),
+              ),
+            ),
           ),
           if (showActions) ...[
             const SizedBox(width: Dimensions.paddingSizeExtraSmall),

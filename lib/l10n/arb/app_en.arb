@@ -1349,5 +1349,6 @@
   "@resetCodeSentTo": {"placeholders": {"destination": {"type": "String"}}},
   "resetCodeInstructions": "Enter the code sent to {destination} and choose a new password",
   "@resetCodeInstructions": {"placeholders": {"destination": {"type": "String"}}},
-  "useAnotherEmailOrPhone": "Use another email or phone"
+  "useAnotherEmailOrPhone": "Use another email or phone",
+  "uiFilter": "Filter"
 }
