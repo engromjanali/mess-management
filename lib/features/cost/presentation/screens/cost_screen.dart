@@ -289,7 +289,7 @@ class _ListTabState extends State<_ListTab> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 if (widget.seasonName.isNotEmpty) SectionTitle(title: context.local.seasonName(widget.seasonName), icon: Icons.event_note_rounded, trailing: StatRowScrollArrows(controller: widget.summaryRowController, strideBuilder: (viewport) => StatCardSlider.strideFor(context, viewport, maxCardWidth: 200))),
-                                _SummaryGrid(stats: _summary(context), controller: widget.summaryRowController),
+                                _SummaryGrid(stats: _summary(context), controller: widget.summaryRowController, overlayArrows: widget.seasonName.isEmpty),
                               ],
                             ),
                           ),
@@ -598,9 +598,12 @@ class _EmptyView extends StatelessWidget {
 
 /// Width-adaptive summary metric grid (reuses the dashboard's [StatCard]).
 class _SummaryGrid extends StatelessWidget {
-  const _SummaryGrid({required this.stats, required this.controller});
+  const _SummaryGrid({required this.stats, required this.controller, required this.overlayArrows});
   final List<_Stat> stats;
   final ScrollController controller;
+
+  /// False when the season header already hosts the row's arrows.
+  final bool overlayArrows;
 
   @override
   Widget build(BuildContext context) {
@@ -608,6 +611,7 @@ class _SummaryGrid extends StatelessWidget {
       maxCardWidth: 200,
       regularExtent: 168,
       controller: controller,
+      overlayArrows: overlayArrows,
       itemCount: stats.length,
       itemBuilder: (context, index) {
         final stat = stats[index];
