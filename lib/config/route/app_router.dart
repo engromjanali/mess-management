@@ -199,6 +199,15 @@ String? appRouteRedirect(BuildContext context, GoRouterState state) {
   return null;
 }
 
+/// Signs the user out of the UI: closes open dialogs, sheets and drawers, then
+/// replaces the whole page stack (shell tabs and pushed screens) with the login
+/// screen. Needs no widget context, so it is safe after the caller's widget is
+/// gone (e.g. the desktop profile drawer).
+void resetToLogin() {
+  router.routerDelegate.navigatorKey.currentState?.popUntil((route) => route is! PopupRoute);
+  router.go(AppRoutes.getLoginRoute());
+}
+
 RouterConfig<RouteMatchList> appRouterConfiguration(GoRouter routes) => RouterConfig<RouteMatchList>(
   routeInformationProvider: routes.routeInformationProvider,
   routeInformationParser: _AppRouteInformationParser(routes.routeInformationParser),

@@ -231,7 +231,7 @@ class _DeleteFormState extends State<_DeleteForm> {
     );
     if (!mounted) return;
     context.read<AuthBloc>().add(const AuthEvent.logoutRequested());
-    context.go(AppRoutes.getLoginRoute());
+    resetToLogin();
   }
 
   String _reasonLabel(BuildContext context, String reason) => switch (reason) {

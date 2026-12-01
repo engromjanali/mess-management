@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:mess_pilot/config/route/app_router.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
@@ -88,5 +87,5 @@ Future<void> confirmSignOut(BuildContext context, {VoidCallback? beforeSignOut})
   if (!confirmed || !context.mounted) return;
   beforeSignOut?.call();
   authBloc.add(const AuthEvent.logoutRequested());
-  context.go(AppRoutes.getLoginRoute());
+  resetToLogin();
 }
