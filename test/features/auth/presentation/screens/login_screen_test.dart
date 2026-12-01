@@ -1,14 +1,16 @@
+import 'dart:async';
+
 import 'package:mess_pilot/config/theme/custom_theme_colors.dart';
 import 'package:mess_pilot/config/util/app_constants.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_event.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_state.dart';
 import 'package:mess_pilot/features/auth/presentation/screens/login_screen.dart';
-import 'package:mess_pilot/l10n/gen/app_localizations.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 // Manual Mock Bloc that behaves like a real Bloc but allows controlling state
 class MockAuthBloc extends Bloc<AuthEvent, AuthState> implements AuthBloc {
@@ -44,7 +46,7 @@ void main() {
 
   Widget createWidgetUnderTest() {
     return MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppConstants.languages.map((e) => Locale(e.code)).toList(),
       locale: const Locale('en'),
       theme: ThemeData(
@@ -107,7 +109,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppConstants.languages.map((e) => Locale(e.code)).toList(),
         locale: const Locale('en'),
         theme: ThemeData(
@@ -126,7 +128,7 @@ void main() {
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     
-    loadingBloc.close();
+    unawaited(loadingBloc.close());
   });
 
   testWidgets('Shows Google sign-in on supported platforms',

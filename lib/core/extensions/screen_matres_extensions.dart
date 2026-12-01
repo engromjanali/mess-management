@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Screen size extension on BuildContext
 extension ScreenMatressExtensions on BuildContext {

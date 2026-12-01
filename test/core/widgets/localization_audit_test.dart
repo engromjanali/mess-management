@@ -11,9 +11,10 @@ import 'package:mess_pilot/features/notice/presentation/widgets/notice_formatter
 import 'package:mess_pilot/features/season/presentation/widgets/season_formatters.dart';
 import 'package:mess_pilot/features/splash/presentation/bloc/splash_bloc.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 class _AuditSplashBloc extends Bloc<SplashEvent, SplashState> implements SplashBloc {
   _AuditSplashBloc() : super(const SplashState.loading());
@@ -32,7 +33,7 @@ void main() {
         await tester.pumpWidget(BlocProvider<SplashBloc>.value(value: splash, child: MaterialApp(
           theme: AppTheme.light,
           locale: Locale(language),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)), child: child!),
           home: Scaffold(body: SingleChildScrollView(child: Column(children: [

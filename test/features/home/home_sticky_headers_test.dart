@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_pilot/config/theme/app_theme.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/pinned_section_header.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 void main() {
   testWidgets('SliverMainAxisGroup unpins previous header as next section arrives', (tester) async {
@@ -16,7 +17,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(

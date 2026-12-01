@@ -38,8 +38,26 @@ class MemberMealEntity extends Equatable {
   List<Object?> get props => [memberId, date, breakfast, lunch, dinner];
 }
 
+/// Which records the server returns for the admin meal-management view: an
+/// optional [memberId] and/or [date]. `null` leaves that dimension unfiltered.
+class MealAdminFilter extends Equatable {
+  final String? memberId;
+  final DateTime? date;
+
+  const MealAdminFilter({this.memberId, this.date});
+
+  static const empty = MealAdminFilter();
+
+  MealAdminFilter copyWith({String? memberId, DateTime? date, bool clearMember = false, bool clearDate = false}) =>
+      MealAdminFilter(memberId: clearMember ? null : (memberId ?? this.memberId), date: clearDate ? null : (date ?? this.date));
+
+  @override
+  List<Object?> get props => [memberId, date];
+}
+
 /// Aggregated data for the admin meal-management view: the roster of members,
-/// the shared meal rate and every per-member day record.
+/// the shared meal rate and the per-member day records matching the
+/// [MealAdminFilter] they were loaded with.
 class MealAdminEntity extends Equatable {
   final List<MealMemberEntity> members;
   final double mealRate;
@@ -66,17 +84,6 @@ class MealAdminEntity extends Equatable {
         orElse: () => const MealMemberEntity(id: '', name: 'Unknown'),
       )
       .photoUrl;
-
-  /// Records filtered by an optional [memberId] and/or [date], most recent
-  /// first. Passing `null` for either leaves that dimension unfiltered.
-  List<MemberMealEntity> filtered({String? memberId, DateTime? date}) {
-    final result = entries.where((e) {
-      if (memberId != null && e.memberId != memberId) return false;
-      if (date != null && !e.sameDay(date)) return false;
-      return true;
-    }).toList()..sort((a, b) => b.date.compareTo(a.date));
-    return result;
-  }
 
   @override
   List<Object?> get props => [members, mealRate, entries, mutation];

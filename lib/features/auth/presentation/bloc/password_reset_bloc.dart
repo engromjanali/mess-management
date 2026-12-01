@@ -5,8 +5,8 @@ import 'package:mess_pilot/features/auth/domain/usecases/reset_password_usecase.
 import 'package:mess_pilot/features/auth/presentation/bloc/password_reset_event.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/password_reset_state.dart';
 
-/// Drives the two-step forgot-password flow: request an OTP, then reset the
-/// password with that OTP.
+/// Drives the two-step forgot-password flow: send a code to an email or phone,
+/// then reset the password with that code.
 @injectable
 class PasswordResetBloc extends Bloc<PasswordResetEvent, PasswordResetState> {
   final ForgotPasswordUseCase _forgotPasswordUseCase;
@@ -18,31 +18,31 @@ class PasswordResetBloc extends Bloc<PasswordResetEvent, PasswordResetState> {
 
   Future<void> _onEvent(PasswordResetEvent event, Emitter<PasswordResetState> emit) async {
     await event.when(
-      otpRequested: (email) => _handleOtpRequested(email, emit),
-      passwordSubmitted: (email, otp, password) => _handlePasswordSubmitted(email, otp, password, emit),
+      otpRequested: (identifier) => _handleOtpRequested(identifier, emit),
+      passwordSubmitted: (identifier, otp, password) => _handlePasswordSubmitted(identifier, otp, password, emit),
       restarted: () async => emit(const PasswordResetState.initial()),
     );
   }
 
-  Future<void> _handleOtpRequested(String email, Emitter<PasswordResetState> emit) async {
+  Future<void> _handleOtpRequested(String identifier, Emitter<PasswordResetState> emit) async {
     emit(const PasswordResetState.loading());
 
-    final result = await _forgotPasswordUseCase(email);
+    final result = await _forgotPasswordUseCase(identifier);
 
     result.when(
-      success: (_) => emit(PasswordResetState.otpSent(email)),
-      failure: (failure) => emit(PasswordResetState.error(failure.error.toString())),
+      success: (_) => emit(PasswordResetState.otpSent(identifier)),
+      failure: (failure) => emit(PasswordResetState.error(failure.error)),
     );
   }
 
-  Future<void> _handlePasswordSubmitted(String email, String otp, String password, Emitter<PasswordResetState> emit) async {
+  Future<void> _handlePasswordSubmitted(String identifier, String otp, String password, Emitter<PasswordResetState> emit) async {
     emit(const PasswordResetState.loading());
 
-    final result = await _resetPasswordUseCase(ResetPasswordParams(email: email, otp: otp, password: password));
+    final result = await _resetPasswordUseCase(ResetPasswordParams(identifier: identifier, otp: otp, password: password));
 
     result.when(
       success: (_) => emit(const PasswordResetState.success()),
-      failure: (failure) => emit(PasswordResetState.error(failure.error.toString(), email: email)),
+      failure: (failure) => emit(PasswordResetState.error(failure.error, identifier: identifier)),
     );
   }
 }

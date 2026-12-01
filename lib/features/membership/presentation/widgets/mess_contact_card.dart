@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/features/membership/domain/entities/mess_details_entity.dart';
 import 'package:mess_pilot/features/membership/presentation/widgets/copyable_info_row.dart';

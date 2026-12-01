@@ -3,7 +3,7 @@ import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/widgets/app_dialog.dart';
 import 'package:mess_pilot/features/season/domain/entities/season_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Asks the manager which running season a new member joins and returns its
 /// id (`null` when dismissed). [initialSeasonId] is preselected when it can be

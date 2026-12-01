@@ -1,6 +1,7 @@
 import 'package:mess_pilot/config/theme/app_theme.dart';
 import 'package:mess_pilot/config/util/result.dart';
 import 'package:mess_pilot/core/di/injection.dart';
+import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:mess_pilot/core/role/role_cubit.dart';
 import 'package:mess_pilot/core/widgets/app_footer.dart';
 import 'package:mess_pilot/features/auth/domain/entities/user_entity.dart';
@@ -20,9 +21,10 @@ import 'package:mess_pilot/features/settings/presentation/bloc/theme/theme_event
 import 'package:mess_pilot/features/splash/domain/entities/config_entity.dart';
 import 'package:mess_pilot/features/splash/presentation/bloc/splash_bloc.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 class _AuthBloc extends Bloc<AuthEvent, AuthState> implements AuthBloc {
   _AuthBloc()
@@ -113,7 +115,7 @@ void main() {
   });
 
   for (final width in [1000.0, 1600.0]) {
-    testWidgets('breakdown tab renders with the pinned filters and footer at $width', (tester) async {
+    testWidgets('breakdown tab renders with the pinned filters (and the desktop footer) at $width', (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = Size(width, 1000);
       addTearDown(tester.view.resetPhysicalSize);
@@ -141,7 +143,7 @@ void main() {
           child: MaterialApp(
             theme: AppTheme.light,
             locale: const Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const DepositScreen(tab: DepositTab.breakdown),
           ),
@@ -151,7 +153,8 @@ void main() {
 
       expect(tester.takeException(), isNull, reason: 'width $width');
       expect(find.byType(DepositFilterBar), findsWidgets, reason: 'width $width');
-      expect(find.byType(AppFooter), findsOneWidget, reason: 'width $width');
+      // The footer is desktop only, not on big tablets.
+      expect(find.byType(AppFooter), width > ResponsiveHelper.tab ? findsOneWidget : findsNothing, reason: 'width $width');
       expect(find.text('Raihan'), findsWidgets, reason: 'width $width');
       expect(find.text('Abir'), findsWidgets, reason: 'width $width');
     });
@@ -172,7 +175,7 @@ void main() {
         child: MaterialApp(
           theme: AppTheme.light,
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: SizedBox(

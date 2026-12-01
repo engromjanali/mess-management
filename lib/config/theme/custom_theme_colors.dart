@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Custom theme colors extension for additional color support
 class CustomThemeColors extends ThemeExtension<CustomThemeColors> {

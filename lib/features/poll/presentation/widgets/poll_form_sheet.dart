@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/errors/failures.dart';
@@ -98,12 +99,7 @@ class _PollFormState extends State<PollForm> {
     if (_lockDate) return;
     final today = DateTime.now();
     final firstDate = DateTime(today.year, today.month, today.day);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _pollDate.isBefore(firstDate) ? firstDate : _pollDate,
-      firstDate: firstDate,
-      lastDate: firstDate.add(const Duration(days: 365)),
-    );
+    final picked = await AppDateTimePicker.pickDate(context, initial: _pollDate.isBefore(firstDate) ? firstDate : _pollDate, firstDate: firstDate, lastDate: firstDate.add(const Duration(days: 365)));
     if (picked != null) setState(() => _pollDate = DateTime(picked.year, picked.month, picked.day));
   }
 
@@ -175,7 +171,7 @@ class _PollFormState extends State<PollForm> {
     final fields = _buildFields(context);
 
     if (widget.embedded) {
-      final showFooter = ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isBigTab(context);
+      final showFooter = ResponsiveHelper.isDesktop(context);
       final submitButton = ElevatedButton(
         onPressed: _submitting ? null : _submit,
         style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(Dimensions.buttonHeight)),

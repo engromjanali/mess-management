@@ -1,6 +1,7 @@
+import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mess_pilot/config/route/app_router.dart';
@@ -12,7 +13,6 @@ import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/extensions/overly_extensions.dart';
 import 'package:mess_pilot/core/extensions/screen_matres_extensions.dart';
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
-import 'package:mess_pilot/core/widgets/app_date_time_picker_sheet.dart';
 import 'package:mess_pilot/core/widgets/app_dialog.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
@@ -607,13 +607,7 @@ class _MealRequestFormState extends State<_MealRequestForm> {
   Future<void> _pickDate() async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final picked = await showDatePicker(
-      context: context,
-      locale: const Locale('en'),
-      initialDate: _date.isBefore(today) ? today : _date,
-      firstDate: today,
-      lastDate: today.add(const Duration(days: 120)),
-    );
+    final picked = await AppDateTimePicker.pickDate(context, initial: _date.isBefore(today) ? today : _date, firstDate: today, lastDate: today.add(const Duration(days: 120)));
     if (picked == null) return;
     setState(() {
       _date = DateTime(picked.year, picked.month, picked.day);
@@ -623,12 +617,13 @@ class _MealRequestFormState extends State<_MealRequestForm> {
   Future<void> _pickEndAt() async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final picked = await AppDateTimePickerSheet.show(
+    // The request must end in the future, so the earliest pick is now.
+    final picked = await AppDateTimePicker.pickDateTime(
       context,
       initial: _endAt.isAfter(now) ? _endAt : now.add(const Duration(hours: 1)),
-      minDate: today,
-      maxDate: today.add(const Duration(days: 120)),
-      timeLabel: context.local.mealRequestFormEndTime,
+      firstDate: now,
+      lastDate: today.add(const Duration(days: 120)),
+      title: context.local.mealRequestFormEndTime,
     );
     if (picked == null) return;
     setState(() {

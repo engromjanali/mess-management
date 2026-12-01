@@ -15,7 +15,7 @@ class AuthRemoteDataSourceImpl implements AuthDataSource {
   @override
   Future<UserModel> login({required String email, required String password}) async {
     // `email` carries either an email or a phone number (with dial code).
-    final type = email.contains('@') ? 'email' : 'phone';
+    final type = _identifierType(email);
     return _apiService.login({'type': type, type: email, 'password': password});
   }
 
@@ -30,14 +30,15 @@ class AuthRemoteDataSourceImpl implements AuthDataSource {
   }
 
   @override
-  Future<void> forgotPassword({required String email}) async {
-    final type = email.contains('@') ? 'email' : 'phone';
-    await _apiService.forgotPassword({'type': type, type: email});
+  Future<void> forgotPassword({required String identifier}) async {
+    final type = _identifierType(identifier);
+    await _apiService.forgotPassword({'type': type, type: identifier});
   }
 
   @override
-  Future<void> resetPassword({required String email, required String otp, required String password}) async {
-    await _apiService.resetPassword({'email': email, 'otp': otp, 'password': password});
+  Future<void> resetPassword({required String identifier, required String otp, required String password}) async {
+    final type = _identifierType(identifier);
+    await _apiService.resetPassword({'type': type, type: identifier, 'otp': otp, 'password': password});
   }
 
   @override
@@ -70,4 +71,7 @@ class AuthRemoteDataSourceImpl implements AuthDataSource {
 
   @override
   Future<void> cancelAccountDeletion() => _apiService.cancelAccountDeletion();
+
+  /// The backend's `type` for a login or reset identifier: without `@` it is a phone number with its dial code.
+  static String _identifierType(String identifier) => identifier.contains('@') ? 'email' : 'phone';
 }

@@ -92,25 +92,25 @@ class MockAuthRepository extends _i1.Mock implements _i2.AuthRepository {
   ) as _i3.Future<_i4.Result<_i5.UserEntity>>);
 
   @override
-  _i3.Future<_i4.Result<void>> forgotPassword({required String? email}) =>
+  _i3.Future<_i4.Result<void>> forgotPassword({required String? identifier}) =>
       (super.noSuchMethod(
-        Invocation.method(#forgotPassword, [], {#email: email}),
+        Invocation.method(#forgotPassword, [], {#identifier: identifier}),
         returnValue: _i3.Future<_i4.Result<void>>.value(
           _i6.dummyValue<_i4.Result<void>>(
             this,
-            Invocation.method(#forgotPassword, [], {#email: email}),
+            Invocation.method(#forgotPassword, [], {#identifier: identifier}),
           ),
         ),
       ) as _i3.Future<_i4.Result<void>>);
 
   @override
   _i3.Future<_i4.Result<void>> resetPassword({
-    required String? email,
+    required String? identifier,
     required String? otp,
     required String? password,
   }) => (super.noSuchMethod(
     Invocation.method(#resetPassword, [], {
-      #email: email,
+      #identifier: identifier,
       #otp: otp,
       #password: password,
     }),
@@ -118,7 +118,7 @@ class MockAuthRepository extends _i1.Mock implements _i2.AuthRepository {
       _i6.dummyValue<_i4.Result<void>>(
         this,
         Invocation.method(#resetPassword, [], {
-          #email: email,
+          #identifier: identifier,
           #otp: otp,
           #password: password,
         }),

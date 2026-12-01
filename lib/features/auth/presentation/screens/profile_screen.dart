@@ -13,13 +13,15 @@ import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_state.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/main_page_body.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/profile_menu.dart';
+import 'package:mess_pilot/features/home/presentation/widgets/section_title.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer.dart';
-import 'package:flutter/material.dart';
+import 'package:mess_pilot/features/membership/presentation/bloc/membership_cubit.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 /// Profile screen — the signed-in user's details and current role, then the
-/// profile menu ([profileMenuItems], the same features as the desktop profile
+/// profile menu ([profileMenuSections], the same features as the desktop profile
 /// drawer) and sign out.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -58,9 +60,12 @@ class _ProfileBody extends StatelessWidget {
           children: [
             _ProfileHeader(user: user),
             const SizedBox(height: Dimensions.spaceLarge),
-            for (final item in profileMenuItems(context, canManage: context.watch<RoleCubit>().state.canManage, deletionScheduledFor: user.deletionScheduledFor)) ...[
-              _ProfileTile(icon: item.icon, title: item.title, subtitle: item.subtitle, danger: item.danger, onTap: () => context.push(item.route)),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
+            for (final section in profileMenuSections(context, canManage: context.watch<RoleCubit>().state.canManage, deletionScheduledFor: user.deletionScheduledFor)) ...[
+              SectionTitle(title: section.title),
+              for (final item in section.items) ...[
+                _ProfileTile(icon: item.icon, title: item.title, subtitle: item.subtitle, danger: item.danger, onTap: () => context.push(item.route)),
+                const SizedBox(height: Dimensions.paddingSizeSmall),
+              ],
             ],
             const SizedBox(height: Dimensions.spaceLarge),
             const Divider(),
@@ -114,22 +119,38 @@ class _ProfileHeader extends StatelessWidget {
             style: AppTextStyles.sfProRoundedRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: colors.textSecondaryColor),
           ),
           const SizedBox(height: Dimensions.paddingSizeDefault),
-          BlocBuilder<RoleCubit, UserRole>(builder: (context, role) => _RoleBadge(role: role)),
+          BlocBuilder<MembershipCubit, MembershipState>(
+            builder: (context, membershipState) {
+              final membership = membershipState is MembershipLoaded ? membershipState.status.current : null;
+              return BlocBuilder<RoleCubit, UserRole>(builder: (context, role) => _MessRoleBadge(role: role, messName: membership?.messName));
+            },
+          ),
         ],
       ),
     );
   }
 }
 
-/// Small pill showing the current [UserRole].
-class _RoleBadge extends StatelessWidget {
-  const _RoleBadge({required this.role});
+/// One compact pill with the mess the user works in and their [UserRole]
+/// there, e.g. "Green House · Manager"; just the role without a mess.
+class _MessRoleBadge extends StatelessWidget {
+  const _MessRoleBadge({required this.role, this.messName});
+
   final UserRole role;
+  final String? messName;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.customThemeColors;
+    final roleLabel = switch (role) {
+      UserRole.manager => context.local.roleManager,
+      UserRole.actingManager => context.local.roleActingManager,
+      UserRole.member => context.local.roleMember,
+    };
+    final name = messName;
+    final label = name == null || name.isEmpty ? roleLabel : '$name · $roleLabel';
     return Container(
+      constraints: const BoxConstraints(maxWidth: 300),
       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 6),
       decoration: BoxDecoration(color: colors.primaryColor.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(Dimensions.radiusExtra2Large)),
       child: Row(
@@ -137,14 +158,7 @@ class _RoleBadge extends StatelessWidget {
         children: [
           Icon(role.icon, size: Dimensions.iconSizeSmall, color: colors.primaryColor),
           const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-          Text(
-            switch (role) {
-              UserRole.manager => context.local.roleManager,
-              UserRole.actingManager => context.local.roleActingManager,
-              UserRole.member => context.local.roleMember,
-            },
-            style: AppTextStyles.sfProRoundedSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.primaryColor),
-          ),
+          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.primaryColor))),
         ],
       ),
     );
@@ -167,17 +181,13 @@ class _ProfileTile extends StatelessWidget {
     final tint = danger ? Colors.redAccent : colors.primaryColor;
     final radius = BorderRadius.circular(Dimensions.radiusExtraLarge);
     return Material(
-      color: colors.backgroundColor,
+      color: colors.surfaceColor,
       borderRadius: radius,
       child: InkWell(
         onTap: onTap,
         borderRadius: radius,
-        child: Container(
+        child: Padding(
           padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            border: Border.all(color: colors.borderColor),
-          ),
           child: Row(
             children: [
               Container(

@@ -1,5 +1,5 @@
 import 'package:mess_pilot/core/assets/fonts.gen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/theme/custom_theme_colors.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 
@@ -7,6 +7,8 @@ import 'package:mess_pilot/config/util/dimensions.dart';
 ThemeData lightThemeData = ThemeData(
   fontFamily: FontFamily.sFProRounded,
   useMaterial3: true,
+  // Keep the 40px button / field heights on desktop and web too (the adaptive default is compact there).
+  visualDensity: VisualDensity.standard,
   brightness: Brightness.light,
 
   // Color scheme
@@ -109,7 +111,9 @@ ThemeData lightThemeData = ThemeData(
       borderRadius: BorderRadius.circular(8),
       borderSide: const BorderSide(color: Color(0xFFE53935)),
     ),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    isDense: true,
+    constraints: const BoxConstraints(minHeight: Dimensions.textFieldHeight),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
   ),
 
   // Dialog

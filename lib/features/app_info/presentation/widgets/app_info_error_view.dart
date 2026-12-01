@@ -1,5 +1,5 @@
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A safe, localized error state with a retry action.
 class AppInfoErrorView extends StatelessWidget {

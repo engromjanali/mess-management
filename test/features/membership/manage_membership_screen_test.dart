@@ -1,16 +1,18 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_pilot/config/theme/app_theme.dart';
 import 'package:mess_pilot/core/di/injection.dart';
 import 'package:mess_pilot/core/network/api_client.dart';
+import 'package:mess_pilot/core/role/role_cubit.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_event.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_state.dart';
 import 'package:mess_pilot/features/membership/presentation/screens/manage_membership_screen.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 class _AuthBloc extends Bloc<AuthEvent, AuthState> implements AuthBloc {
   _AuthBloc() : super(const AuthState.initial());
@@ -49,13 +51,16 @@ void main() {
     addTearDown(() => getIt.reset());
 
     for (final language in ['en', 'bn', 'ar']) {
-      await tester.pumpWidget(BlocProvider<AuthBloc>(
+      await tester.pumpWidget(MultiBlocProvider(
         key: ValueKey(language),
-        create: (_) => _AuthBloc(),
+        providers: [
+          BlocProvider<AuthBloc>(create: (_) => _AuthBloc()),
+          BlocProvider(create: (context) => RoleCubit(context.read<AuthBloc>())),
+        ],
         child: MaterialApp(
           theme: AppTheme.light,
           locale: Locale(language),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)), child: child!),
           home: const ManageMembershipScreen(),

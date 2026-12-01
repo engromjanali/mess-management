@@ -1,11 +1,13 @@
 import 'package:mess_pilot/config/theme/app_theme.dart';
+import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:mess_pilot/core/widgets/app_footer.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
 import 'package:mess_pilot/features/splash/presentation/bloc/splash_bloc.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 class _SplashBloc extends Bloc<SplashEvent, SplashState> implements SplashBloc {
   _SplashBloc() : super(const SplashState.loading());
@@ -25,7 +27,7 @@ void main() {
             child: MaterialApp(
               theme: AppTheme.light,
               locale: Locale(language),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)), child: child!),
               home: Scaffold(body: AppPageScrollView(
@@ -38,14 +40,15 @@ void main() {
           await tester.pumpAndSettle();
           final footer = find.byType(AppFooter);
           expect(tester.getSize(find.byKey(const ValueKey('content'))).width, lessThanOrEqualTo(600));
-          if (size.width == 320) {
+          if (size.width <= ResponsiveHelper.tab) {
+            // The footer is desktop only (not phones or tablets).
             expect(footer, findsNothing);
           } else {
             expect(footer, findsOneWidget);
             expect(tester.getSize(footer).width, size.width);
             final position = Scrollable.of(tester.element(footer)).position;
-            // The body is at least 105% of the screen, so the footer always
-            // sits below the fold and requires scrolling.
+            // The body fills at least the viewport, so the footer always sits
+            // below the fold and requires scrolling.
             expect(position.maxScrollExtent, greaterThan(0));
             position.jumpTo(position.maxScrollExtent);
             await tester.pumpAndSettle();

@@ -1,6 +1,6 @@
 import 'package:mess_pilot/config/util/app_constants.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppUserAvatar extends StatelessWidget {
   const AppUserAvatar({required this.name, this.photoUrl, this.radius = 18, super.key});

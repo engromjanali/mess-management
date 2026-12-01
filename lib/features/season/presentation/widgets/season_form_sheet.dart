@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/errors/failures.dart';
@@ -185,13 +186,7 @@ class _SeasonFormState extends State<SeasonForm> {
 
   Future<void> _pickDate({required bool start}) async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      locale: const Locale('en'),
-      initialDate: start ? _startDate : _endDate ?? DateUtils.dateOnly(now),
-      firstDate: DateTime(now.year - 2),
-      lastDate: DateTime(now.year + 2),
-    );
+    final picked = await AppDateTimePicker.pickDate(context, initial: start ? _startDate : _endDate ?? DateUtils.dateOnly(now), firstDate: DateTime(now.year - 2), lastDate: DateTime(now.year + 2));
     if (picked == null || !mounted) return;
     setState(() {
       if (start) {

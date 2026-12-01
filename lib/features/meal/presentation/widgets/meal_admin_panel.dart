@@ -1,9 +1,10 @@
+import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
 import 'package:mess_pilot/core/widgets/app_dialog.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/app_user_avatar.dart';
 import 'package:mess_pilot/core/widgets/member_dropdown_item.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mess_pilot/config/route/app_router.dart';
@@ -134,7 +135,7 @@ class _ManageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.customThemeColors;
-    final entries = data.filtered(memberId: selectedMemberId, date: selectedDate);
+    final entries = data.entries;
     final recordCount = Text(
       '${entries.length} '
       '${entries.length == 1 ? 'record' : 'records'}',
@@ -190,7 +191,7 @@ class _Filters extends StatelessWidget {
 
   Future<void> _pickDate(BuildContext context) async {
     final now = DateTime.now();
-    final picked = await showDatePicker(context: context, locale: const Locale('en'), initialDate: selectedDate ?? now, firstDate: DateTime(now.year - 1), lastDate: DateTime(now.year + 1, now.month, now.day));
+    final picked = await AppDateTimePicker.pickDate(context, initial: selectedDate ?? now, firstDate: DateTime(now.year - 1), lastDate: DateTime(now.year + 1, now.month, now.day));
     if (picked != null && context.mounted) {
       context.read<MealAdminBloc>().add(MealAdminEvent.selectDate(picked));
     }

@@ -1,9 +1,10 @@
 import 'package:mess_pilot/core/widgets/mess_google_map_sheet.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 class _MapPlatform extends MethodChannelGoogleMapsFlutter {
   final created = <int>{};
@@ -33,7 +34,7 @@ void main() {
     GoogleMapsFlutterPlatform.instance = platform;
     addTearDown(() => GoogleMapsFlutterPlatform.instance = previousPlatform);
     await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: Builder(builder: (context) => TextButton(onPressed: () => showMessGoogleMap(context: context, latitude: 23.81, longitude: 90.41), child: const Text('Open map')))),
     ));

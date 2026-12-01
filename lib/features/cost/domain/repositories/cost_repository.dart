@@ -6,8 +6,8 @@ abstract class CostRepository {
   /// The roster of members a cost entry can be recorded for.
   ResultFuture<List<CostMemberEntity>> getMembers();
 
-  /// The active season and its cost entries (newest first).
-  ResultFuture<CostSeasonEntity> getCosts();
+  /// The active season and the cost entries matching [filter] (newest first).
+  ResultFuture<CostSeasonEntity> getCosts(CostFilter filter);
 
   /// Records a Cost/cost entry for one member.
   ResultFuture<CostEntity> addCost({required String personId, required DateTime date, required List<CostItemEntity> items});

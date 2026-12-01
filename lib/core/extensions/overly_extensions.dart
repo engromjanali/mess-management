@@ -1,11 +1,9 @@
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/core/errors/user_error_message.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
-import 'package:mess_pilot/core/extensions/screen_matres_extensions.dart';
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
-import 'package:mess_pilot/core/widgets/app_snackbar_content.dart';
-import 'package:mess_pilot/core/widgets/app_desktop_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:mess_pilot/core/widgets/app_toast.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// SnackBar status types
 enum SnackBarStatus { error, success, alert, info }
@@ -19,41 +17,12 @@ extension OverlayExtensions on BuildContext {
     final (icon, color) = switch (status) {
       SnackBarStatus.error => (Icons.error_outline_rounded, customThemeColors.errorColor),
       SnackBarStatus.success => (Icons.check_circle_outline_rounded, customThemeColors.successColor),
-      SnackBarStatus.info => (Icons.info_outline_rounded, customThemeColors.primaryColor),
+      SnackBarStatus.info => (Icons.info_outline_rounded, customThemeColors.infoColor),
       SnackBarStatus.alert => (Icons.warning_amber_rounded, customThemeColors.warningColor),
     };
 
-    AppDesktopToast.dismiss();
-    if (ResponsiveHelper.isDesktop(this)) {
-      ScaffoldMessenger.of(this).hideCurrentSnackBar();
-      AppDesktopToast.show(this, message: message, icon: icon, color: color, duration: duration);
-      return;
-    }
-
-    final compact = ResponsiveHelper.isSmallMobile(this);
-    final tablet = ResponsiveHelper.isTab(this);
-    final horizontalInset = compact ? 12.0 : 16.0;
-    final maxWidth = tablet ? 520.0 : compact ? 396.0 : 440.0;
-    final padding = compact
-        ? const EdgeInsets.symmetric(horizontal: 12, vertical: 10)
-        : tablet
-        ? const EdgeInsets.symmetric(horizontal: 16, vertical: 14)
-        : const EdgeInsets.symmetric(horizontal: 14, vertical: 12);
-
-    ScaffoldMessenger.of(this)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          elevation: tablet ? 6 : 4,
-          duration: duration,
-          padding: padding,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tablet ? 14 : 12), side: BorderSide(color: customThemeColors.borderColor)),
-          content: AppSnackbarContent(message: message, icon: icon, color: color),
-          width: (screenWidth - horizontalInset * 2).clamp(0.0, maxWidth),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: customThemeColors.surfaceColor,
-        ),
-      );
+    ScaffoldMessenger.of(this).hideCurrentSnackBar();
+    AppToast.show(this, message: message, icon: icon, color: color, duration: duration);
   }
 
   /// Show error snackbar
@@ -96,6 +65,7 @@ extension OverlayExtensions on BuildContext {
   Future<T?> showCustomBottomSheet<T>({required Widget child, bool isDismissible = true, bool enableDrag = true, Color? backgroundColor}) {
     return showModalBottomSheet<T>(
       context: this,
+      useRootNavigator: true,
       isDismissible: isDismissible,
       enableDrag: enableDrag,
       backgroundColor: backgroundColor,

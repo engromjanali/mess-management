@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
@@ -76,7 +77,7 @@ class _MemberMealFormSheetState extends State<_MemberMealFormSheet> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final picked = await showDatePicker(context: context, locale: const Locale('en'), initialDate: _date, firstDate: DateTime(now.year - 1), lastDate: DateTime(now.year + 1, now.month, now.day));
+    final picked = await AppDateTimePicker.pickDate(context, initial: _date, firstDate: DateTime(now.year - 1), lastDate: DateTime(now.year + 1, now.month, now.day));
     if (picked != null) {
       setState(() => _date = DateTime(picked.year, picked.month, picked.day));
     }

@@ -4,7 +4,7 @@ import 'package:mess_pilot/core/extensions/common_extensions.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/widgets/common_labeled_input_item_widget.dart';
 import 'package:country_code_picker/country_code_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Sign-up form carrying over the legacy fields: full name, email, phone
 /// (with country code) and password.

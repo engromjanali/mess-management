@@ -20,8 +20,8 @@ class CostRepositoryImpl implements CostRepository {
   });
 
   @override
-  ResultFuture<CostSeasonEntity> getCosts() => _guard(() async {
-    final model = await _dataSource.getCosts();
+  ResultFuture<CostSeasonEntity> getCosts(CostFilter filter) => _guard(() async {
+    final model = await _dataSource.getCosts(filter);
     return model.toEntity();
   });
 

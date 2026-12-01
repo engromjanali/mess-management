@@ -2,8 +2,9 @@ import 'package:mess_pilot/config/theme/app_theme.dart';
 import 'package:mess_pilot/core/widgets/app_shimmer.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/home_dashboard_shimmer.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 void main() {
   testWidgets('Home shimmer fits phone, tablet and desktop and disposes its animation', (tester) async {
@@ -15,7 +16,7 @@ void main() {
       for (final dark in [false, true]) {
         await tester.pumpWidget(MaterialApp(
           theme: dark ? AppTheme.dark : AppTheme.light,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(body: HomeDashboardShimmer()),
         ));
@@ -31,7 +32,7 @@ void main() {
   testWidgets('Reduced motion keeps a static skeleton', (tester) async {
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(disableAnimations: true), child: child!),
       home: const Scaffold(body: HomeDashboardShimmer()),

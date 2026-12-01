@@ -5,14 +5,15 @@ import 'package:mess_pilot/features/auth/domain/repositories/auth_repository.dar
 
 /// Reset-password use case parameters
 class ResetPasswordParams {
-  final String email;
+  /// The email or phone number (E.164) the code was sent to.
+  final String identifier;
   final String otp;
   final String password;
 
-  const ResetPasswordParams({required this.email, required this.otp, required this.password});
+  const ResetPasswordParams({required this.identifier, required this.otp, required this.password});
 }
 
-/// Reset-password use case - sets a new password using the emailed OTP
+/// Reset-password use case - sets a new password using the code sent by email or SMS
 @lazySingleton
 class ResetPasswordUseCase implements UseCase<void, ResetPasswordParams> {
   final AuthRepository _repository;
@@ -21,6 +22,6 @@ class ResetPasswordUseCase implements UseCase<void, ResetPasswordParams> {
 
   @override
   ResultFuture<void> call(ResetPasswordParams params) {
-    return _repository.resetPassword(email: params.email, otp: params.otp, password: params.password);
+    return _repository.resetPassword(identifier: params.identifier, otp: params.otp, password: params.password);
   }
 }

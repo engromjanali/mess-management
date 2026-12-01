@@ -3,7 +3,7 @@ import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/widgets/app_dialog.dart';
 import 'package:mess_pilot/features/settings/domain/entities/locale_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centered overlay for language selection
 class LanguageSelectionOverlay extends StatelessWidget {

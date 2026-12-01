@@ -15,14 +15,14 @@ class GetCostMembersUseCase implements UseCase<List<CostMemberEntity>, NoParams>
   ResultFuture<List<CostMemberEntity>> call(NoParams params) => _repository.getMembers();
 }
 
-/// Loads the active season and its cost entries.
+/// Loads the active season and the cost entries matching a [CostFilter].
 @lazySingleton
-class GetCostsUseCase implements UseCase<CostSeasonEntity, NoParams> {
+class GetCostsUseCase implements UseCase<CostSeasonEntity, CostFilter> {
   final CostRepository _repository;
   GetCostsUseCase(this._repository);
 
   @override
-  ResultFuture<CostSeasonEntity> call(NoParams params) => _repository.getCosts();
+  ResultFuture<CostSeasonEntity> call(CostFilter params) => _repository.getCosts(params);
 }
 
 /// Params for recording a Cost/cost entry.

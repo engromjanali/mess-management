@@ -1,6 +1,6 @@
 import 'package:mess_pilot/core/widgets/app_user_avatar.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
@@ -38,9 +38,9 @@ class _DepositMessOverviewState extends State<DepositMessOverview> {
     final net = widget.summary.netBalance;
     final summary = widget.summary;
     final stats = <(String, String, IconData, Color)>[
+      (context.local.netBalance, DepositFormatters.signedTaka(net), Icons.account_balance_wallet_rounded, net < 0 ? c.errorColor : c.primaryColor),
       (context.local.totalCredit, DepositFormatters.taka(summary.totalCredit), Icons.south_west_rounded, c.successColor),
       (context.local.totalDebit, DepositFormatters.taka(summary.totalDebit), Icons.north_east_rounded, c.errorColor),
-      (context.local.netBalance, DepositFormatters.signedTaka(net), Icons.account_balance_wallet_rounded, net < 0 ? c.errorColor : c.primaryColor),
       (context.local.entries, '${summary.entries}', Icons.receipt_long_rounded, c.infoColor),
       (context.local.members, '${summary.activeMembers}/${summary.memberCount}', Icons.groups_rounded, c.secondaryColor),
       (context.local.avgPerMember, DepositFormatters.signedTaka(summary.averagePerMember), Icons.person_outline_rounded, c.warningColor),
@@ -50,9 +50,9 @@ class _DepositMessOverviewState extends State<DepositMessOverview> {
     final myStats = mine == null
         ? const <(String, String, IconData, Color)>[]
         : [
+            (context.local.netBalance, DepositFormatters.signedTaka(mine.net), Icons.account_balance_wallet_rounded, mine.net < 0 ? c.errorColor : c.primaryColor),
             (context.local.credit, DepositFormatters.taka(mine.credit), Icons.south_west_rounded, c.successColor),
             (context.local.debit, DepositFormatters.taka(mine.debit), Icons.north_east_rounded, c.errorColor),
-            (context.local.netBalance, DepositFormatters.signedTaka(mine.net), Icons.account_balance_wallet_rounded, mine.net < 0 ? c.errorColor : c.primaryColor),
             (context.local.entries, '${mine.entries}', Icons.receipt_long_rounded, c.infoColor),
           ];
 

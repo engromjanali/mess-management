@@ -13,10 +13,11 @@ import 'package:mess_pilot/features/opinion/presentation/screens/opinion_screen.
 import 'package:mess_pilot/features/settings/presentation/bloc/localization/localization_bloc.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 class OpinionTestAuthBloc extends Bloc<AuthEvent, AuthState> implements AuthBloc {
   OpinionTestAuthBloc({bool admin = false}) : super(AuthState.authenticated(UserEntity(id: '1', email: 'member@example.com', name: 'Member', activeMessId: 99, role: admin ? 'manager' : 'member'))) {
@@ -91,7 +92,7 @@ void main() {
             child: MaterialApp(
               theme: admin ? AppTheme.dark : AppTheme.light,
               locale: Locale(language),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: const OpinionScreen(),
             ),

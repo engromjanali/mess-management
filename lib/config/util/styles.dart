@@ -1,5 +1,5 @@
 import 'package:mess_pilot/core/assets/fonts.gen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Reusable text styles for consistent typography using SF Pro Rounded
 

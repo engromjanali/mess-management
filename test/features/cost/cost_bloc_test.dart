@@ -24,7 +24,11 @@ class _FakeCostRepository implements CostRepository {
   }
 
   @override
-  ResultFuture<CostSeasonEntity> getCosts() async => Result.success(data: CostSeasonEntity(seasonName: 'July 2026', costs: List.of(costs)));
+  ResultFuture<CostSeasonEntity> getCosts(CostFilter filter) async {
+    final total = costs.fold<double>(0, (sum, c) => sum + c.total);
+    final items = costs.fold<int>(0, (sum, c) => sum + c.itemCount);
+    return Result.success(data: CostSeasonEntity(seasonName: 'July 2026', costs: List.of(costs), summary: CostSummaryEntity(total: total, entries: costs.length, items: items)));
+  }
 
   @override
   ResultFuture<CostEntity> addCost({required String personId, required DateTime date, required List<CostItemEntity> items}) async {

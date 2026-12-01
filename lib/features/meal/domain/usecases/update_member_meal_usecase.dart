@@ -11,11 +11,12 @@ class UpdateMemberMealParams extends Equatable {
   final double breakfast;
   final double lunch;
   final double dinner;
+  final MealAdminFilter filter;
 
-  const UpdateMemberMealParams({required this.memberId, required this.date, required this.breakfast, required this.lunch, required this.dinner});
+  const UpdateMemberMealParams({required this.memberId, required this.date, required this.breakfast, required this.lunch, required this.dinner, required this.filter});
 
   @override
-  List<Object?> get props => [memberId, date, breakfast, lunch, dinner];
+  List<Object?> get props => [memberId, date, breakfast, lunch, dinner, filter];
 }
 
 @lazySingleton
@@ -26,6 +27,6 @@ class UpdateMemberMealUseCase implements UseCase<MealAdminEntity, UpdateMemberMe
 
   @override
   ResultFuture<MealAdminEntity> call(UpdateMemberMealParams params) {
-    return _repository.updateMemberMeal(memberId: params.memberId, date: params.date, breakfast: params.breakfast, lunch: params.lunch, dinner: params.dinner);
+    return _repository.updateMemberMeal(memberId: params.memberId, date: params.date, breakfast: params.breakfast, lunch: params.lunch, dinner: params.dinner, filter: params.filter);
   }
 }

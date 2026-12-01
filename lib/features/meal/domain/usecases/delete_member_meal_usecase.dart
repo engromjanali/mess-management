@@ -9,11 +9,12 @@ import 'package:mess_pilot/features/meal/domain/repositories/meal_admin_reposito
 class DeleteMemberMealParams extends Equatable {
   final String memberId;
   final DateTime date;
+  final MealAdminFilter filter;
 
-  const DeleteMemberMealParams({required this.memberId, required this.date});
+  const DeleteMemberMealParams({required this.memberId, required this.date, required this.filter});
 
   @override
-  List<Object?> get props => [memberId, date];
+  List<Object?> get props => [memberId, date, filter];
 }
 
 /// Removes a member's meal record for a given day.
@@ -25,6 +26,6 @@ class DeleteMemberMealUseCase implements UseCase<MealAdminEntity, DeleteMemberMe
 
   @override
   ResultFuture<MealAdminEntity> call(DeleteMemberMealParams params) {
-    return _repository.deleteMemberMeal(memberId: params.memberId, date: params.date);
+    return _repository.deleteMemberMeal(memberId: params.memberId, date: params.date, filter: params.filter);
   }
 }

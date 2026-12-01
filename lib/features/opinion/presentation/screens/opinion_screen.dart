@@ -1,9 +1,10 @@
+import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/app_switch.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -274,7 +275,7 @@ class _OpinionScreenState extends State<OpinionScreen> {
   }
 
   Future<void> _changeEndDate(OpinionPeriodEntity period) async {
-    final selected = await showDatePicker(context: context, locale: const Locale('en'), initialDate: period.endDate, firstDate: period.startDate, lastDate: DateTime.now().add(const Duration(days: 3650)));
+    final selected = await AppDateTimePicker.pickDate(context, initial: period.endDate, firstDate: period.startDate, lastDate: DateTime.now().add(const Duration(days: 3650)));
     if (selected == null || !mounted) return;
     await _mutate(() => _api.updateEndDate(periodId: period.id, endDate: selected));
   }
@@ -402,7 +403,7 @@ class _OpinionPeriodFormScreenState extends State<OpinionPeriodFormScreen> {
   }
 
   Future<void> _selectStartDate() async {
-    final selected = await showDatePicker(context: context, locale: const Locale('en'), initialDate: _startDate, firstDate: DateTime.now().subtract(const Duration(days: 365)), lastDate: DateTime.now().add(const Duration(days: 3650)));
+    final selected = await AppDateTimePicker.pickDate(context, initial: _startDate, firstDate: DateTime.now().subtract(const Duration(days: 365)), lastDate: DateTime.now().add(const Duration(days: 3650)));
     if (selected == null || !mounted) return;
     setState(() {
       _startDate = selected;
@@ -411,7 +412,7 @@ class _OpinionPeriodFormScreenState extends State<OpinionPeriodFormScreen> {
   }
 
   Future<void> _selectEndDate() async {
-    final selected = await showDatePicker(context: context, locale: const Locale('en'), initialDate: _endDate.isBefore(_startDate) ? _startDate : _endDate, firstDate: _startDate, lastDate: DateTime.now().add(const Duration(days: 3650)));
+    final selected = await AppDateTimePicker.pickDate(context, initial: _endDate.isBefore(_startDate) ? _startDate : _endDate, firstDate: _startDate, lastDate: DateTime.now().add(const Duration(days: 3650)));
     if (selected != null && mounted) setState(() => _endDate = selected);
   }
 
@@ -525,7 +526,7 @@ class _OpinionBody extends StatelessWidget {
                 ),
               ),
             ),
-              if (ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isBigTab(context)) const AppFooter(),
+              if (ResponsiveHelper.isDesktop(context)) const AppFooter(),
           ],
         ),
       ),

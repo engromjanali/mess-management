@@ -1,5 +1,4 @@
 import 'package:mess_pilot/config/util/result.dart';
-import 'package:mess_pilot/core/errors/failures.dart' hide Failure;
 import 'package:mess_pilot/core/network/api_client.dart';
 import 'package:mess_pilot/features/settings/data/datasources/interfaces/settings_data_source.dart';
 import 'package:mess_pilot/features/settings/data/repositories/settings_repository_impl.dart';
@@ -61,7 +60,7 @@ void main() {
     test('should call saveThemeMode on data source', () async {
       // arrange
       when(mockSettingsDataSource.saveThemeMode(any))
-          .thenAnswer((_) async => null);
+          .thenAnswer((_) async {});
       // act
       final result = await repository.setThemeMode(tThemeMode);
       // assert
@@ -89,7 +88,7 @@ void main() {
     test('should call saveLocale on data source', () async {
       // arrange
       when(mockSettingsDataSource.saveLocale(any))
-          .thenAnswer((_) async => null);
+          .thenAnswer((_) async {});
       // act
       final result = await repository.setLocale(tLocaleCode);
       // assert
@@ -103,7 +102,7 @@ void main() {
     test('should call updateLocale on api client', () async {
       // arrange
       when(mockApiClient.updateLocale(any))
-          .thenAnswer((_) async => null);
+          .thenAnswer((_) async {});
       // act
       final result = await repository.updateApiLocale(tLocaleCode);
       // assert

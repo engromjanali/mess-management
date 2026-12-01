@@ -30,7 +30,7 @@ import 'package:mess_pilot/features/membership/presentation/widgets/mess_hero_ca
 import 'package:mess_pilot/features/membership/presentation/widgets/mess_leadership_card.dart';
 import 'package:mess_pilot/features/membership/presentation/widgets/mess_members_card.dart';
 import 'package:mess_pilot/features/membership/presentation/widgets/mess_section_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -204,7 +204,7 @@ class _MessBodyState extends State<_MessBody> {
                       ),
                     ),
                   ),
-                if (isDesktop) const AppFooter(),
+                if (ResponsiveHelper.isDesktop(context)) const AppFooter(),
               ],
             ),
           ),

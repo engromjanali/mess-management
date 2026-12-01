@@ -1,6 +1,6 @@
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/core/widgets/app_user_avatar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Dropdown item row with the member's profile avatar leading their name,
 /// shared by every member picker (deposit, cost, meal, leadership).

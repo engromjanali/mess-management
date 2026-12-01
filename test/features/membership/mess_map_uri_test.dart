@@ -23,6 +23,6 @@ void main() {
   });
 
   test('A missing link and address has no map destination', () {
-    expect(messMapUri(mapUrl: '', address: '  '), isNull);
+    expect(messMapUri(address: '  '), isNull);
   });
 }

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
@@ -68,7 +69,7 @@ class _DepositFormState extends State<DepositForm> {
     _memberId = existing?.memberId ?? (widget.members.isNotEmpty ? widget.members.first.id : null);
     _type = existing?.type ?? DepositType.credit;
     _date = existing?.date ?? DateTime.now();
-    _amountController = TextEditingController(text: existing != null ? DepositFormatters.taka(existing.absoluteAmount).replaceAll('৳', '') : '');
+    _amountController = TextEditingController(text: existing != null ? DepositFormatters.plainAmount(existing.absoluteAmount) : '');
     _noteController = TextEditingController(text: existing?.note ?? '');
   }
 
@@ -80,7 +81,7 @@ class _DepositFormState extends State<DepositForm> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(context: context, locale: const Locale('en'), initialDate: _date, firstDate: DateTime(_date.year - 2), lastDate: DateTime(_date.year + 2));
+    final picked = await AppDateTimePicker.pickDate(context, initial: _date, firstDate: DateTime(_date.year - 2), lastDate: DateTime(_date.year + 2));
     if (picked != null) setState(() => _date = picked);
   }
 
@@ -261,7 +262,8 @@ class _DepositFormState extends State<DepositForm> {
       hintText: hint,
       prefixText: prefixText,
       prefixStyle: AppTextStyles.sfProRoundedBold.copyWith(fontSize: Dimensions.fontSizeOverLarge, color: colors.textSecondaryColor),
-      contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault),
+      constraints: const BoxConstraints(minHeight: Dimensions.textFieldHeight),
+      contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall + 2),
       filled: true,
       fillColor: colors.cardBackgroundColor,
       border: OutlineInputBorder(

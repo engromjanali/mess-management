@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_pilot/core/di/injection.dart';
 import 'package:mess_pilot/core/network/api_client.dart';
@@ -9,6 +9,7 @@ import 'package:mess_pilot/core/notifications/notification_unread_service.dart';
 import 'package:mess_pilot/core/widgets/notification_icon_button.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 void main() {
   test('Unread state clears on account change and ignores stale responses', () async {
@@ -46,7 +47,7 @@ void main() {
     final service = NotificationUnreadService.instance;
     addTearDown(() => service.value = false);
     await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: const Scaffold(body: NotificationIconButton()),
     ));

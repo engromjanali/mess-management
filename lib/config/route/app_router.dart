@@ -9,7 +9,7 @@ import 'package:mess_pilot/features/app_info/presentation/screens/faq_screen.dar
 import 'package:mess_pilot/features/app_info/presentation/screens/support_screen.dart';
 import 'package:mess_pilot/features/auth/presentation/screens/delete_account_screen.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mess_pilot/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:mess_pilot/features/auth/presentation/screens/login_screen.dart';

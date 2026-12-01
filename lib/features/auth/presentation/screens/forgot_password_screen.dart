@@ -9,12 +9,12 @@ import 'package:mess_pilot/features/auth/presentation/bloc/password_reset_bloc.d
 import 'package:mess_pilot/features/auth/presentation/bloc/password_reset_event.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/password_reset_state.dart';
 import 'package:mess_pilot/features/auth/presentation/widgets/auth_scaffold.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Two-step forgot-password screen: request an OTP by email, then submit the
-/// OTP with a new password.
+/// Two-step forgot-password screen: the backend sends a code to an email (by
+/// email) or a phone number (by SMS), then the code is submitted with a new password.
 class ForgotPasswordScreen extends StatelessWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -37,31 +37,51 @@ class _ForgotPasswordView extends StatefulWidget {
 class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
   static const Color _prefixIconColor = Color(0xFF1FA463);
 
-  final _emailFormKey = GlobalKey<FormState>();
+  /// Input made only of digits is treated as a phone number (same rule as sign-in).
+  static final RegExp _digitsOnly = RegExp(r'^\d+$');
+
+  final _identifierFormKey = GlobalKey<FormState>();
   final _resetFormKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
+  final _identifierController = TextEditingController();
   final _otpController = TextEditingController();
   final _passwordController = TextEditingController();
+  String _dialCode = '+880';
+  bool _isPhone = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _identifierController.addListener(_updateInputMode);
+  }
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _identifierController.removeListener(_updateInputMode);
+    _identifierController.dispose();
     _otpController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
-  void _requestOtp() {
-    if (!_emailFormKey.currentState!.validate()) return;
-    FocusScope.of(context).unfocus();
-    context.read<PasswordResetBloc>().add(PasswordResetEvent.otpRequested(email: _emailController.text.trim()));
+  void _updateInputMode() {
+    final isPhone = _digitsOnly.hasMatch(_identifierController.text.trim());
+    if (isPhone != _isPhone) setState(() => _isPhone = isPhone);
   }
 
-  void _submitReset(String email) {
+  void _requestOtp() {
+    if (!_identifierFormKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    final input = _identifierController.text.trim();
+    // A phone number is sent in E.164: dial code + number without the trunk zero, as at sign-in.
+    final identifier = _isPhone ? '$_dialCode${input.replaceFirst(RegExp(r'^0+'), '')}' : input;
+    context.read<PasswordResetBloc>().add(PasswordResetEvent.otpRequested(identifier: identifier));
+  }
+
+  void _submitReset(String identifier) {
     if (!_resetFormKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     context.read<PasswordResetBloc>().add(
-      PasswordResetEvent.passwordSubmitted(email: email, otp: _otpController.text.trim(), password: _passwordController.text),
+      PasswordResetEvent.passwordSubmitted(identifier: identifier, otp: _otpController.text.trim(), password: _passwordController.text),
     );
   }
 
@@ -70,55 +90,56 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
     return BlocConsumer<PasswordResetBloc, PasswordResetState>(
       listener: (context, state) {
         state.maybeWhen(
-          otpSent: (email) => context.showInfoSnackBar(context.local.resetCodeSent(email)),
+          otpSent: (identifier) => context.showInfoSnackBar(context.local.resetCodeSentTo(identifier)),
           success: () {
             context.showSuccessSnackBar(context.local.passwordResetComplete);
             _goBack();
           },
-          error: (message, _) => context.showErrorSnackBar(message),
+          error: (error, _) => context.showErrorSnackBar(error),
           orElse: () {},
         );
       },
       builder: (context, state) {
         final isLoading = state.maybeWhen(loading: () => true, orElse: () => false);
-        final email = state.maybeWhen(
-          otpSent: (email) => email,
-          error: (_, email) => email,
+        final identifier = state.maybeWhen(
+          otpSent: (identifier) => identifier,
+          error: (_, identifier) => identifier,
           orElse: () => null,
         );
-        final isResetStep = email != null;
 
         return AuthScaffold(
           icon: Icons.lock_reset_rounded,
           logoShadow: true,
           title: context.local.uiResetPassword,
-          subtitle: isResetStep
-              ? context.local.uiResetInstructions(email)
-              : context.local.uiEnterYourEmailAndWeLlSendYouAResetCode,
+          subtitle: identifier == null ? context.local.resetPasswordPrompt : context.local.resetCodeInstructions(identifier),
           footer: AuthFooterPrompt(promptText: context.local.uiRememberedPrompt, actionText: context.local.login, onTap: _goBack),
-          child: isResetStep
-              ? _buildResetForm(context, email, isLoading)
-              : _buildEmailForm(context, isLoading),
+          child: identifier == null
+              ? _buildIdentifierForm(context, isLoading)
+              : _buildResetForm(context, identifier, isLoading),
         );
       },
     );
   }
 
-  Widget _buildEmailForm(BuildContext context, bool isLoading) {
+  Widget _buildIdentifierForm(BuildContext context, bool isLoading) {
     return Form(
-      key: _emailFormKey,
+      key: _identifierFormKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Email or phone (switches to phone mode with a country code when only digits are typed)
           CommonLabeledInputItemWidget(
-            label: context.local.email,
-            hintText: context.local.email,
-            controller: _emailController,
+            label: context.local.emailOrPhone,
+            hintText: context.local.emailOrPhone,
+            controller: _identifierController,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _requestOtp(),
             prefixIcon: const Icon(Icons.alternate_email_rounded),
             prefixIconColor: _prefixIconColor,
+            isPhoneField: _isPhone,
+            countryDialCode: _dialCode,
+            onCountryChanged: (code) => _dialCode = code.dialCode ?? _dialCode,
             borderRadius: Dimensions.radiusLarge,
             isRequired: true,
           ),
@@ -129,7 +150,7 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
     );
   }
 
-  Widget _buildResetForm(BuildContext context, String email, bool isLoading) {
+  Widget _buildResetForm(BuildContext context, String identifier, bool isLoading) {
     return Form(
       key: _resetFormKey,
       child: Column(
@@ -153,7 +174,7 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
             controller: _passwordController,
             keyboardType: TextInputType.visiblePassword,
             textInputAction: TextInputAction.done,
-            onFieldSubmitted: (_) => _submitReset(email),
+            onFieldSubmitted: (_) => _submitReset(identifier),
             prefixIcon: const Icon(Icons.lock_outline_rounded),
             prefixIconColor: _prefixIconColor,
             borderRadius: Dimensions.radiusLarge,
@@ -161,11 +182,11 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
             passwordLength: 6,
           ),
           const SizedBox(height: Dimensions.spaceLarge),
-          _primaryButton(context, label: context.local.uiResetPassword, isLoading: isLoading, onPressed: () => _submitReset(email)),
+          _primaryButton(context, label: context.local.uiResetPassword, isLoading: isLoading, onPressed: () => _submitReset(identifier)),
           TextButton(
             onPressed: isLoading ? null : () => context.read<PasswordResetBloc>().add(const PasswordResetEvent.restarted()),
             child: Text(
-              context.local.uiUseADifferentEmail,
+              context.local.useAnotherEmailOrPhone,
               style: AppTextStyles.sfProRoundedMedium.copyWith(color: context.primaryColor, fontSize: Dimensions.fontSizeDefault),
             ),
           ),

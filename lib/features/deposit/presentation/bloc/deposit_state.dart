@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show DateTimeRange;
+import 'package:material_ui/material_ui.dart' show DateTimeRange;
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mess_pilot/features/deposit/domain/entities/deposit_entity.dart';
 import 'package:mess_pilot/features/deposit/domain/entities/deposit_mess_summary_entity.dart';

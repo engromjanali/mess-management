@@ -1,8 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/home_dashboard_shimmer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mess_pilot/config/route/app_router.dart';
@@ -16,7 +14,6 @@ import 'package:mess_pilot/core/network/api_client.dart';
 import 'package:mess_pilot/core/role/role_cubit.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
 import 'package:mess_pilot/core/widgets/stat_card.dart';
-import 'package:mess_pilot/core/widgets/stat_card_grid.dart';
 import 'package:mess_pilot/core/widgets/stat_card_slider.dart';
 import 'package:mess_pilot/core/widgets/mess_google_map_sheet.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
@@ -37,40 +34,30 @@ import 'package:mess_pilot/features/home/presentation/widgets/member_stats_table
 import 'package:mess_pilot/features/home/presentation/widgets/pinned_notice_card.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/pinned_section_header.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/section_title.dart';
+import 'package:mess_pilot/features/home/presentation/widgets/stat_panel.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer.dart';
 import 'package:mess_pilot/features/membership/presentation/screens/membership_gate.dart';
 
-/// Internal view-model for a single metric card.
-class _Stat {
-  const _Stat(this.label, this.value, this.icon, this.accent);
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color accent;
-}
-
-const double _messBoxCardWidth = 230.0;
-
 /// Builds the shared mess/personal metric lists from a [DashboardEntity].
-List<_Stat> _messStats(BuildContext context, DashboardEntity d) {
+List<StatPanelItem> _messStats(BuildContext context, DashboardEntity d) {
   final c = context.customThemeColors;
   return [
-    _Stat(context.local.uiTotalBalance, DashboardFormatters.taka(d.totalBalance), Icons.account_balance_wallet_rounded, c.primaryColor),
-    _Stat(context.local.uiMealBalance, DashboardFormatters.taka(d.mealBalance), Icons.restaurant_rounded, c.secondaryColor),
-    _Stat(context.local.fundBalance, DashboardFormatters.taka(d.fundBalance), Icons.savings_rounded, c.infoColor),
-    _Stat(context.local.uiTotalDeposit, DashboardFormatters.taka(d.totalDeposit), Icons.payments_rounded, c.successColor),
-    _Stat(context.local.uiCostCost, DashboardFormatters.taka(d.bazerCost), Icons.shopping_cart_rounded, c.warningColor),
-    _Stat(context.local.uiTotalMeal, DashboardFormatters.number(d.totalMeal), Icons.set_meal_rounded, c.infoColor),
-    _Stat(context.local.mealRate, DashboardFormatters.taka(d.mealRate), Icons.sell_rounded, c.secondaryColor),
+    StatPanelItem(context.local.uiTotalBalance, DashboardFormatters.taka(d.totalBalance), Icons.account_balance_wallet_rounded, c.primaryColor),
+    StatPanelItem(context.local.uiMealBalance, DashboardFormatters.taka(d.mealBalance), Icons.restaurant_rounded, c.secondaryColor),
+    StatPanelItem(context.local.fundBalance, DashboardFormatters.taka(d.fundBalance), Icons.savings_rounded, c.infoColor),
+    StatPanelItem(context.local.uiTotalDeposit, DashboardFormatters.taka(d.totalDeposit), Icons.payments_rounded, c.successColor),
+    StatPanelItem(context.local.uiCostCost, DashboardFormatters.taka(d.bazerCost), Icons.shopping_cart_rounded, c.warningColor),
+    StatPanelItem(context.local.uiTotalMeal, DashboardFormatters.number(d.totalMeal), Icons.set_meal_rounded, c.infoColor),
+    StatPanelItem(context.local.mealRate, DashboardFormatters.taka(d.mealRate), Icons.sell_rounded, c.secondaryColor),
   ];
 }
 
-List<_Stat> _myStats(BuildContext context, DashboardEntity d) {
+List<StatPanelItem> _myStats(BuildContext context, DashboardEntity d) {
   final c = context.customThemeColors;
   return [
-    _Stat(context.local.uiMyTotalMeal, DashboardFormatters.number(d.myTotalMeal), Icons.restaurant_menu_rounded, c.primaryColor),
-    _Stat(context.local.uiMyDeposit, DashboardFormatters.taka(d.myDeposit), Icons.account_balance_wallet_rounded, c.successColor),
-    _Stat(context.local.uiMyRemaining, DashboardFormatters.taka(d.myRemaining), Icons.account_balance_rounded, d.myRemaining < 0 ? c.errorColor : c.successColor),
+    StatPanelItem(context.local.uiMyTotalMeal, DashboardFormatters.number(d.myTotalMeal), Icons.restaurant_menu_rounded, c.primaryColor),
+    StatPanelItem(context.local.uiMyDeposit, DashboardFormatters.taka(d.myDeposit), Icons.account_balance_wallet_rounded, c.successColor),
+    StatPanelItem(context.local.uiMyRemaining, DashboardFormatters.taka(d.myRemaining), Icons.account_balance_rounded, d.myRemaining < 0 ? c.errorColor : c.successColor),
   ];
 }
 
@@ -258,7 +245,7 @@ class _PhoneDashboardState extends State<_PhoneDashboard> {
   List<Widget> _buildCardSection(DashboardEntity dashboard) {
     return [
       SliverPadding(
-        padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeSmall, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge),
+        padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge),
         sliver: SliverToBoxAdapter(child: AnimatedEntrance(child: _MessDetailsCard(dashboard: dashboard))),
       ),
       const SliverPadding(
@@ -268,7 +255,10 @@ class _PhoneDashboardState extends State<_PhoneDashboard> {
     ];
   }
 
+  /// A member's own numbers are already in the app bar, so the body only
+  /// explains why they are missing for a user without a season membership.
   List<Widget> _buildMySection(BuildContext context, DashboardEntity dashboard) {
+    if (dashboard.isMember) return const [];
     return [
       SliverMainAxisGroup(
         slivers: [
@@ -276,13 +266,10 @@ class _PhoneDashboardState extends State<_PhoneDashboard> {
             pinned: true,
             delegate: PinnedSectionHeader(title: context.local.uiMySection, icon: Icons.person_rounded),
           ),
-          if (dashboard.isMember)
-            _StatSliverGrid(stats: _myStats(context, dashboard))
-          else
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeSmall, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge),
-              sliver: SliverToBoxAdapter(child: _NoSeasonMembershipCard(message: context.local.noSeasonMembershipAccess)),
-            ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeSmall, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge),
+            sliver: SliverToBoxAdapter(child: _NoSeasonMembershipCard(message: context.local.noSeasonMembershipAccess)),
+          ),
         ],
       ),
     ];
@@ -310,40 +297,6 @@ class _PhoneDashboardState extends State<_PhoneDashboard> {
   }
 }
 
-/// Sliver metric grid used by the phone layout.
-class _StatSliverGrid extends StatelessWidget {
-  const _StatSliverGrid({required this.stats});
-  final List<_Stat> stats;
-
-  @override
-  Widget build(BuildContext context) {
-    const spacing = Dimensions.paddingSizeDefault;
-    return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeSmall, Dimensions.paddingSizeLarge, Dimensions.paddingSizeSmall),
-      sliver: SliverLayoutBuilder(
-        builder: (context, constraints) {
-          final crossAxisExtent = constraints.crossAxisExtent - Dimensions.paddingSizeLarge * 2;
-          final columnCount = math.max(1, (crossAxisExtent / (130 + spacing)).ceil());
-          final cardWidth = (crossAxisExtent - spacing * (columnCount - 1)) / columnCount;
-          return SliverGrid.builder(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columnCount,
-              mainAxisExtent: StatCard.gridMainAxisExtent(context, cardWidth: cardWidth, regular: 150),
-              crossAxisSpacing: spacing,
-              mainAxisSpacing: spacing,
-            ),
-            itemCount: stats.length,
-            itemBuilder: (context, index) => AnimatedEntrance(
-              delay: Duration(milliseconds: 50 * index),
-              child: _statCard(stats[index]),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
 // ─────────────────────────────────────────────────────────────────────────
 // Big tablet + desktop — full top navigation bar + gradient banner + columns.
 // ─────────────────────────────────────────────────────────────────────────
@@ -357,172 +310,134 @@ class _DesktopDashboard extends StatefulWidget {
 }
 
 class _DesktopDashboardState extends State<_DesktopDashboard> {
-  final _scrollController = ScrollController();
-  final _messRowController = ScrollController();
+  /// Content width from which the overview and detail rows use two columns.
+  static const double _wideBreakpoint = 1000;
 
-  /// Created once so repeated dashboard rebuilds reuse the same widget
-  /// instance and `SectionTitle` skips redundant rebuilds.
-  late final _messArrows = StatRowScrollArrows(controller: _messRowController, strideBuilder: (viewport) => StatCardSlider.strideFor(context, viewport, maxCardWidth: _messBoxCardWidth));
+  final _scrollController = ScrollController();
 
   @override
   void dispose() {
     _scrollController.dispose();
-    _messRowController.dispose();
     super.dispose();
   }
 
-  /// The mess stats as a single slidable row (desktop mess section).
-  Widget _messSlider(BuildContext context, DashboardEntity dashboard) {
-    final stats = _messStats(context, dashboard);
-    return StatCardSlider(
-      itemCount: stats.length,
-      itemBuilder: (context, index) => AnimatedEntrance(
-        delay: Duration(milliseconds: 50 * index),
-        child: _statCard(stats[index]),
-      ),
-      controller: _messRowController,
-      maxCardWidth: _messBoxCardWidth,
-      overlayArrows: false,
-    );
+  Widget _mySection(BuildContext context, DashboardEntity dashboard, double width) {
+    final items = _myStats(context, dashboard);
+    return dashboard.isMember
+      ? StatPanel(title: context.local.uiMySection, icon: Icons.person_rounded, items: items, columns: StatPanel.columnsFor(width, items.length))
+      : _NoSeasonMembershipCard(message: context.local.noSeasonMembershipAccess);
   }
+
+  Widget _messSection(BuildContext context, DashboardEntity dashboard, double width) {
+    final items = _messStats(context, dashboard);
+    return StatPanel(title: context.local.uiMessSection, icon: Icons.groups_rounded, items: items, columns: StatPanel.columnsFor(width, items.length));
+  }
+
+  Widget _membersSection(BuildContext context, DashboardEntity dashboard) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SectionTitle(title: context.local.members, icon: Icons.bar_chart_rounded),
+      AnimatedEntrance(child: MemberStatsTable(members: dashboard.members, mealRate: dashboard.mealRate)),
+    ],
+  );
+
+  Widget _infoColumn(BuildContext context, DashboardEntity dashboard) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SectionTitle(title: context.local.mess, icon: Icons.home_work_outlined),
+      AnimatedEntrance(child: _MessDetailsCard(dashboard: dashboard)),
+      const SizedBox(height: Dimensions.paddingSizeDefault),
+      const AnimatedEntrance(child: FeedbackBannerCard()),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
     final dashboard = widget.dashboard;
-    return Column(
-      children: [
-        Expanded(
-          child: Scrollbar(
-            controller: _scrollController,
-            child: AppPageScrollView(
-              controller: _scrollController,
+    const gap = Dimensions.paddingSizeExtraLarge24;
+    final showMembers = dashboard.isManager || dashboard.members.isNotEmpty;
+    // Managers lead with the mess overview; members lead with their own numbers.
+    return Scrollbar(
+      controller: _scrollController,
+      child: AppPageScrollView(
+        controller: _scrollController,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
+            child: Padding(
+              padding: const EdgeInsets.all(gap),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
-                      child: Padding(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge24),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                        AnimatedEntrance(child: _heroBanner(dashboard)),
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-                        const AnimatedEntrance(child: FeedbackBannerCard()),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        if (dashboard.isManager) ...[
-                          // 1. Mess section
-                          SectionTitle(title: context.local.uiMessSection, icon: Icons.groups_rounded, trailing: _messArrows),
-                          _messSlider(context, dashboard),
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                          // 2. Card
-                          AnimatedEntrance(child: _MessDetailsCard(dashboard: dashboard)),
-                          const SizedBox(height: Dimensions.paddingSizeLarge),
-
-                          // 3. My section (left) + pinned notice (right)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                flex: 3,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    SectionTitle(title: context.local.uiMySection, icon: Icons.person_rounded),
-                                    if (dashboard.isMember)
-                                      _StatBoxGrid(stats: _myStats(context, dashboard), maxCrossAxisExtent: 230)
-                                    else
-                                      _NoSeasonMembershipCard(message: context.local.noSeasonMembershipAccess),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: Dimensions.paddingSizeLarge),
-                              Expanded(
-                                flex: 2,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    SectionTitle(title: context.local.uiPinnedNotice, icon: Icons.push_pin_rounded),
-                                    AnimatedEntrance(child: PinnedNoticeCard(notice: dashboard.pinnedNotice)),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          // 4. Member
-                          if (dashboard.members.isNotEmpty || dashboard.isManager) ...[
-                            const SizedBox(height: Dimensions.paddingSizeLarge),
-                            SectionTitle(title: context.local.members, icon: Icons.bar_chart_rounded),
-                            AnimatedEntrance(
-                              child: MemberStatsTable(members: dashboard.members, mealRate: dashboard.mealRate),
-                            ),
-                          ],
-                        ] else ...[
-                          // 1. My section (left) + pinned notice (right)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                flex: 3,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    SectionTitle(title: context.local.uiMySection, icon: Icons.person_rounded),
-                                    if (dashboard.isMember)
-                                      _StatBoxGrid(stats: _myStats(context, dashboard), maxCrossAxisExtent: 230)
-                                    else
-                                      _NoSeasonMembershipCard(message: context.local.noSeasonMembershipAccess),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: Dimensions.paddingSizeLarge),
-                              Expanded(
-                                flex: 2,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    SectionTitle(title: context.local.uiPinnedNotice, icon: Icons.push_pin_rounded),
-                                    AnimatedEntrance(child: PinnedNoticeCard(notice: dashboard.pinnedNotice)),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: Dimensions.paddingSizeLarge),
-
-                          // 2. Card
-                          AnimatedEntrance(child: _MessDetailsCard(dashboard: dashboard)),
-                          const SizedBox(height: Dimensions.paddingSizeLarge),
-
-                          // 3. Mess section
-                          SectionTitle(title: context.local.uiMessSection, icon: Icons.groups_rounded, trailing: _messArrows),
-                          _messSlider(context, dashboard),
-
-                          // 4. Member
-                          if (dashboard.members.isNotEmpty) ...[
-                            const SizedBox(height: Dimensions.paddingSizeLarge),
-                            SectionTitle(title: context.local.members, icon: Icons.bar_chart_rounded),
-                            AnimatedEntrance(
-                              child: MemberStatsTable(members: dashboard.members, mealRate: dashboard.mealRate),
-                            ),
-                          ],
-                        ],
-                            const SizedBox(height: Dimensions.paddingSizeExtraLarge32),
-                          ],
-                        ),
-                      ),
+                  // Welcome + balance beside the pinned notice.
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(flex: 3, child: AnimatedEntrance(child: _heroBanner(dashboard))),
+                        const SizedBox(width: Dimensions.paddingSizeLarge),
+                        Expanded(flex: 2, child: AnimatedEntrance(child: PinnedNoticeCard(notice: dashboard.pinnedNotice))),
+                      ],
                     ),
                   ),
+                  const SizedBox(height: gap),
+                  // Two columns on wide screens, one column on narrower big tablets.
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final wide = constraints.maxWidth >= _wideBreakpoint;
+                      // Panel widths follow the column flex (3 : 2) so each picks its own cell count.
+                      final columnsWidth = constraints.maxWidth - Dimensions.paddingSizeLarge;
+                      final mess = (flex: 3, child: _messSection(context, dashboard, wide ? columnsWidth * 3 / 5 : constraints.maxWidth));
+                      final mine = (flex: 2, child: _mySection(context, dashboard, wide ? columnsWidth * 2 / 5 : constraints.maxWidth));
+                      final overview = dashboard.isManager ? [mess, mine] : [mine, mess];
+                      final members = showMembers ? _membersSection(context, dashboard) : null;
+                      final info = _infoColumn(context, dashboard);
+                      if (!wide) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final item in overview) ...[item.child, const SizedBox(height: gap)],
+                            ?members,
+                            if (members != null) const SizedBox(height: gap),
+                            info,
+                          ],
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Not an IntrinsicHeight: its height estimate of the panels ran a couple of pixels short.
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (var i = 0; i < overview.length; i++) ...[
+                                if (i > 0) const SizedBox(width: Dimensions.paddingSizeLarge),
+                                Expanded(flex: overview[i].flex, child: overview[i].child),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: gap),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (members != null) ...[
+                                Expanded(flex: 3, child: members),
+                                const SizedBox(width: Dimensions.paddingSizeLarge),
+                              ],
+                              Expanded(flex: 2, child: info),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: Dimensions.paddingSizeExtraLarge32),
                 ],
               ),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -593,55 +508,72 @@ class _MessDetailsCardState extends State<_MessDetailsCard> {
   Widget build(BuildContext context) {
     final colors = context.customThemeColors;
     final dashboard = widget.dashboard;
+    const compactButtonStyle = ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(0, Dimensions.buttonHeightSmall)), visualDensity: VisualDensity.standard);
 
     return Container(
       padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
       decoration: BoxDecoration(
         color: colors.cardBackgroundColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-        border: Border.all(color: colors.borderColor.withValues(alpha: 0.5)),
+        borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+        border: Border.all(color: colors.borderColor.withValues(alpha: 0.6)),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 700;
-          final contactWidth = wide ? (constraints.maxWidth - Dimensions.paddingSizeLarge) / 2 : constraints.maxWidth;
+      child: Builder(
+        builder: (context) {
+          final contacts = [
+            if ([dashboard.managerName, dashboard.managerEmail, dashboard.managerPhone].any((value) => value.isNotEmpty))
+              _MessContact(title: context.local.roleManager, name: dashboard.managerName, email: dashboard.managerEmail, phone: dashboard.managerPhone),
+            if ([dashboard.actingManagerName, dashboard.actingManagerEmail, dashboard.actingManagerPhone].any((value) => value.isNotEmpty))
+              _MessContact(title: context.local.roleActingManager, name: dashboard.actingManagerName, email: dashboard.actingManagerEmail, phone: dashboard.actingManagerPhone),
+          ];
+          // Small phones stack the contacts; every other size shares the row equally.
+          final stacked = ResponsiveHelper.isSmallMobile(context);
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Wrap(
-                spacing: Dimensions.paddingSizeLarge,
-                runSpacing: Dimensions.paddingSizeLarge,
-                children: [
-                  if ([dashboard.managerName, dashboard.managerEmail, dashboard.managerPhone].any((value) => value.isNotEmpty))
-                    SizedBox(width: contactWidth, child: _MessContact(title: context.local.roleManager, name: dashboard.managerName, email: dashboard.managerEmail, phone: dashboard.managerPhone)),
-                  if ([dashboard.actingManagerName, dashboard.actingManagerEmail, dashboard.actingManagerPhone].any((value) => value.isNotEmpty))
-                    SizedBox(width: contactWidth, child: _MessContact(title: context.local.roleActingManager, name: dashboard.actingManagerName, email: dashboard.actingManagerEmail, phone: dashboard.actingManagerPhone)),
-                ],
-              ),
-              if (dashboard.messAddress.isNotEmpty) ...[
-                const SizedBox(height: Dimensions.paddingSizeLarge),
+              if (stacked)
+                for (var index = 0; index < contacts.length; index++) ...[
+                  if (index > 0) const SizedBox(height: Dimensions.paddingSizeLarge),
+                  contacts[index],
+                ]
+              else
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.location_on_outlined, color: colors.primaryColor),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    Expanded(child: Text(dashboard.messAddress, maxLines: 3, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedMedium.copyWith(color: colors.textPrimaryColor))),
+                    for (var index = 0; index < contacts.length; index++) ...[
+                      if (index > 0) const SizedBox(width: Dimensions.paddingSizeLarge),
+                      Expanded(child: contacts[index]),
+                    ],
                   ],
                 ),
+              if (dashboard.messAddress.isNotEmpty) ...[
+                const SizedBox(height: Dimensions.paddingSizeLarge),
+                Container(
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                  decoration: BoxDecoration(color: colors.primaryColor.withValues(alpha: context.isDarkMode ? 0.14 : 0.07), borderRadius: BorderRadius.circular(Dimensions.radiusLarge)),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.location_on_rounded, color: colors.primaryColor),
+                      const SizedBox(width: Dimensions.paddingSizeSmall),
+                      Expanded(child: Text(dashboard.messAddress, maxLines: 3, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedMedium.copyWith(color: colors.textPrimaryColor))),
+                    ],
+                  ),
+                ),
               ],
-              const SizedBox(height: Dimensions.paddingSizeDefault),
+              const SizedBox(height: Dimensions.paddingSizeLarge),
               Wrap(
                 spacing: Dimensions.paddingSizeSmall,
                 runSpacing: Dimensions.paddingSizeSmall,
                 children: [
                   FilledButton.icon(
+                    style: compactButtonStyle,
                     onPressed: _openingMap ? null : _openMap,
                     icon: _openingMap ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.map_outlined),
                     label: Text(context.local.showOnMap),
                   ),
-                  OutlinedButton.icon(onPressed: () => context.go(AppRoutes.opinions), icon: const Icon(Icons.forum_outlined), label: Text(context.local.shareOpinion)),
-                  OutlinedButton.icon(onPressed: () => context.go(AppRoutes.polls), icon: const Icon(Icons.poll_outlined), label: Text(context.local.pollPolls)),
+                  OutlinedButton.icon(style: compactButtonStyle, onPressed: () => context.go(AppRoutes.opinions), icon: const Icon(Icons.forum_outlined), label: Text(context.local.shareOpinion)),
+                  OutlinedButton.icon(style: compactButtonStyle, onPressed: () => context.go(AppRoutes.polls), icon: const Icon(Icons.poll_outlined), label: Text(context.local.pollPolls)),
                 ],
               ),
             ],
@@ -667,10 +599,11 @@ class _MessContact extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: AppTextStyles.sfProRoundedBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: colors.textPrimaryColor)),
+        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.primaryColor)),
         if (name.isNotEmpty) ...[
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-          _MessContactLine(icon: Icons.person_outline_rounded, value: name),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: colors.textPrimaryColor)),
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
         ],
         if (email.isNotEmpty) ...[
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
@@ -696,38 +629,20 @@ class _MessContactLine extends StatelessWidget {
     final colors = context.customThemeColors;
 
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: Dimensions.iconSizeSmall, color: colors.textSecondaryColor),
+        Padding(padding: const EdgeInsets.only(top: 2), child: Icon(icon, size: Dimensions.iconSizeSmall, color: colors.textSecondaryColor)),
         const SizedBox(width: Dimensions.paddingSizeSmall),
-        Expanded(child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedRegular.copyWith(color: colors.textSecondaryColor))),
+        Flexible(child: Text(value, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedRegular.copyWith(color: colors.textSecondaryColor))),
       ],
     );
   }
 }
 
-/// Non-sliver, self-sizing metric grid for the tablet & desktop bodies.
-class _StatBoxGrid extends StatelessWidget {
-  const _StatBoxGrid({required this.stats, required this.maxCrossAxisExtent});
-  final List<_Stat> stats;
-  final double maxCrossAxisExtent;
+Widget _statCard(StatPanelItem stat) => StatCard(label: stat.label, value: stat.value, icon: stat.icon, accent: stat.accent);
 
-  @override
-  Widget build(BuildContext context) {
-    return StatCardGrid(
-      maxCardExtent: maxCrossAxisExtent,
-      regularExtent: 150,
-      itemCount: stats.length,
-      itemBuilder: (context, index) => AnimatedEntrance(
-        delay: Duration(milliseconds: 50 * index),
-        child: _statCard(stats[index]),
-      ),
-    );
-  }
-}
-
-Widget _statCard(_Stat stat) => StatCard(label: stat.label, value: stat.value, icon: stat.icon, accent: stat.accent);
-
-Widget _heroBanner(DashboardEntity d) => DashboardHeroBanner(userName: d.userName, totalBalance: d.totalBalance);
+Widget _heroBanner(DashboardEntity d) => DashboardHeroBanner(userName: d.userName, totalBalance: d.totalBalance, seasonName: d.currentSeasonName);
 
 Future<void> _refresh(BuildContext context) async {
   context.read<HomeBloc>().add(const HomeEvent.refreshDashboard());

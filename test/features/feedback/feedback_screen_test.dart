@@ -1,9 +1,10 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_pilot/config/theme/app_theme.dart';
 import 'package:mess_pilot/core/di/injection.dart';
+import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:mess_pilot/core/network/api_client.dart';
 import 'package:mess_pilot/core/role/role_cubit.dart';
 import 'package:mess_pilot/core/widgets/app_footer.dart';
@@ -19,6 +20,7 @@ import 'package:mess_pilot/features/settings/presentation/bloc/theme/theme_event
 import 'package:mess_pilot/features/splash/presentation/bloc/splash_bloc.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 class _FeedbackAuthBloc extends Bloc<AuthEvent, AuthState> implements AuthBloc {
   _FeedbackAuthBloc() : super(const AuthState.initial());
@@ -79,7 +81,7 @@ void main() {
           child: MaterialApp(
             theme: AppTheme.light,
             locale: Locale(locale),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             builder: width == 320 ? (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)), child: child!) : null,
             home: const FeedbackScreen(),
@@ -93,13 +95,18 @@ void main() {
           expect(find.byType(MainTopBar), findsOneWidget);
           expect(find.byType(WebPageTitleBar), findsOneWidget);
           expect(tester.getRect(find.byType(MainTopBar)).width, width);
-          final position = Scrollable.of(tester.element(find.byType(AppFooter))).position;
-          position.jumpTo(position.maxScrollExtent);
-          await tester.pumpAndSettle();
-          final footer = tester.getRect(find.byType(AppFooter));
-          expect(footer.left, 0);
-          expect(footer.width, width);
-          expect(footer.bottom, closeTo(1100, 1));
+          if (width > ResponsiveHelper.tab) {
+            final position = Scrollable.of(tester.element(find.byType(AppFooter))).position;
+            position.jumpTo(position.maxScrollExtent);
+            await tester.pumpAndSettle();
+            final footer = tester.getRect(find.byType(AppFooter));
+            expect(footer.left, 0);
+            expect(footer.width, width);
+            expect(footer.bottom, closeTo(1100, 1));
+          } else {
+            // The footer is desktop only, not on big tablets.
+            expect(find.byType(AppFooter), findsNothing);
+          }
         } else {
           expect(find.byType(AppBar), findsOneWidget);
           expect(find.byType(MainTopBar), findsNothing);
@@ -206,7 +213,7 @@ void main() {
       ],
       child: MaterialApp(
         theme: AppTheme.light,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const FeedbackScreen(),
       ),

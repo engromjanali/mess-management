@@ -1,6 +1,6 @@
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:mess_pilot/core/widgets/app_footer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Scrollable page content with a full-width footer at the viewport bottom.
 class AppPageScrollView extends StatelessWidget {
@@ -23,7 +23,7 @@ class AppPageScrollView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final showFooter = this.showFooter && (ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isBigTab(context));
+    final showFooter = this.showFooter && ResponsiveHelper.isDesktop(context);
     return LayoutBuilder(
       builder: (context, viewport) => SingleChildScrollView(
         controller: controller,

@@ -31,12 +31,12 @@ class AuthRepositoryImpl implements AuthRepository {
       guardResult(() async => (await _dataSource.register(fullName: fullName, email: email, password: password, phone: phone)).toEntity());
 
   @override
-  ResultFuture<void> forgotPassword({required String email}) =>
-      guardResult(() => _dataSource.forgotPassword(email: email));
+  ResultFuture<void> forgotPassword({required String identifier}) =>
+      guardResult(() => _dataSource.forgotPassword(identifier: identifier));
 
   @override
-  ResultFuture<void> resetPassword({required String email, required String otp, required String password}) =>
-      guardResult(() => _dataSource.resetPassword(email: email, otp: otp, password: password));
+  ResultFuture<void> resetPassword({required String identifier, required String otp, required String password}) =>
+      guardResult(() => _dataSource.resetPassword(identifier: identifier, otp: otp, password: password));
 
   @override
   ResultFuture<UserEntity> updateProfile({required String fullName, required String email, required String phone, String? address, List<int>? photoBytes, String? photoName, String? password}) =>

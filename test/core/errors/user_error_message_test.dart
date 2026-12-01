@@ -4,7 +4,7 @@ import 'package:mess_pilot/core/errors/failures.dart';
 import 'package:mess_pilot/core/errors/user_error_message.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -15,7 +15,9 @@ void main() {
       expect(userErrorMessage(RequestTimeoutException(message: 'debug timeout'), local), local.requestTimedOut);
       expect(userErrorMessage(const NetworkFailure(message: 'Request timeout. Please try again.'), local), local.requestTimedOut);
       expect(userErrorMessage(UnauthorizedException(message: 'private token'), local), local.signInAgain);
-      expect(userErrorMessage(const ServerFailure(message: 'private query', statusCode: 403), local), local.actionNotAllowed);
+      expect(userErrorMessage(const ServerFailure(message: '', statusCode: 403), local), local.actionNotAllowed);
+      expect(userErrorMessage(const ServerFailure(message: 'You do not have permission to perform this action.', statusCode: 403), local), local.actionNotAllowed);
+      expect(userErrorMessage(const ServerFailure(message: 'Only active members of this season can vote.', statusCode: 403), local), 'Only active members of this season can vote.');
       expect(userErrorMessage(ServerException(message: 'private query', statusCode: 500), local), local.serviceUnavailable);
       expect(userErrorMessage('Server error. Please try again later.', local), local.serviceUnavailable);
     });

@@ -59,6 +59,8 @@ class AppConstants {
 
   // Membership — manager / acting manager
   static const String managerMembersEndpoint = '/api/v1/admin/members';
+  static const String createTemporaryMemberEndpoint = '/api/v1/admin/members/temporary';
+  static const String transferTargetsEndpoint = '/api/v1/admin/members/transfer-targets';
   static const String memberLookupEndpoint = '/api/v1/admin/member-lookup';
   static const String createInviteEndpoint = '/api/v1/admin/invites';
   static const String managerJoinRequestsEndpoint = '/api/v1/admin/join-requests';

@@ -5,9 +5,10 @@ import 'package:mess_pilot/features/home/domain/entities/dashboard_entity.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/member_stats_table.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 void main() {
   test('Dashboard uses live selected-season member totals and refreshes without explicit IDs', () async {
@@ -86,7 +87,7 @@ void main() {
           await tester.pumpWidget(MaterialApp(
             theme: AppTheme.light,
             locale: Locale(language),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(body: SingleChildScrollView(child: MediaQuery(data: MediaQueryData(textScaler: TextScaler.linear(scale)), child: MemberStatsTable(members: members, mealRate: 20000)))),
           ));
@@ -106,7 +107,7 @@ void main() {
   testWidgets('Member table displays an empty state without sample members', (tester) async {
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: const Scaffold(body: MemberStatsTable(members: [], mealRate: 0)),
     ));

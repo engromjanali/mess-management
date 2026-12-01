@@ -1,6 +1,4 @@
-import 'dart:math' as math;
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/core/widgets/stat_card.dart';
 
@@ -23,7 +21,7 @@ class StatCardGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final crossAxisExtent = constraints.maxWidth;
-        final columnCount = crossAxisExtent.isFinite && crossAxisExtent > 0 ? math.max(1, (crossAxisExtent / (maxCardExtent + spacing)).ceil()) : 1;
+        final columnCount = StatCard.columnsFor(context, crossAxisExtent, maxCardExtent: maxCardExtent, spacing: spacing);
         final cardWidth = (crossAxisExtent - spacing * (columnCount - 1)) / columnCount;
         return GridView.builder(
           shrinkWrap: true,

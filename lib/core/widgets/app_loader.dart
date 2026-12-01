@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/widgets/app_logo.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppLoader extends StatefulWidget {
   const AppLoader({this.size = 96, super.key}) : assert(size > 0 && size < double.infinity);

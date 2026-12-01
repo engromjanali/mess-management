@@ -12,6 +12,9 @@ class CostEvent with _$CostEvent {
   /// Reload the list.
   const factory CostEvent.refresh() = CostRefresh;
 
+  /// Load the entries matching a new filter (the server does the filtering).
+  const factory CostEvent.filterChanged(CostFilter filter) = CostFilterChanged;
+
   /// Record a Cost entry for one member.
   const factory CostEvent.add({required String personId, required DateTime date, required List<CostItemEntity> items}) = CostAdd;
 

@@ -2,14 +2,15 @@ import 'package:mess_pilot/config/theme/app_theme.dart';
 import 'package:mess_pilot/core/errors/exceptions.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 
 void main() {
   Widget host(Widget child, {String language = 'en', bool dark = false, double scale = 1}) => MaterialApp(
     theme: dark ? AppTheme.dark : AppTheme.light,
     locale: Locale(language),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)), child: child!),
     home: Scaffold(body: child),

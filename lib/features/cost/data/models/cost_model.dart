@@ -45,8 +45,9 @@ class CostModel {
 class CostSeasonModel {
   final String seasonName;
   final List<CostModel> costs;
+  final CostSummaryEntity summary;
 
-  const CostSeasonModel({required this.seasonName, required this.costs});
+  const CostSeasonModel({required this.seasonName, required this.costs, required this.summary});
 
-  CostSeasonEntity toEntity() => CostSeasonEntity(seasonName: seasonName, costs: costs.map((c) => c.toEntity()).toList());
+  CostSeasonEntity toEntity() => CostSeasonEntity(seasonName: seasonName, costs: costs.map((c) => c.toEntity()).toList(), summary: summary);
 }

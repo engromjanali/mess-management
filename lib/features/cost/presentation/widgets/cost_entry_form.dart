@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
@@ -104,17 +105,15 @@ class _CostEntryFormState extends State<CostEntryForm> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(context: context, locale: const Locale('en'), initialDate: _date, firstDate: DateTime(_date.year - 2), lastDate: DateTime(_date.year + 2));
+    final picked = await AppDateTimePicker.pickDate(context, initial: _date, firstDate: DateTime(_date.year - 2), lastDate: DateTime(_date.year + 2));
     if (picked != null) {
       setState(() => _date = DateTime(picked.year, picked.month, picked.day, _date.hour, _date.minute));
     }
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_date), builder: (context, child) => Localizations.override(context: context, locale: const Locale('en'), child: child ?? const SizedBox.shrink()));
-    if (picked != null) {
-      setState(() => _date = DateTime(_date.year, _date.month, _date.day, picked.hour, picked.minute));
-    }
+    final picked = await AppDateTimePicker.pickTime(context, initial: _date);
+    if (picked != null) setState(() => _date = picked);
   }
 
   void _submit() {
@@ -263,7 +262,8 @@ class _CostEntryFormState extends State<CostEntryForm> {
     return InputDecoration(
       isDense: true,
       hintText: hint,
-      contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault),
+      constraints: const BoxConstraints(minHeight: Dimensions.textFieldHeight),
+      contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall + 2),
       filled: true,
       fillColor: colors.cardBackgroundColor,
       border: OutlineInputBorder(

@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:mess_pilot/core/widgets/app_footer.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/main_page_body.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer.dart';
@@ -11,7 +12,7 @@ import 'package:mess_pilot/features/settings/presentation/bloc/localization/loca
 import 'package:mess_pilot/features/settings/presentation/bloc/theme/theme_bloc.dart';
 import 'package:mess_pilot/features/settings/presentation/bloc/theme/theme_event.dart';
 import 'package:mess_pilot/features/settings/presentation/widgets/language_selection_overlay.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Settings screen with theme and language toggles
@@ -104,7 +105,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (showWebAppBar) const AppFooter(),
+                if (ResponsiveHelper.isDesktop(context)) const AppFooter(),
               ],
             ),
           ),

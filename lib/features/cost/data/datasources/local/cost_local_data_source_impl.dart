@@ -75,9 +75,14 @@ class CostLocalDataSourceImpl implements CostDataSource {
   }
 
   @override
-  Future<CostSeasonModel> getCosts() async {
+  Future<CostSeasonModel> getCosts(CostFilter filter) async {
     await Future<void>.delayed(const Duration(milliseconds: 400));
-    return CostSeasonModel(seasonName: 'June 2026', costs: _sorted(_costs));
+    // The mock ignores [filter]: the real filtering happens on the server.
+    final costs = _sorted(_costs);
+    final entities = costs.map((c) => c.toEntity()).toList();
+    final total = entities.fold<double>(0, (sum, c) => sum + c.total);
+    final items = entities.fold<int>(0, (sum, c) => sum + c.itemCount);
+    return CostSeasonModel(seasonName: 'June 2026', costs: costs, summary: CostSummaryEntity(total: total, entries: costs.length, items: items));
   }
 
   @override

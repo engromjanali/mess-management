@@ -14,21 +14,21 @@ class MealAdminRepositoryImpl implements MealAdminRepository {
   MealAdminRepositoryImpl(this._dataSource);
 
   @override
-  ResultFuture<MealAdminEntity> getAdminData() => _guard(() => _dataSource.getAdminData());
+  ResultFuture<MealAdminEntity> getAdminData(MealAdminFilter filter) => _guard(() => _dataSource.getAdminData(filter));
 
   @override
-  ResultFuture<MealAdminEntity> addMealsForDay({required DateTime date, required List<MemberMealEntity> meals}) => _guard(() => _dataSource.addMealsForDay(date: date, meals: meals));
+  ResultFuture<MealAdminEntity> addMealsForDay({required DateTime date, required List<MemberMealEntity> meals, required MealAdminFilter filter}) => _guard(() => _dataSource.addMealsForDay(date: date, meals: meals, filter: filter));
 
   @override
-  ResultFuture<MealAdminEntity> applyMealRequests({required DateTime date, required List<String> requestIds, required List<MemberMealEntity> meals}) =>
-      _guard(() => _dataSource.applyMealRequests(date: date, requestIds: requestIds, meals: meals));
+  ResultFuture<MealAdminEntity> applyMealRequests({required DateTime date, required List<String> requestIds, required List<MemberMealEntity> meals, required MealAdminFilter filter}) =>
+      _guard(() => _dataSource.applyMealRequests(date: date, requestIds: requestIds, meals: meals, filter: filter));
 
   @override
-  ResultFuture<MealAdminEntity> updateMemberMeal({required String memberId, required DateTime date, required double breakfast, required double lunch, required double dinner}) =>
-      _guard(() => _dataSource.updateMemberMeal(memberId: memberId, date: date, breakfast: breakfast, lunch: lunch, dinner: dinner));
+  ResultFuture<MealAdminEntity> updateMemberMeal({required String memberId, required DateTime date, required double breakfast, required double lunch, required double dinner, required MealAdminFilter filter}) =>
+      _guard(() => _dataSource.updateMemberMeal(memberId: memberId, date: date, breakfast: breakfast, lunch: lunch, dinner: dinner, filter: filter));
 
   @override
-  ResultFuture<MealAdminEntity> deleteMemberMeal({required String memberId, required DateTime date}) => _guard(() => _dataSource.deleteMemberMeal(memberId: memberId, date: date));
+  ResultFuture<MealAdminEntity> deleteMemberMeal({required String memberId, required DateTime date, required MealAdminFilter filter}) => _guard(() => _dataSource.deleteMemberMeal(memberId: memberId, date: date, filter: filter));
 
   /// Shared try/catch that maps data-layer exceptions to domain failures.
   ResultFuture<MealAdminEntity> _guard(Future<dynamic> Function() action) async {

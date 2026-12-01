@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/helpers/image_url_helper.dart';
 import 'package:mess_pilot/features/membership/presentation/widgets/mess_formatters.dart';

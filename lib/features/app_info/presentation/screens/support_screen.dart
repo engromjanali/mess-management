@@ -9,7 +9,7 @@ import 'package:mess_pilot/features/app_info/presentation/widgets/app_info_error
 import 'package:mess_pilot/features/home/presentation/widgets/main_page_body.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer.dart';
 import 'package:mess_pilot/features/splash/presentation/bloc/splash_bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SupportScreen extends StatelessWidget {

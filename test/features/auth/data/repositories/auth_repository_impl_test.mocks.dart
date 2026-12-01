@@ -98,21 +98,21 @@ class MockAuthDataSource extends _i1.Mock implements _i3.AuthDataSource {
   ) as _i4.Future<_i2.UserModel>);
 
   @override
-  _i4.Future<void> forgotPassword({required String? email}) =>
+  _i4.Future<void> forgotPassword({required String? identifier}) =>
       (super.noSuchMethod(
-        Invocation.method(#forgotPassword, [], {#email: email}),
+        Invocation.method(#forgotPassword, [], {#identifier: identifier}),
         returnValue: _i4.Future<void>.value(),
         returnValueForMissingStub: _i4.Future<void>.value(),
       ) as _i4.Future<void>);
 
   @override
   _i4.Future<void> resetPassword({
-    required String? email,
+    required String? identifier,
     required String? otp,
     required String? password,
   }) => (super.noSuchMethod(
     Invocation.method(#resetPassword, [], {
-      #email: email,
+      #identifier: identifier,
       #otp: otp,
       #password: password,
     }),

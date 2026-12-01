@@ -148,6 +148,34 @@ class MembershipApiService {
     return (response.data ?? []).cast<Map<String, dynamic>>();
   }
 
+  /// Creates a temporary member with just a [name] in the running season
+  /// [seasonId] (the manager's current season when empty).
+  Future<Map<String, dynamic>> createTemporaryMember(String name, {String? seasonId}) async {
+    final response = await _apiClient.post<Map<String, dynamic>>(
+      AppConstants.createTemporaryMemberEndpoint,
+      data: {'name': name, if (seasonId != null) 'season_id': int.parse(seasonId)},
+    );
+    return response.data!;
+  }
+
+  /// The real (non-temporary) members of the mess across all seasons; each
+  /// target lists the seasons it belongs to with their membership state.
+  Future<List<Map<String, dynamic>>> getTransferTargets() async {
+    final response = await _apiClient.get<List<dynamic>>(AppConstants.transferTargetsEndpoint);
+    return (response.data ?? []).cast<Map<String, dynamic>>();
+  }
+
+  /// Moves every meal, deposit and cost of the temporary member across all
+  /// seasons to the real member [targetUserId], removes the temporary member,
+  /// and returns the backend's summary message.
+  Future<String> transferRecords(int membershipId, String targetUserId) async {
+    final response = await _apiClient.post<Map<String, dynamic>>(
+      '${AppConstants.managerMembersEndpoint}/$membershipId/transfer-records',
+      data: {'target_user_id': int.parse(targetUserId)},
+    );
+    return response.data?['message'] as String? ?? '';
+  }
+
   /// Turns a member off: they can't open the mess until enabled again.
   Future<void> disableMember(int membershipId) => _memberAction(membershipId, 'disable');
 

@@ -16,11 +16,12 @@ abstract class AuthDataSource {
   /// Register a new account and return the signed-in user
   Future<UserModel> register({required String fullName, String? email, required String password, String? phone});
 
-  /// Request a password-reset OTP for the given email
-  Future<void> forgotPassword({required String email});
+  /// Asks the backend to send a password-reset code to [identifier]: by email
+  /// for an email address, by SMS for a phone number (E.164).
+  Future<void> forgotPassword({required String identifier});
 
-  /// Reset the password using the emailed OTP
-  Future<void> resetPassword({required String email, required String otp, required String password});
+  /// Sets a new password with the code sent to [identifier].
+  Future<void> resetPassword({required String identifier, required String otp, required String password});
 
   /// Log out the current user
   Future<void> logout();
