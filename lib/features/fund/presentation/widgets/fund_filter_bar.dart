@@ -84,7 +84,8 @@ class _SelectChip extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
+          height: Dimensions.buttonHeightSmall,
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
             border: Border.all(color: selected ? colors.primaryColor : colors.borderColor, width: selected ? 1.4 : 1),

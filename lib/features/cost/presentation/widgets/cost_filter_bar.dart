@@ -165,9 +165,8 @@ class _SelectChip extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          height: Dimensions.buttonHeight,
+          height: Dimensions.buttonHeightSmall,
           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-          alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
             border: Border.all(color: selected ? colors.primaryColor : colors.borderColor, width: selected ? 1.4 : 1),
@@ -221,9 +220,8 @@ class _MemberMenuChip extends StatelessWidget {
         for (final m in members) PopupMenuItem<String>(value: m.id, child: MemberDropdownItem(name: m.name, photoUrl: m.photoUrl)),
       ],
       child: Container(
-        height: Dimensions.buttonHeight,
+        height: Dimensions.buttonHeightSmall,
         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: colors.primaryColor.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
