@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
@@ -42,8 +43,8 @@ class SummaryMemberContent extends StatelessWidget {
           },
           child: AppPageScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, 96),
-            maxWidth: Dimensions.webMaxWidth,
+            padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), 96),
+            maxWidth: PageLayout.contentMaxWidth,
             children: [
               SummaryHeaderCard(summary: summary),
               const SizedBox(height: Dimensions.paddingSizeLarge),

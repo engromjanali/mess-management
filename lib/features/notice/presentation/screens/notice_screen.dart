@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'dart:async';
@@ -96,7 +97,7 @@ class _NoticeViewState extends State<_NoticeView> {
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, 0),
+                          padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), 0),
                           child: SegmentedTabBar<_NoticeTab>(
                             tabs: [
                               PillTab(value: _NoticeTab.notices, label: context.local.notices),
@@ -276,7 +277,7 @@ class _NoticeBody extends StatelessWidget {
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                         child: Padding(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+                          padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeLarge),
                           child: notices.isEmpty
                               ? const _EmptyView()
                               : _NoticeList(

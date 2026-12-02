@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/auth_ready_builder.dart';
@@ -253,7 +254,7 @@ class _LoadedContent extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, 0),
+                    padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), 0),
                     child: SegmentedTabBar<DepositTab>(
                       tabs: [
                         PillTab(value: DepositTab.overview, label: context.local.deposits),
@@ -308,7 +309,7 @@ class _DepositOverviewTab extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                   child: Padding(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+                    padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeLarge),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -436,7 +437,7 @@ class _DepositBreakdownTabState extends State<_DepositBreakdownTab> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final contentWidth = (constraints.maxWidth < Dimensions.webMaxWidth ? constraints.maxWidth : Dimensions.webMaxWidth) - Dimensions.paddingSizeLarge * 2;
+        final contentWidth = (constraints.maxWidth < Dimensions.webMaxWidth ? constraints.maxWidth : Dimensions.webMaxWidth) - PageLayout.sidePadding(context) * 2;
         return Stack(
           children: [
             Positioned.fill(
@@ -447,7 +448,7 @@ class _DepositBreakdownTabState extends State<_DepositBreakdownTab> {
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                         child: Padding(
-                          padding: EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, widget.isAdmin ? 0 : Dimensions.paddingSizeLarge),
+                          padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), widget.isAdmin ? 0 : Dimensions.paddingSizeLarge),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -479,7 +480,7 @@ class _DepositBreakdownTabState extends State<_DepositBreakdownTab> {
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeExtraSmall, Dimensions.paddingSizeLarge, Dimensions.paddingSizeDefault),
+                            padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeExtraSmall, PageLayout.sidePadding(context), Dimensions.paddingSizeDefault),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
@@ -585,7 +586,7 @@ class _DepositFilterHeader extends SliverPersistentHeaderDelegate {
               child: SizedBox(
                 width: double.infinity,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeDefault),
+                  padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeDefault),
                   child: DepositFilterBar(
                     mode: mode,
                     members: members,
@@ -700,7 +701,7 @@ class _AddDepositTabState extends State<_AddDepositTab> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                   child: Padding(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+                    padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeLarge),
                     child: LayoutBuilder(
                       builder: (context, constraints) {
                         if (constraints.maxWidth >= 900) {

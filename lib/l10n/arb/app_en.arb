@@ -1370,5 +1370,13 @@
   "summaryShare": "Share",
   "summaryLoadMore": "Load more",
   "summarySaved": "Saved to {path}",
-  "@summarySaved": {"placeholders": {"path": {"type": "String"}}}
+  "@summarySaved": {"placeholders": {"path": {"type": "String"}}},
+  "summaryDownloadStarted": "Download started",
+  "summaryPreparingPage": "Preparing page {page} of {total}",
+  "@summaryPreparingPage": {"placeholders": {"page": {"type": "int"}, "total": {"type": "int"}}},
+  "summaryExportTimeout": "Creating the PDF took too long. Please try again.",
+  "summaryExportFailed": "Couldn't create the PDF. Please try again.",
+  "summaryDeliveryFailed": "The PDF was created but couldn't be saved or shared. Please try again.",
+  "summaryShareTapAgain": "Your PDF is ready. Tap Share again to send it.",
+  "summaryShareUnsupported": "This browser can't share files, so the PDF was downloaded instead."
 }

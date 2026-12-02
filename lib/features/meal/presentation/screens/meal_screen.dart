@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/auth_ready_builder.dart';
@@ -155,7 +156,7 @@ class _MealViewState extends State<_MealView> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeExtraLarge),
+              padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), Dimensions.paddingSizeExtraLarge),
               child: SegmentedTabBar<MealTab>(
                 tabs: [
                   PillTab(value: MealTab.manage, label: context.local.manageMeals),
@@ -185,7 +186,7 @@ class _MealViewState extends State<_MealView> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeExtraLarge),
+              padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), Dimensions.paddingSizeExtraLarge),
               child: SegmentedTabBar<MealTab>(
                 tabs: [
                   PillTab(value: MealTab.mine, label: context.local.mine),
@@ -419,7 +420,7 @@ class _MealTabScroll extends StatelessWidget {
               child: Align(alignment: Alignment.topCenter,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
-                  child: Padding(padding: EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, context.watch<RoleCubit>().state.canManage ? 0 : Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge), child: child),
+                  child: Padding(padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), context.watch<RoleCubit>().state.canManage ? 0 : Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), Dimensions.paddingSizeLarge), child: child),
                 ),
               ),
             ),

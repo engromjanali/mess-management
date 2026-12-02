@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/route/app_router.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
@@ -38,8 +39,8 @@ class SummaryOverallContent extends StatelessWidget {
           },
           child: AppPageScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-            maxWidth: Dimensions.webMaxWidth,
+            padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeLarge),
+            maxWidth: PageLayout.contentMaxWidth,
             children: [
               SummaryHeaderCard(summary: overall.mine, showMember: false),
               const SizedBox(height: Dimensions.paddingSizeLarge),

@@ -856,5 +856,13 @@
   "summaryShare": "مشاركة",
   "summaryLoadMore": "عرض المزيد",
   "summarySaved": "تم الحفظ في {path}",
-  "@summarySaved": {"placeholders": {"path": {"type": "String"}}}
+  "@summarySaved": {"placeholders": {"path": {"type": "String"}}},
+  "summaryDownloadStarted": "بدأ التنزيل",
+  "summaryPreparingPage": "جارٍ تحضير الصفحة {page} من {total}",
+  "@summaryPreparingPage": {"placeholders": {"page": {"type": "int"}, "total": {"type": "int"}}},
+  "summaryExportTimeout": "استغرق إنشاء ملف PDF وقتًا طويلاً. حاول مرة أخرى.",
+  "summaryExportFailed": "تعذّر إنشاء ملف PDF. حاول مرة أخرى.",
+  "summaryDeliveryFailed": "تم إنشاء ملف PDF لكن تعذّر حفظه أو مشاركته. حاول مرة أخرى.",
+  "summaryShareTapAgain": "ملف PDF جاهز. اضغط على مشاركة مرة أخرى لإرساله.",
+  "summaryShareUnsupported": "لا يمكن لهذا المتصفح مشاركة الملفات، لذلك تم تنزيل ملف PDF."
 }

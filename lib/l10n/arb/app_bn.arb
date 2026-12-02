@@ -856,5 +856,13 @@
   "summaryShare": "শেয়ার",
   "summaryLoadMore": "আরও দেখুন",
   "summarySaved": "{path} এ সংরক্ষিত হয়েছে",
-  "@summarySaved": {"placeholders": {"path": {"type": "String"}}}
+  "@summarySaved": {"placeholders": {"path": {"type": "String"}}},
+  "summaryDownloadStarted": "ডাউনলোড শুরু হয়েছে",
+  "summaryPreparingPage": "{total} টির মধ্যে {page} নম্বর পৃষ্ঠা তৈরি হচ্ছে",
+  "@summaryPreparingPage": {"placeholders": {"page": {"type": "int"}, "total": {"type": "int"}}},
+  "summaryExportTimeout": "PDF তৈরি করতে অনেক বেশি সময় লাগছে। আবার চেষ্টা করুন।",
+  "summaryExportFailed": "PDF তৈরি করা যায়নি। আবার চেষ্টা করুন।",
+  "summaryDeliveryFailed": "PDF তৈরি হয়েছে, কিন্তু সংরক্ষণ বা শেয়ার করা যায়নি। আবার চেষ্টা করুন।",
+  "summaryShareTapAgain": "আপনার PDF তৈরি। পাঠাতে আবার শেয়ার চাপুন।",
+  "summaryShareUnsupported": "এই ব্রাউজার ফাইল শেয়ার করতে পারে না, তাই PDF ডাউনলোড করা হয়েছে।"
 }

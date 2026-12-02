@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/auth_ready_builder.dart';
@@ -135,7 +136,7 @@ class _CostViewState extends State<_CostView> {
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, 0),
+                            padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), 0),
                             child: SegmentedTabBar<_CostTab>(
                               tabs: [PillTab(value: _CostTab.list, label: context.local.costList), PillTab(value: _CostTab.entry, label: context.local.costEntry)],
                               selected: tab,
@@ -267,7 +268,7 @@ class _ListTabState extends State<_ListTab> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final contentWidth = (constraints.maxWidth < Dimensions.webMaxWidth ? constraints.maxWidth : Dimensions.webMaxWidth) - Dimensions.paddingSizeLarge * 2;
+        final contentWidth = (constraints.maxWidth < Dimensions.webMaxWidth ? constraints.maxWidth : Dimensions.webMaxWidth) - PageLayout.sidePadding(context) * 2;
 
         return RefreshIndicator(
           onRefresh: () async {
@@ -285,7 +286,7 @@ class _ListTabState extends State<_ListTab> {
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, 0),
+                            padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), 0),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
@@ -326,7 +327,7 @@ class _ListTabState extends State<_ListTab> {
                     // Lazy rows: only the visible tiles are built (and animated).
                     SliverLayoutBuilder(
                       builder: (context, sliverConstraints) {
-                        final side = math.max(0.0, (sliverConstraints.crossAxisExtent - Dimensions.webMaxWidth) / 2) + Dimensions.paddingSizeLarge;
+                        final side = math.max(0.0, (sliverConstraints.crossAxisExtent - Dimensions.webMaxWidth) / 2) + PageLayout.sidePadding(context);
                         return SliverMainAxisGroup(
                           slivers: [
                             SliverPadding(
@@ -443,7 +444,7 @@ class _CostFilterHeader extends SliverPersistentHeaderDelegate {
               child: SizedBox(
                 width: double.infinity,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeDefault),
+                  padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeDefault),
                   child: CostFilterBar(
                     mode: mode,
                     members: members,
@@ -551,7 +552,7 @@ class _CostTabScroll extends StatelessWidget {
                 child: Align(alignment: Alignment.topCenter,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
-                    child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeLarge), child: child),
+                    child: Padding(padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeLarge), child: child),
                   ),
                 ),
               ),

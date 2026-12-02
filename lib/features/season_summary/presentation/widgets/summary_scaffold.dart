@@ -6,7 +6,8 @@ import 'package:mess_pilot/features/home/presentation/widgets/dashboard_top_bar.
 import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer.dart';
 
 /// Shared frame of the season summary screens: the desktop top bar and title
-/// bar (or the phone `AppBar` with its [actions]), the body, and an optional floating button.
+/// bar (or the phone `AppBar`), with [actions] shown in both layouts, the body,
+/// and an optional floating button.
 class SummaryScaffold extends StatelessWidget {
   const SummaryScaffold({required this.title, required this.leading, required this.body, this.actions = const [], this.floatingActionButton, super.key});
 
@@ -25,7 +26,7 @@ class SummaryScaffold extends StatelessWidget {
       appBar: showWebAppBar ? null : AppBar(leading: leading, title: Text(title), actions: actions),
       body: Column(
         children: [
-          if (showWebAppBar) ...[const DashboardTopBar(), WebPageTitleBar(title: title)],
+          if (showWebAppBar) ...[const DashboardTopBar(), WebPageTitleBar(title: title, actions: actions)],
           Expanded(child: body),
         ],
       ),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/core/di/injection.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/role/role_cubit.dart';
 import 'package:mess_pilot/core/widgets/auth_ready_builder.dart';
 import 'package:mess_pilot/core/widgets/home_back_button.dart';
@@ -69,12 +70,12 @@ class _SeasonSummaryViewState extends State<_SeasonSummaryView> {
       body: Column(
         children: [
           if (widget.isManager)
-            Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, 0),
+            Padding(
+              padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), 0),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: PageLayout.contentMaxWidth),
                   child: SegmentedTabBar<_SummaryTab>(
                     tabs: [PillTab(value: _SummaryTab.overall, label: local.summaryOverall), PillTab(value: _SummaryTab.mine, label: local.mine)],
                     selected: _tab,
