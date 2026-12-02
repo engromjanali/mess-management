@@ -109,7 +109,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.logoutCalls, 1);
-    expect(find.text('Login screen'), findsOneWidget);
+    expect(router.routeInformationProvider.value.uri.path, AppRoutes.getLoginRoute());
     expect(tester.takeException(), isNull);
   });
 }

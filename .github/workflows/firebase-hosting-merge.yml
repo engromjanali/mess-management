@@ -52,6 +52,9 @@ jobs:
       - name: Analyze project
         run: flutter analyze --fatal-infos
 
+      - name: Run tests
+        run: flutter test
+
       - name: Build Flutter web
         run: flutter build web --release
 
