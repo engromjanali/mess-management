@@ -283,9 +283,7 @@ class _BodyState extends State<_Body> {
                       for (var i = 0; i < members.length; i++)
                         Padding(
                           padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-                          child: AnimatedEntrance(
-                            delay: Duration(milliseconds: 40 * i),
-                            child: _MemberRow(
+                          child: _MemberRow(
                               index: i + 1,
                               name: members[i].name,
                               photoUrl: members[i].photoUrl,
@@ -294,7 +292,6 @@ class _BodyState extends State<_Body> {
                               onEdit: () => _edit(context, members[i]),
                               onDelete: () => _delete(context, members[i]),
                             ),
-                          ),
                         ),
                     ],
                   );

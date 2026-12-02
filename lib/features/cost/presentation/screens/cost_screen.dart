@@ -1,6 +1,6 @@
-import 'dart:math' as math;
 
 import 'package:mess_pilot/core/helpers/page_layout.dart';
+import 'package:mess_pilot/core/widgets/app_lazy_sliver_list.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/auth_ready_builder.dart';
@@ -324,33 +324,18 @@ class _ListTabState extends State<_ListTab> {
                         }),
                       ),
                     ),
-                    // Lazy rows: only the visible tiles are built (and animated).
-                    SliverLayoutBuilder(
-                      builder: (context, sliverConstraints) {
-                        final side = math.max(0.0, (sliverConstraints.crossAxisExtent - Dimensions.webMaxWidth) / 2) + PageLayout.sidePadding(context);
-                        return SliverMainAxisGroup(
-                          slivers: [
-                            SliverPadding(
-                              padding: EdgeInsets.fromLTRB(side, Dimensions.paddingSizeSmall, side, Dimensions.paddingSizeDefault + context.bottomPadding),
-                              sliver: filtered.isEmpty
-                                  ? const SliverToBoxAdapter(child: _EmptyView())
-                                  : SliverList.builder(
-                                      itemCount: filtered.length,
-                                      itemBuilder: (context, i) => Padding(
-                                        padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-                                        child: AnimatedEntrance(
-                                          delay: Duration(milliseconds: 30 * i),
-                                          child: CostTile(cost: filtered[i], index: i, maskCost: false, showActions: widget.isAdmin, onEdit: () => _onEdit(context, filtered[i]), onDelete: () => _onDelete(context, filtered[i])),
-                                        ),
-                                      ),
-                                    ),
-                            ),
-                            // Short list: the footer sits at the viewport bottom; long list: it follows the rows.
-                            if (showFooter) const SliverFillRemaining(hasScrollBody: false, child: Align(alignment: Alignment.bottomCenter, child: AppFooter())),
-                          ],
-                        );
-                      },
-                    ),
+                    if (filtered.isEmpty)
+                      const SliverToBoxAdapter(child: _EmptyView())
+                    else
+                      AppLazySliverList(
+                        width: constraints.maxWidth,
+                        top: Dimensions.paddingSizeSmall,
+                        bottom: context.bottomPadding,
+                        itemCount: filtered.length,
+                        itemBuilder: (context, i) => CostTile(cost: filtered[i], index: i, maskCost: false, showActions: widget.isAdmin, onEdit: () => _onEdit(context, filtered[i]), onDelete: () => _onDelete(context, filtered[i])),
+                      ),
+                    // Short list: the footer sits at the viewport bottom; long list: it follows the rows.
+                    if (showFooter) const SliverFillRemaining(hasScrollBody: false, child: Align(alignment: Alignment.bottomCenter, child: AppFooter())),
                   ],
                 ),
               ),

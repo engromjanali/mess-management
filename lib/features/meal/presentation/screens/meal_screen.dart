@@ -216,7 +216,7 @@ class _ManageTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AnimatedEntrance(child: MealAdminPanel(showHeading: false)),
+          const MealAdminPanel(showHeading: false),
           SizedBox(height: context.bottomPadding),
         ],
       ),
@@ -234,7 +234,7 @@ class _MealListTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AnimatedEntrance(child: MealAdminPanel(showViewAll: false)),
+          const MealAdminPanel(showViewAll: false),
           SizedBox(height: context.bottomPadding),
         ],
       ),
@@ -322,10 +322,7 @@ class _MealBody extends StatelessWidget {
       child: MealWeekChart(days: overview.weekEndingOn(now)),
     );
 
-    Widget history() => AnimatedEntrance(
-      delay: const Duration(milliseconds: 120),
-      child: MealHistoryList(days: overview.recentFirst, mealRate: overview.mealRate),
-    );
+    Widget history() => MealHistoryList(days: overview.recentFirst, mealRate: overview.mealRate);
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -342,7 +339,7 @@ class _MealBody extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const AnimatedEntrance(child: MealPollSection()),
+                const MealPollSection(),
                 const SizedBox(height: Dimensions.paddingSizeDefault),
                 SectionTitle(
                   title: context.local.mealSummary,

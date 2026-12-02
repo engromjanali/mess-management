@@ -164,9 +164,11 @@ class _ManageCard extends StatelessWidget {
           if (entries.isEmpty)
             _EmptyState(filtered: selectedMemberId != null || selectedDate != null)
           else
-            for (var i = 0; i < entries.length; i++) ...[
-              if (i > 0) Divider(height: 1, color: colors.dividerColor.withValues(alpha: 0.3)),
-              _EntryRow(
+            _EntryList(
+              // A new filter starts from the first batch again.
+              key: ValueKey((selectedMemberId, selectedDate)),
+              count: entries.length,
+              itemBuilder: (context, i) => _EntryRow(
                 entry: entries[i],
                 memberName: data.memberName(entries[i].memberId),
                 memberPhoto: data.memberPhoto(entries[i].memberId),
@@ -174,9 +176,41 @@ class _ManageCard extends StatelessWidget {
                 onEdit: busy ? null : () => _edit(context, entries[i]),
                 onDelete: busy ? null : () => _confirmDelete(context, entries[i]),
               ),
-            ],
+            ),
         ],
       ),
+    );
+  }
+}
+
+/// The records inside the card, [_batch] at a time with a "Load more" button, so a
+/// long season doesn't build thousands of rows at once.
+class _EntryList extends StatefulWidget {
+  const _EntryList({required this.count, required this.itemBuilder, super.key});
+
+  final int count;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  State<_EntryList> createState() => _EntryListState();
+}
+
+class _EntryListState extends State<_EntryList> {
+  static const int _batch = 50;
+  int _visible = _batch;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.customThemeColors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < widget.count && i < _visible; i++) ...[
+          if (i > 0) Divider(height: 1, color: colors.dividerColor.withValues(alpha: 0.3)),
+          widget.itemBuilder(context, i),
+        ],
+        if (widget.count > _visible) Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeDefault), child: OutlinedButton(onPressed: () => setState(() => _visible += _batch), child: Text(context.local.summaryLoadMore))),
+      ],
     );
   }
 }

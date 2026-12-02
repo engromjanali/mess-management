@@ -1,4 +1,5 @@
 import 'package:mess_pilot/core/helpers/page_layout.dart';
+import 'package:mess_pilot/core/widgets/app_lazy_sliver_list.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/auth_ready_builder.dart';
@@ -473,49 +474,29 @@ class _DepositBreakdownTabState extends State<_DepositBreakdownTab> {
                         selectedRange: widget.selectedRange,
                       ),
                     ),
-                  SliverLayoutBuilder(
-                    builder: (context, sliverConstraints) {
-                      final remaining = sliverConstraints.viewportMainAxisExtent - sliverConstraints.precedingScrollExtent;
-                      final list = Align(alignment: Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeExtraSmall, PageLayout.sidePadding(context), Dimensions.paddingSizeDefault),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                SectionTitle(title: _listTitle(context), icon: Icons.receipt_long_rounded),
-                                if (widget.deposits.isEmpty)
-                                  const _EmptyView()
-                                else
-                                  _DepositList(
-                                    deposits: widget.deposits,
-                                    showMember: showMember,
-                                    isAdmin: widget.isAdmin,
-                                    onEdit: (d) => _onEdit(context, d),
-                                    onDelete: (d) => _onDelete(context, d),
-                                  ),
-                                SizedBox(height: context.bottomPadding + Dimensions.paddingSizeExtraLarge),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                      if (!showFooter) return SliverToBoxAdapter(child: list);
-                      return SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ConstrainedBox(
-                              constraints: BoxConstraints(minHeight: remaining),
-                              child: list,
-                            ),
-                            const AppFooter(),
-                          ],
-                        ),
-                      );
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(PageLayout.sliverSide(context, constraints.maxWidth), Dimensions.paddingSizeExtraSmall, PageLayout.sliverSide(context, constraints.maxWidth), 0),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SectionTitle(title: _listTitle(context), icon: Icons.receipt_long_rounded),
+                          if (widget.deposits.isEmpty) const _EmptyView(),
+                        ],
+                      ),
+                    ),
+                  ),
+                  AppLazySliverList(
+                    width: constraints.maxWidth,
+                    twoColumns: true,
+                    bottom: context.bottomPadding + Dimensions.paddingSizeExtraLarge,
+                    itemCount: widget.deposits.length,
+                    itemBuilder: (context, i) {
+                      final deposit = widget.deposits[i];
+                      return DepositTile(deposit: deposit, showMember: showMember, showActions: widget.isAdmin, onEdit: () => _onEdit(context, deposit), onDelete: () => _onDelete(context, deposit));
                     },
                   ),
+                  if (showFooter) const SliverFillRemaining(hasScrollBody: false, child: Align(alignment: Alignment.bottomCenter, child: AppFooter())),
                 ],
               ),
             ),
@@ -1107,65 +1088,6 @@ class _Sparkle extends StatelessWidget {
         boxShadow: [BoxShadow(color: color.withValues(alpha: 0.12), blurRadius: 8, offset: const Offset(0, 3))],
       ),
       child: Icon(icon, size: 14, color: color),
-    );
-  }
-}
-
-/// Responsive deposit list — a single column on phones, two balanced columns
-/// once there's room (tablet / desktop).
-class _DepositList extends StatelessWidget {
-  const _DepositList({required this.deposits, required this.showMember, required this.isAdmin, required this.onEdit, required this.onDelete});
-
-  final List<DepositEntity> deposits;
-  final bool showMember;
-  final bool isAdmin;
-  final ValueChanged<DepositEntity> onEdit;
-  final ValueChanged<DepositEntity> onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final twoColumn = constraints.maxWidth >= 720;
-        final tiles = [
-          for (var i = 0; i < deposits.length; i++)
-            AnimatedEntrance(
-              delay: Duration(milliseconds: 25 * i),
-              child: DepositTile(deposit: deposits[i], showMember: showMember, showActions: isAdmin, onEdit: () => onEdit(deposits[i]), onDelete: () => onDelete(deposits[i])),
-            ),
-        ];
-
-        if (!twoColumn) {
-          return Column(
-            children: [
-              for (final tile in tiles)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-                  child: tile,
-                ),
-            ],
-          );
-        }
-
-        final left = <Widget>[];
-        final right = <Widget>[];
-        for (var i = 0; i < tiles.length; i++) {
-          (i.isEven ? left : right).add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-              child: tiles[i],
-            ),
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: Column(children: left)),
-            const SizedBox(width: Dimensions.paddingSizeDefault),
-            Expanded(child: Column(children: right)),
-          ],
-        );
-      },
     );
   }
 }

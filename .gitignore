@@ -73,3 +73,5 @@ docs/
 *_output*.txt
 test_output.txt
 .firebase/
+# Widget Preview related
+.widget_preview/

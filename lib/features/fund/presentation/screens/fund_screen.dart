@@ -1,3 +1,5 @@
+import 'package:mess_pilot/core/helpers/page_layout.dart';
+import 'package:mess_pilot/core/widgets/app_lazy_sliver_list.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/auth_ready_builder.dart';
@@ -257,48 +259,45 @@ class _FundBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final showWebAppBar = ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isBigTab(context);
     return Stack(
       children: [
         LayoutBuilder(
-          builder: (context, viewportConstraints) => SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Body is at least 105% of the viewport when the footer shows,
-                // so the footer never peeks into the first screen.
-                ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: showWebAppBar ? viewportConstraints.maxHeight : viewportConstraints.maxHeight),
-                  child: Align(alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
-                      child: Padding(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            SectionTitle(
-                              title: context.local.fundSummary,
-                              icon: Icons.insights_rounded,
-                              trailing: StatRowScrollArrows(controller: summaryRowController, strideBuilder: (viewport) => StatCardSlider.strideFor(context, viewport, maxCardWidth: 200)),
-                            ),
-                            _SummaryGrid(stats: _summary(context), controller: summaryRowController),
-                            const SizedBox(height: Dimensions.paddingSizeLarge),
-                            FundFilterBar(dateFilter: dateFilter, selectedDate: selectedDate, selectedRange: selectedRange),
-                            const SizedBox(height: Dimensions.paddingSizeDefault),
-                            SectionTitle(title: _listTitle(context), icon: Icons.receipt_long_rounded),
-                            if (funds.isEmpty) const _EmptyView() else _FundList(funds: funds, isAdmin: isAdmin, onEdit: (f) => _onEdit(context, f), onDelete: (f) => _onDelete(context, f)),
-                            SizedBox(height: context.bottomPadding + 72),
-                          ],
+          builder: (context, viewport) {
+            final side = PageLayout.sliverSide(context, viewport.maxWidth);
+            return CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(side, Dimensions.paddingSizeLarge, side, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SectionTitle(
+                          title: context.local.fundSummary,
+                          icon: Icons.insights_rounded,
+                          trailing: StatRowScrollArrows(controller: summaryRowController, strideBuilder: (viewport) => StatCardSlider.strideFor(context, viewport, maxCardWidth: 200)),
                         ),
-                      ),
+                        _SummaryGrid(stats: _summary(context), controller: summaryRowController),
+                        const SizedBox(height: Dimensions.paddingSizeLarge),
+                        FundFilterBar(dateFilter: dateFilter, selectedDate: selectedDate, selectedRange: selectedRange),
+                        const SizedBox(height: Dimensions.paddingSizeDefault),
+                        SectionTitle(title: _listTitle(context), icon: Icons.receipt_long_rounded),
+                        if (funds.isEmpty) const _EmptyView(),
+                      ],
                     ),
                   ),
                 ),
-                if (ResponsiveHelper.isDesktop(context)) const AppFooter(),
+                AppLazySliverList(
+                  width: viewport.maxWidth,
+                  twoColumns: true,
+                  bottom: context.bottomPadding + 72,
+                  itemCount: funds.length,
+                  itemBuilder: (context, i) => FundTile(fund: funds[i], showActions: isAdmin, onEdit: () => _onEdit(context, funds[i]), onDelete: () => _onDelete(context, funds[i])),
+                ),
+                if (ResponsiveHelper.isDesktop(context)) const SliverFillRemaining(hasScrollBody: false, child: Align(alignment: Alignment.bottomCenter, child: AppFooter())),
               ],
-            ),
-          ),
+            );
+          },
         ),
         if (saving || isLoading) const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(minHeight: 2)),
       ],
@@ -315,64 +314,6 @@ class _FundBody extends StatelessWidget {
         final r = selectedRange;
         return r == null ? context.local.allFunds : context.local.fundsInPeriod(FundFormatters.rangeLabel(r.start, r.end));
     }
-  }
-}
-
-/// Responsive fund list — a single column on phones, two balanced columns
-/// once there's room (tablet / desktop).
-class _FundList extends StatelessWidget {
-  const _FundList({required this.funds, required this.isAdmin, required this.onEdit, required this.onDelete});
-
-  final List<FundEntity> funds;
-  final bool isAdmin;
-  final ValueChanged<FundEntity> onEdit;
-  final ValueChanged<FundEntity> onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final twoColumn = constraints.maxWidth >= 720;
-        final tiles = [
-          for (var i = 0; i < funds.length; i++)
-            AnimatedEntrance(
-              delay: Duration(milliseconds: 25 * i),
-              child: FundTile(fund: funds[i], showActions: isAdmin, onEdit: () => onEdit(funds[i]), onDelete: () => onDelete(funds[i])),
-            ),
-        ];
-
-        if (!twoColumn) {
-          return Column(
-            children: [
-              for (final tile in tiles)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-                  child: tile,
-                ),
-            ],
-          );
-        }
-
-        final left = <Widget>[];
-        final right = <Widget>[];
-        for (var i = 0; i < tiles.length; i++) {
-          (i.isEven ? left : right).add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-              child: tiles[i],
-            ),
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: Column(children: left)),
-            const SizedBox(width: Dimensions.paddingSizeDefault),
-            Expanded(child: Column(children: right)),
-          ],
-        );
-      },
-    );
   }
 }
 

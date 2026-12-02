@@ -13,6 +13,7 @@ import 'package:mess_pilot/features/cost/domain/repositories/cost_repository.dar
 import 'package:mess_pilot/features/cost/domain/usecases/cost_usecases.dart';
 import 'package:mess_pilot/features/cost/presentation/bloc/cost_bloc.dart';
 import 'package:mess_pilot/features/cost/presentation/screens/cost_screen.dart';
+import 'package:mess_pilot/features/cost/presentation/widgets/cost_tile.dart';
 import 'package:mess_pilot/features/settings/presentation/bloc/localization/localization_bloc.dart';
 import 'package:mess_pilot/features/settings/presentation/bloc/theme/theme_bloc.dart';
 import 'package:mess_pilot/features/settings/presentation/bloc/theme/theme_event.dart';
@@ -49,6 +50,17 @@ class _SplashBloc extends Bloc<SplashEvent, SplashState> implements SplashBloc {
   _SplashBloc() : super(const SplashState.loaded(ConfigEntity(latestVersion: '1.0.0', minimumVersion: '1.0.0'))) {
     on<SplashEvent>((event, emit) {});
   }
+}
+
+class _LongRepo extends _Repo {
+  @override
+  Future<Result<CostSeasonEntity>> getCosts(CostFilter filter) async => Result.success(
+        data: CostSeasonEntity(
+          summary: const CostSummaryEntity(total: 20000, entries: 200, items: 200),
+          seasonName: 'Season 1',
+          costs: [for (var i = 0; i < 200; i++) CostEntity(id: '$i', personId: '13', personName: 'Raihan', date: DateTime(2026, 11), items: const [CostItemEntity(product: 'Rice', price: 100)])],
+        ),
+      );
 }
 
 class _Repo implements CostRepository {
@@ -110,6 +122,62 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('scrolling the cost list does not rebuild the tiles already on screen', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 850);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final repo = _LongRepo();
+    final auth = _AuthBloc();
+    final role = RoleCubit(auth);
+    getIt.registerFactory<CostBloc>(() => CostBloc(GetCostMembersUseCase(repo), GetCostsUseCase(repo), AddCostUseCase(repo), UpdateCostUseCase(repo), DeleteCostUseCase(repo)));
+    addTearDown(getIt.reset);
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<RoleCubit>.value(value: role),
+          BlocProvider<AuthBloc>.value(value: auth),
+          BlocProvider<ThemeBloc>.value(value: _ThemeBloc()),
+          BlocProvider<LocalizationBloc>.value(value: _LocalizationBloc()),
+          BlocProvider<SplashBloc>.value(value: _SplashBloc()),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          locale: const Locale('en'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const CostScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final position = tester.state<ScrollableState>(find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first).position;
+    position.jumpTo(600);
+    await tester.pumpAndSettle();
+
+    var rebuilds = 0;
+    debugOnRebuildDirtyWidget = (element, builtOnce) {
+      if (element.widget is CostTile) rebuilds++;
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+    for (var frame = 1; frame <= 20; frame++) {
+      position.jumpTo(600.0 + frame * 5);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    debugOnRebuildDirtyWidget = null;
+
+    // Only tiles scrolling into range are built; before, all of them were, on every frame.
+    expect(rebuilds, lessThan(10));
+
+    // Rows reached by a jump (the scrollbar handle) are visible in the very first frame.
+    position.jumpTo(6000);
+    await tester.pump();
+    expect(find.byType(CostTile), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }
