@@ -6,8 +6,8 @@ import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/features/season_summary/presentation/bloc/season_summary_state.dart';
 
-/// A collapsed section whose records load only when it is first opened, then
-/// show [pageSize] at a time with a "Load more" button.
+/// A section that starts open and can be collapsed. It asks for its records as
+/// soon as it appears, then shows [pageSize] at a time with a "Load more" button.
 class SummaryDetailSection<T> extends StatefulWidget {
   const SummaryDetailSection({required this.title, required this.icon, required this.detail, required this.onOpen, required this.itemBuilder, super.key});
 
@@ -18,7 +18,7 @@ class SummaryDetailSection<T> extends StatefulWidget {
   final IconData icon;
   final SummaryDetail<T> detail;
 
-  /// Called when the section is expanded; the bloc ignores repeats.
+  /// Called when the section appears or is expanded again; the bloc ignores repeats.
   final VoidCallback onOpen;
   final Widget Function(BuildContext context, T item) itemBuilder;
 
@@ -28,6 +28,12 @@ class SummaryDetailSection<T> extends StatefulWidget {
 
 class _SummaryDetailSectionState<T> extends State<SummaryDetailSection<T>> {
   int _visible = SummaryDetailSection.pageSize;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.onOpen();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +46,7 @@ class _SummaryDetailSectionState<T> extends State<SummaryDetailSection<T>> {
       child: Theme(
         data: context.theme.copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
+          initiallyExpanded: true,
           leading: Icon(widget.icon, color: colors.primaryColor),
           title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedBold.copyWith(fontSize: 15, color: colors.textPrimaryColor)),
           subtitle: Text(context.local.uiDetails, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedMedium.copyWith(fontSize: 12, color: colors.textSecondaryColor)),

@@ -38,6 +38,14 @@ class _SummaryIncludePickerState extends State<SummaryIncludePicker> {
           children: [
             Text(local.summaryInclude, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.sfProRoundedBold.copyWith(fontSize: 18, color: colors.textPrimaryColor)),
             const SizedBox(height: Dimensions.paddingSizeSmall),
+            // Ticks or clears every section at once.
+            CheckboxListTile(
+              value: _selected.length == SummarySection.values.length,
+              onChanged: (on) => setState(() => on == true ? _selected.addAll(SummarySection.values) : _selected.clear()),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(local.filterAll, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
             for (final section in SummarySection.values)
               CheckboxListTile(
                 value: _selected.contains(section),

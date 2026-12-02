@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
@@ -6,20 +8,20 @@ import 'package:mess_pilot/features/home/presentation/widgets/dashboard_top_bar.
 import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer.dart';
 
 /// Shared frame of the season summary screens: the desktop top bar and title
-/// bar (or the phone `AppBar`), with [actions] shown in both layouts, the body,
-/// and an optional floating button.
+/// bar (or the phone `AppBar`), with [actions] shown in both layouts, and the
+/// body, which can also be dragged with a mouse to pull it to refresh.
 class SummaryScaffold extends StatelessWidget {
-  const SummaryScaffold({required this.title, required this.leading, required this.body, this.actions = const [], this.floatingActionButton, super.key});
+  const SummaryScaffold({required this.title, required this.leading, required this.body, this.actions = const [], super.key});
 
   final String title;
   final Widget leading;
   final List<Widget> actions;
   final Widget body;
-  final Widget? floatingActionButton;
 
   @override
   Widget build(BuildContext context) {
     final showWebAppBar = ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isBigTab(context);
+    final scrolling = ScrollConfiguration.of(context);
     return Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
       endDrawer: showWebAppBar ? const WebProfileDrawer() : null,
@@ -27,10 +29,9 @@ class SummaryScaffold extends StatelessWidget {
       body: Column(
         children: [
           if (showWebAppBar) ...[const DashboardTopBar(), WebPageTitleBar(title: title, actions: actions)],
-          Expanded(child: body),
+          Expanded(child: ScrollConfiguration(behavior: scrolling.copyWith(dragDevices: {...scrolling.dragDevices, PointerDeviceKind.mouse}), child: body)),
         ],
       ),
-      floatingActionButton: floatingActionButton,
     );
   }
 }

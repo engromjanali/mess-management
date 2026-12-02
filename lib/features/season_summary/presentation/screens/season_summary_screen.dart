@@ -66,7 +66,8 @@ class _SeasonSummaryViewState extends State<_SeasonSummaryView> {
     return SummaryScaffold(
       title: local.seasonSummary,
       leading: const HomeBackButton(),
-      actions: [IconButton(tooltip: local.refresh, icon: const Icon(Icons.refresh_rounded), onPressed: _refresh)],
+      // Exporting belongs to a single member's summary, not the overview.
+      actions: [if (!_showingOverall) const SummaryExportButton()],
       body: Column(
         children: [
           if (widget.isManager)
@@ -87,10 +88,6 @@ class _SeasonSummaryViewState extends State<_SeasonSummaryView> {
           Expanded(child: _showingOverall ? const SummaryOverallContent() : const SummaryMemberContent()),
         ],
       ),
-      // Exporting belongs to a single member's summary, not the overview.
-      floatingActionButton: _showingOverall ? null : const SummaryExportButton(),
     );
   }
-
-  void _refresh() => _showingOverall ? context.read<SeasonOverallBloc>().add(const SeasonOverallLoaded()) : context.read<SeasonSummaryBloc>().add(const SeasonSummaryLoaded());
 }

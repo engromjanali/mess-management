@@ -15,8 +15,8 @@ import 'package:mess_pilot/features/season_summary/domain/usecases/get_my_season
 import 'package:mess_pilot/features/season_summary/presentation/bloc/season_summary_event.dart';
 import 'package:mess_pilot/features/season_summary/presentation/bloc/season_summary_state.dart';
 
-/// Season summary BLoC. Loads the totals first; a section's records are
-/// fetched only when the user opens it, and reloaded on refresh once opened.
+/// Season summary BLoC. Loads the totals and each section's records separately:
+/// records are fetched when a section asks for them, and reloaded on refresh.
 ///
 /// A null [memberId] is the signed-in user's own summary. A manager passes a
 /// membership id to see that member's summary and records instead.

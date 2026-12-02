@@ -24,9 +24,8 @@ class SeasonMemberSummaryScreen extends StatelessWidget {
           builder: (context) => SummaryScaffold(
             title: context.local.seasonSummary,
             leading: const BackButton(),
-            actions: [IconButton(tooltip: context.local.refresh, icon: const Icon(Icons.refresh_rounded), onPressed: () => context.read<SeasonSummaryBloc>().add(const SeasonSummaryLoaded()))],
+            actions: const [SummaryExportButton()],
             body: const SummaryMemberContent(),
-            floatingActionButton: const SummaryExportButton(),
           ),
         ),
       ),
