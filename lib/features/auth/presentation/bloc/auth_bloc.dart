@@ -36,7 +36,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       logoutRequested: () => _handleLogout(emit),
       checkAuthStatus: () => _handleCheckAuthStatus(emit),
       userUpdated: (user) async {
-        _localDataSource.saveUser(UserModel.fromEntity(user));
+        await _localDataSource.saveUser(UserModel.fromEntity(user));
         emit(AuthState.authenticated(user));
       },
       refreshProfileRequested: (done) async {
@@ -98,7 +98,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// Handle logout request
   Future<void> _handleLogout(Emitter<AuthState> emit) async {
     emit(const AuthState.loading());
-    _localDataSource.clearUser();
+    await _localDataSource.clearUser();
 
     final result = await _logoutUseCase(const NoParams());
 

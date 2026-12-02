@@ -90,7 +90,7 @@ class _CommonLabeledInputItemWidgetState extends State<CommonLabeledInputItemWid
 
   bool get _isPhoneField => widget.isPhoneField ?? widget.keyboardType == TextInputType.phone;
 
-  bool get _isPasswordField => widget.keyboardType == TextInputType.visiblePassword || (widget.label ?? "").toLowerCase().contains('password') || widget.hintText.toLowerCase().contains('password');
+  bool get _isPasswordField => widget.keyboardType == TextInputType.visiblePassword || (widget.label ?? '').toLowerCase().contains('password') || widget.hintText.toLowerCase().contains('password');
 
   @override
   void initState() {

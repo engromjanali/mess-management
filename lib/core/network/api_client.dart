@@ -24,7 +24,7 @@ class ApiClient {
   /// Called once when an authenticated request gets a 401, after the tokens are cleared.
   VoidCallback? onUnauthorized;
 
-  ApiClient({required Dio dio, required SharedPreferences sharedPreferences}) : _dio = dio, _sharedPreferences = sharedPreferences {
+  ApiClient({required this._dio, required this._sharedPreferences}) {
     _initializeHeaders();
     _dio.interceptors.add(InterceptorsWrapper(onRequest: (request, handler) {
       request.extra.putIfAbsent('authGeneration', () => _authGeneration);

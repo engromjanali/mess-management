@@ -65,3 +65,11 @@ TEST_USERS.md
 
 # Local secrets (restore real values from here in the secrets commit)
 .local-secrets/
+
+# Local docs (not committed)
+docs/
+
+# Test output dumps and Firebase cache
+*_output*.txt
+test_output.txt
+.firebase/

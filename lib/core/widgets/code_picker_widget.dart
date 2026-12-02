@@ -85,8 +85,8 @@ class _CodePickerWidgetState extends State<CodePickerWidget> {
   List<CountryCode>? favoriteElements = [];
 
   List<CountryCode> getCountryList() {
-    List<Map<String, String>> jsonList = widget.countryList != null ? widget.countryList! : [];
-    List<CountryCode> elements = jsonList.map((json) => CountryCode.fromJson(json)).toList();
+    var jsonList = widget.countryList != null ? widget.countryList! : [];
+    var elements = jsonList.map((json) => CountryCode.fromJson(json)).toList();
     if (widget.comparator != null) {
       elements.sort(widget.comparator);
     }
@@ -168,7 +168,6 @@ class _CodePickerWidgetState extends State<CodePickerWidget> {
                 closeIcon: widget.closeIcon,
                 flagDecoration: widget.flagDecoration,
                 hideHeaderText: true,
-                hideCloseIcon: false,
                 headerAlignment: MainAxisAlignment.end,
                 headerTextStyle: AppTextStyles.sfProRoundedRegular,
                 topBarPadding: EdgeInsets.zero,
@@ -217,7 +216,6 @@ class _CodePickerWidgetState extends State<CodePickerWidget> {
                 hideSearch: widget.hideSearch!,
                 closeIcon: widget.closeIcon,
                 hideHeaderText: true,
-                hideCloseIcon: false,
                 headerAlignment: MainAxisAlignment.end,
                 headerTextStyle: AppTextStyles.sfProRoundedRegular,
                 topBarPadding: EdgeInsets.zero,

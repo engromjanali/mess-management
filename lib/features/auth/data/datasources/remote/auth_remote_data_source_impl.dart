@@ -25,7 +25,7 @@ class AuthRemoteDataSourceImpl implements AuthDataSource {
   }
 
   @override
-  Future<UserModel> register({required String fullName, String? email, required String password, String? phone}) async {
+  Future<UserModel> register({required String fullName, required String password, String? email, String? phone}) async {
     return _apiService.register({'full_name': fullName, 'password': password, if (email != null && email.isNotEmpty) 'email': email, if (phone != null && phone.isNotEmpty) 'phone': phone});
   }
 

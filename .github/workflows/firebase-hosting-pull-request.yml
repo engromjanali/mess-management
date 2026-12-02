@@ -23,7 +23,7 @@ jobs:
       - name: Generate Dart files
         run: dart run build_runner build --delete-conflicting-outputs
       - name: Analyze project
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        run: flutter analyze --fatal-infos
       - name: Build Flutter web
         run: flutter build web --release
       - uses: FirebaseExtended/action-hosting-deploy@v0

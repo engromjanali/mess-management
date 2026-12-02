@@ -7,7 +7,7 @@ abstract class AuthRepository {
 
   ResultFuture<UserEntity> googleLogin({required String idToken});
 
-  ResultFuture<UserEntity> register({required String fullName, String? email, required String password, String? phone});
+  ResultFuture<UserEntity> register({required String fullName, required String password, String? email, String? phone});
 
   ResultFuture<void> forgotPassword({required String identifier});
 

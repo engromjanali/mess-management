@@ -34,7 +34,7 @@ class AppDateTimePicker {
   }
 
   /// Picks a range of days between [firstDate] and [lastDate]; a one-day range is allowed.
-  static Future<DateTimeRange?> pickDateRange(BuildContext context, {DateTimeRange? initial, required DateTime firstDate, required DateTime lastDate}) async {
+  static Future<DateTimeRange?> pickDateRange(BuildContext context, {required DateTime firstDate, required DateTime lastDate, DateTimeRange? initial}) async {
     final first = DateUtils.dateOnly(firstDate);
     final result = await _show(
       context,
