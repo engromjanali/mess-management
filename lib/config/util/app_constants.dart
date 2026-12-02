@@ -72,7 +72,11 @@ class AppConstants {
   // Mess — manager / acting manager (not on the backend yet)
   static const String messUpdateEndpoint = '/api/v1/user/mess';
 
+  // Seasons — user
+  static const String mySeasonSummaryEndpoint = '/api/v1/user/season-summary';
+
   // Seasons — manager / acting manager
+  static const String adminSeasonSummaryEndpoint = '/api/v1/admin/season-summary';
   static const String adminSeasonsEndpoint = '/api/v1/admin/seasons';
   static const String adminSeasonAutoCreateEndpoint = '/api/v1/admin/seasons/auto-create';
 

@@ -37,6 +37,10 @@ import 'package:mess_pilot/features/poll/presentation/screens/poll_screen.dart';
 import 'package:mess_pilot/features/poll/presentation/screens/poll_details_screen.dart';
 import 'package:mess_pilot/features/feedback/presentation/screens/feedback_screen.dart';
 import 'package:mess_pilot/features/season/presentation/screens/season_management_screen.dart';
+import 'package:mess_pilot/features/season_summary/presentation/screens/season_member_summary_screen.dart';
+import 'package:mess_pilot/features/season_summary/presentation/screens/season_summary_report_screen.dart';
+import 'package:mess_pilot/features/season_summary/presentation/screens/season_summary_screen.dart';
+import 'package:mess_pilot/features/season_summary/presentation/bloc/season_summary_state.dart' show SummarySection;
 import 'package:mess_pilot/features/settings/presentation/screens/settings_screen.dart';
 import 'package:mess_pilot/core/widgets/main_navigation_shell.dart';
 import 'package:mess_pilot/core/helpers/auth_helper.dart';
@@ -104,6 +108,13 @@ class AppRoutes {
   static const String editMess = '/mess/edit';
   static const String messLeadership = '/mess/leadership';
   static const String seasons = '/seasons';
+  static const String seasonSummary = '/season-summary';
+  static const String seasonMemberSummary = '/season-summary/members/:id';
+  static const String seasonReport = '/season-summary/report';
+  static String seasonMemberSummaryFor(String memberId) => '$seasonSummary/members/${Uri.encodeComponent(memberId)}';
+
+  /// The PDF preview. [memberId] is null for the signed-in user's own summary; [include] names the sections (`meals`, `deposits`, `costs`).
+  static String seasonReportFor({String? memberId, Iterable<String> include = const []}) => Uri(path: seasonReport, queryParameters: {'member': ?memberId, 'include': include.join(',')}).toString();
 
   // Helper methods for parameterized routes
   static String getProfileRoute({required String userId}) => '$profile?userId=$userId';
@@ -359,6 +370,17 @@ final router = GoRouter(
 
     // Season management (manager / acting manager: start, end, delete seasons)
     GoRoute(path: AppRoutes.seasons, name: 'seasons', builder: (context, state) => const SeasonManagementScreen()),
+    // Season summary (the signed-in user's totals and records for the current season)
+    GoRoute(path: AppRoutes.seasonSummary, name: 'seasonSummary', builder: (context, state) => const SeasonSummaryScreen()),
+    GoRoute(path: AppRoutes.seasonMemberSummary, name: 'seasonMemberSummary', builder: (context, state) => SeasonMemberSummaryScreen(memberId: state.pathParameters['id']!)),
+    GoRoute(
+      path: AppRoutes.seasonReport,
+      name: 'seasonReport',
+      builder: (context, state) => SeasonSummaryReportScreen(
+        memberId: state.uri.queryParameters['member'],
+        sections: {for (final name in (state.uri.queryParameters['include'] ?? '').split(',')) ...SummarySection.values.where((section) => section.name == name)},
+      ),
+    ),
 
     // Add more routes as your app grows
   ],

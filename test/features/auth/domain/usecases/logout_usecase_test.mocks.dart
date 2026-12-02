@@ -68,14 +68,14 @@ class MockAuthRepository extends _i1.Mock implements _i2.AuthRepository {
   @override
   _i3.Future<_i4.Result<_i5.UserEntity>> register({
     required String? fullName,
-    String? email,
     required String? password,
+    String? email,
     String? phone,
   }) => (super.noSuchMethod(
     Invocation.method(#register, [], {
       #fullName: fullName,
-      #email: email,
       #password: password,
+      #email: email,
       #phone: phone,
     }),
     returnValue: _i3.Future<_i4.Result<_i5.UserEntity>>.value(
@@ -83,8 +83,8 @@ class MockAuthRepository extends _i1.Mock implements _i2.AuthRepository {
         this,
         Invocation.method(#register, [], {
           #fullName: fullName,
-          #email: email,
           #password: password,
+          #email: email,
           #phone: phone,
         }),
       ),

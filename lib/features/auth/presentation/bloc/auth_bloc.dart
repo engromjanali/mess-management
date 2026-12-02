@@ -32,7 +32,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     await event.when(
       loginRequested: (email, password) => _handleLogin(email, password, emit),
       googleLoginRequested: (idToken) => _handleGoogleLogin(idToken, emit),
-      registerRequested: (fullName, email, password, phone) => _handleRegister(fullName, email, password, phone, emit),
+      registerRequested: (fullName, password, email, phone) => _handleRegister(fullName, email, password, phone, emit),
       logoutRequested: () => _handleLogout(emit),
       checkAuthStatus: () => _handleCheckAuthStatus(emit),
       userUpdated: (user) async {

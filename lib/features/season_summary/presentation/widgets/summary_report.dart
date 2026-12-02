@@ -1,0 +1,103 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:mess_pilot/core/extensions/context_extensions.dart';
+import 'package:mess_pilot/features/cost/domain/entities/cost_entity.dart';
+import 'package:mess_pilot/features/deposit/domain/entities/deposit_entity.dart';
+import 'package:mess_pilot/features/deposit/presentation/widgets/deposit_formatters.dart';
+import 'package:mess_pilot/features/meal/domain/entities/meal_entity.dart';
+import 'package:mess_pilot/features/season_summary/domain/entities/season_summary_entity.dart';
+
+/// The printable season report: details, totals and the attached records.
+///
+/// It always uses a light, fixed-width layout (never the app theme) so the
+/// exported PDF looks the same in every theme and window size.
+class SummaryReport extends StatelessWidget {
+  const SummaryReport({required this.summary, required this.meals, required this.deposits, required this.costs, super.key});
+
+  /// Width the report is laid out at, in logical pixels.
+  static const double width = 560;
+
+  final SeasonSummaryEntity summary;
+  final List<MealEntity> meals;
+  final List<DepositEntity> deposits;
+  final List<CostEntity> costs;
+
+  static const _ink = Color(0xFF1B1B1F);
+  static const _muted = Color(0xFF5E5E66);
+  static const _line = Color(0xFFD9D9DE);
+
+  @override
+  Widget build(BuildContext context) {
+    final local = context.local;
+    final totals = summary.totals;
+    final member = summary.member;
+    final start = summary.seasonStart;
+    final end = summary.seasonEnd;
+    final range = start == null ? '' : '${DepositFormatters.date(start)} – ${end == null ? local.statusRunning : DepositFormatters.date(end)}';
+    final hasAttachments = meals.isNotEmpty || deposits.isNotEmpty || costs.isNotEmpty;
+    return Container(
+      width: width,
+      color: Colors.white,
+      padding: const EdgeInsets.all(28),
+      child: DefaultTextStyle(
+        style: const TextStyle(fontSize: 13, height: 1.35, color: _ink),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(local.seasonSummary, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Text(summary.messName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+            if (summary.messAddress.isNotEmpty) Text(summary.messAddress, style: const TextStyle(color: _muted)),
+            Text('${summary.seasonName}  ·  $range', style: const TextStyle(color: _muted)),
+            if (member != null) ...[const SizedBox(height: 10), Text(member.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)), Text(_role(context, member.role), style: const TextStyle(color: _muted))],
+            const SizedBox(height: 18),
+            _row(local.meals, DepositFormatters.plainAmount(totals.meals)),
+            _row(local.mealRate, DepositFormatters.taka(totals.mealRate)),
+            _row(local.summaryMealCost, DepositFormatters.taka(totals.mealCost)),
+            _row(local.deposits, DepositFormatters.taka(totals.depositNet)),
+            _row(local.summaryShopping, DepositFormatters.taka(totals.shoppingTotal)),
+            _row(local.uiRemaining, DepositFormatters.signedTaka(totals.remaining), bold: true),
+            if (hasAttachments) ...[
+              const SizedBox(height: 22),
+              Text(local.summaryAttachedRecords, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              if (meals.isNotEmpty) _section(local.meals, [for (final m in meals) _row(DepositFormatters.date(m.date), DepositFormatters.plainAmount(m.total), note: '${DepositFormatters.plainAmount(m.breakfast)} + ${DepositFormatters.plainAmount(m.lunch)} + ${DepositFormatters.plainAmount(m.dinner)}')]),
+              if (deposits.isNotEmpty) _section(local.deposits, [for (final d in deposits) _row(DepositFormatters.date(d.date), DepositFormatters.signedTaka(d.amount), note: d.note)]),
+              if (costs.isNotEmpty) _section(local.summaryShopping, [for (final c in costs) _row(DepositFormatters.date(c.date), DepositFormatters.taka(c.total), note: c.items.map((i) => i.product).join(', '))]),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _section(String title, List<Widget> rows) => Padding(
+    padding: const EdgeInsets.only(top: 14),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)), ...rows]),
+  );
+
+  Widget _row(String label, String value, {String? note, bool bold = false}) {
+    final weight = bold ? FontWeight.w700 : FontWeight.w400;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _line))),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [Text(label, style: TextStyle(fontWeight: weight)), if (note != null && note.isNotEmpty) Text(note, style: const TextStyle(fontSize: 12, color: _muted))],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(value, style: TextStyle(fontWeight: weight)),
+        ],
+      ),
+    );
+  }
+
+  String _role(BuildContext context, String role) => switch (role) {
+    'manager' => context.local.roleManager,
+    'acting_manager' => context.local.roleActingManager,
+    _ => context.local.roleMember,
+  };
+}
