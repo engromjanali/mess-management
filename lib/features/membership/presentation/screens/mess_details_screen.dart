@@ -148,10 +148,7 @@ class _MessBodyState extends State<_MessBody> {
                                 delay: const Duration(milliseconds: 120),
                                 child: MessLeadershipCard(manager: mess.manager, actingManager: mess.actingManager),
                               );
-                              final members = AnimatedEntrance(
-                                delay: const Duration(milliseconds: 160),
-                                child: MessMembersCard(members: mess.members, myUserId: myUserId),
-                              );
+                              final members = MessMembersCard(members: mess.members, myUserId: myUserId);
                               final contact = AnimatedEntrance(
                                 delay: const Duration(milliseconds: 200),
                                 child: MessContactCard(mess: mess),

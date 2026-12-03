@@ -6,17 +6,9 @@ abstract class DepositRepository {
   /// The roster of members a deposit can be recorded for.
   ResultFuture<List<DepositMemberEntity>> getMembers();
 
-  /// Every deposit across all members and dates (newest first).
-  ResultFuture<List<DepositEntity>> getAllDeposits();
-
-  /// All deposits for a single member (newest first).
-  ResultFuture<List<DepositEntity>> getMemberDeposits(String memberId);
-
-  /// Every member's deposits on a single [date] (newest first).
-  ResultFuture<List<DepositEntity>> getDepositsByDate(DateTime date);
-
-  /// Every member's deposits within an inclusive [start]–[end] range.
-  ResultFuture<List<DepositEntity>> getDepositsInRange(DateTime start, DateTime end);
+  /// The deposits of the active season matching [filter] (newest first).
+  /// An empty filter returns every deposit.
+  ResultFuture<List<DepositEntity>> getDeposits(DepositFilter filter);
 
   /// The signed-in user's own deposits only (newest first).
   ResultFuture<List<DepositEntity>> getMyDeposits();

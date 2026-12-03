@@ -12,14 +12,14 @@ import 'package:mess_pilot/core/extensions/overly_extensions.dart';
 import 'package:mess_pilot/core/extensions/screen_matres_extensions.dart';
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:mess_pilot/core/widgets/app_dialog.dart';
+import 'package:mess_pilot/core/widgets/app_footer.dart';
+import 'package:mess_pilot/core/widgets/app_lazy_sliver_list.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
-import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/home_back_button.dart';
 import 'package:mess_pilot/core/widgets/pill_tab_bar.dart';
 import 'package:mess_pilot/core/widgets/segmented_tab_bar.dart';
 import 'package:mess_pilot/core/widgets/web_page_title_bar.dart';
-import 'package:mess_pilot/features/home/presentation/widgets/animated_entrance.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/dashboard_top_bar.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer.dart';
 import 'package:mess_pilot/features/poll/domain/entities/poll_entity.dart';
@@ -247,107 +247,49 @@ class _PollBodyState extends State<_PollBody> {
 
   @override
   Widget build(BuildContext context) {
+    final visible = _visible;
+    final canEdit = !widget.busy && widget.canManage;
     return Stack(
       children: [
         RefreshIndicator(
           onRefresh: _refresh,
-          child: AppPageScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            centerContent: _visible.isEmpty,
-            padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-            maxWidth: Dimensions.webMaxWidth,
-            children: [
-              if (_visible.isEmpty)
-                AppEmptyState(
-                  title: widget.tab == PollPageTab.open ? context.local.pollNoOpen : context.local.pollNoPast,
-                  message: widget.tab == PollPageTab.open ? context.local.pollNoPollsSubtitle : context.local.pollNoPolls,
-                  icon: Icons.poll_outlined,
-                )
-              else ...[
-                _PollGrid(
-                  polls: _visible,
-                  canManage: widget.canManage,
-                  busy: widget.busy,
-                  onTap: _open,
-                  onEdit: _openEdit,
-                  onToggleClosed: _toggleClosed,
-                  onDelete: _delete,
-                ),
-                SizedBox(height: context.bottomPadding + 72),
+          child: LayoutBuilder(
+            builder: (context, viewport) => CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                if (visible.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: AppEmptyState(
+                        title: widget.tab == PollPageTab.open ? context.local.pollNoOpen : context.local.pollNoPast,
+                        message: widget.tab == PollPageTab.open ? context.local.pollNoPollsSubtitle : context.local.pollNoPolls,
+                        icon: Icons.poll_outlined,
+                      ),
+                    ),
+                  )
+                else
+                  AppLazySliverList(
+                    width: viewport.maxWidth,
+                    twoColumns: true,
+                    top: Dimensions.paddingSizeLarge,
+                    bottom: context.bottomPadding + 72,
+                    itemCount: visible.length,
+                    itemBuilder: (context, i) => PollCard(
+                      poll: visible[i],
+                      onTap: () => _open(visible[i]),
+                      onEdit: canEdit ? _openEdit : null,
+                      onToggleClosed: canEdit ? _toggleClosed : null,
+                      onDelete: canEdit ? _delete : null,
+                    ),
+                  ),
+                if (ResponsiveHelper.isDesktop(context)) const SliverFillRemaining(hasScrollBody: false, child: Align(alignment: Alignment.bottomCenter, child: AppFooter())),
               ],
-            ],
+            ),
           ),
         ),
         if (widget.busy) const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(minHeight: 2)),
       ],
-    );
-  }
-}
-
-class _PollGrid extends StatelessWidget {
-  const _PollGrid({
-    required this.polls,
-    required this.canManage,
-    required this.busy,
-    required this.onTap,
-    required this.onEdit,
-    required this.onToggleClosed,
-    required this.onDelete,
-  });
-
-  final List<PollEntity> polls;
-  final bool canManage;
-  final bool busy;
-  final ValueChanged<PollEntity> onTap;
-  final ValueChanged<PollEntity> onEdit;
-  final ValueChanged<PollEntity> onToggleClosed;
-  final ValueChanged<PollEntity> onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final twoColumn = constraints.maxWidth >= 720;
-        final cards = [
-          for (var index = 0; index < polls.length; index++)
-            AnimatedEntrance(
-              delay: Duration(milliseconds: 30 * index),
-              child: PollCard(
-                poll: polls[index],
-                onTap: () => onTap(polls[index]),
-                onEdit: busy || !canManage ? null : (poll) => onEdit(poll),
-                onToggleClosed: busy || !canManage ? null : (poll) => onToggleClosed(poll),
-                onDelete: busy || !canManage ? null : (poll) => onDelete(poll),
-              ),
-            ),
-        ];
-
-        if (!twoColumn) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final card in cards)
-                Padding(padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault), child: card),
-            ],
-          );
-        }
-
-        final left = <Widget>[];
-        final right = <Widget>[];
-        for (var index = 0; index < cards.length; index++) {
-          (index.isEven ? left : right).add(
-            Padding(padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault), child: cards[index]),
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: Column(children: left)),
-            const SizedBox(width: Dimensions.paddingSizeDefault),
-            Expanded(child: Column(children: right)),
-          ],
-        );
-      },
     );
   }
 }

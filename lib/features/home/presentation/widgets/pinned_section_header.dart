@@ -39,7 +39,7 @@ class PinnedSectionHeader extends SliverPersistentHeaderDelegate {
 /// The visible part of the header as a real widget so theme changes rebuild
 /// it through normal inherited-widget dependencies (delegates do not).
 class _PinnedHeaderContent extends StatelessWidget {
-  const _PinnedHeaderContent({required this.title, this.icon, this.trailing, required this.pinned, required this.horizontalPadding});
+  const _PinnedHeaderContent({required this.title, required this.pinned, required this.horizontalPadding, this.icon, this.trailing});
 
   final String title;
   final IconData? icon;

@@ -9,9 +9,9 @@ sealed class Result<T> extends Equatable {
   @override
   List<Object?> get props => [];
 
-  factory Result.success({required T data, String? title, String? message, String? state}) = Success<T>;
+  const factory Result.success({required T data, String? title, String? message, String? state}) = Success<T>;
 
-  factory Result.failure({required Object error, String? title, String? message, String? state, StackTrace? stackTrace}) = Failure<T>;
+  const factory Result.failure({required Object error, String? title, String? message, String? state, StackTrace? stackTrace}) = Failure<T>;
 
   /// Creates a Result from a Dio response with proper error handling
   /// If parser is not provided, returns the raw response data as data

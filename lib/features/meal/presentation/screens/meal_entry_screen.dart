@@ -1,5 +1,6 @@
 import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
 import 'package:mess_pilot/config/route/app_router.dart';
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/main_page_body.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer.dart';
@@ -258,7 +259,7 @@ class _BodyState extends State<_Body> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
             child: Padding(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+              padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeLarge),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final wide = constraints.maxWidth >= 900;
@@ -282,9 +283,7 @@ class _BodyState extends State<_Body> {
                       for (var i = 0; i < members.length; i++)
                         Padding(
                           padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-                          child: AnimatedEntrance(
-                            delay: Duration(milliseconds: 40 * i),
-                            child: _MemberRow(
+                          child: _MemberRow(
                               index: i + 1,
                               name: members[i].name,
                               photoUrl: members[i].photoUrl,
@@ -293,7 +292,6 @@ class _BodyState extends State<_Body> {
                               onEdit: () => _edit(context, members[i]),
                               onDelete: () => _delete(context, members[i]),
                             ),
-                          ),
                         ),
                     ],
                   );

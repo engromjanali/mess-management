@@ -1,3 +1,5 @@
+import 'package:mess_pilot/core/helpers/page_layout.dart';
+import 'package:mess_pilot/core/widgets/app_lazy_sliver_list.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/auth_ready_builder.dart';
@@ -140,7 +142,7 @@ class _DepositViewState extends State<_DepositView> {
                   return state.maybeWhen(
                     loading: () => const Center(child: AppLoader()),
                     error: (message) => _ErrorView(message: message),
-                    loaded: (mode, deposits, members, dateFilter, selectedDate, isAdmin, selectedMember, selectedRange, saving, isLoading, messSummary) {
+                    loaded: (mode, deposits, members, dateFilter, selectedDate, isAdmin, selectedMember, selectedRange, saving, isLoading, messSummary, memberOverview) {
                       return _LoadedContent(
                         mode: mode,
                         deposits: deposits,
@@ -238,7 +240,7 @@ class _LoadedContent extends StatelessWidget {
           summaryRowController: summaryRowController,
         );
       case DepositTab.add:
-        return _AddDepositTab(members: members, deposits: deposits, onSaved: onSaved);
+        return _AddDepositTab(members: members, onSaved: onSaved);
     }
   }
 
@@ -253,7 +255,7 @@ class _LoadedContent extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, 0),
+                    padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), 0),
                     child: SegmentedTabBar<DepositTab>(
                       tabs: [
                         PillTab(value: DepositTab.overview, label: context.local.deposits),
@@ -308,7 +310,7 @@ class _DepositOverviewTab extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                   child: Padding(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+                    padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeLarge),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -406,16 +408,6 @@ class _DepositBreakdownTabState extends State<_DepositBreakdownTab> {
     switch (widget.mode) {
       case DepositViewMode.byMember:
         return widget.selectedMember == null ? context.local.uiAllMembers : context.local.uiMemberDeposits(widget.selectedMember!.name);
-      case DepositViewMode.byDate:
-        switch (widget.dateFilter) {
-          case DepositDateFilter.allTime:
-            return context.local.uiAllDeposits;
-          case DepositDateFilter.day:
-            return context.local.uiDepositsForDate(DepositFormatters.shortDate(widget.selectedDate));
-          case DepositDateFilter.range:
-            final r = widget.selectedRange;
-            return r == null ? context.local.uiAllDeposits : context.local.uiDepositsForDate(DepositFormatters.rangeLabel(r.start, r.end));
-        }
       case DepositViewMode.mine:
         return context.local.myDeposits;
     }
@@ -439,14 +431,14 @@ class _DepositBreakdownTabState extends State<_DepositBreakdownTab> {
   @override
   Widget build(BuildContext context) {
     // Show the member name whenever the list can span more than one member.
-    final showMember = widget.mode == DepositViewMode.byDate || (widget.mode == DepositViewMode.byMember && widget.selectedMember == null);
+    final showMember = widget.mode == DepositViewMode.byMember && widget.selectedMember == null;
     final stats = _summary(context);
     final showFooter = ResponsiveHelper.isDesktop(context);
     _measureFilterBar();
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final contentWidth = (constraints.maxWidth < Dimensions.webMaxWidth ? constraints.maxWidth : Dimensions.webMaxWidth) - Dimensions.paddingSizeLarge * 2;
+        final contentWidth = (constraints.maxWidth < Dimensions.webMaxWidth ? constraints.maxWidth : Dimensions.webMaxWidth) - PageLayout.sidePadding(context) * 2;
         return Stack(
           children: [
             Positioned.fill(
@@ -457,7 +449,7 @@ class _DepositBreakdownTabState extends State<_DepositBreakdownTab> {
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                         child: Padding(
-                          padding: EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, widget.isAdmin ? 0 : Dimensions.paddingSizeLarge),
+                          padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), widget.isAdmin ? 0 : Dimensions.paddingSizeLarge),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -482,49 +474,29 @@ class _DepositBreakdownTabState extends State<_DepositBreakdownTab> {
                         selectedRange: widget.selectedRange,
                       ),
                     ),
-                  SliverLayoutBuilder(
-                    builder: (context, sliverConstraints) {
-                      final remaining = sliverConstraints.viewportMainAxisExtent - sliverConstraints.precedingScrollExtent;
-                      final list = Align(alignment: Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeExtraSmall, Dimensions.paddingSizeLarge, Dimensions.paddingSizeDefault),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                SectionTitle(title: _listTitle(context), icon: Icons.receipt_long_rounded),
-                                if (widget.deposits.isEmpty)
-                                  const _EmptyView()
-                                else
-                                  _DepositList(
-                                    deposits: widget.deposits,
-                                    showMember: showMember,
-                                    isAdmin: widget.isAdmin,
-                                    onEdit: (d) => _onEdit(context, d),
-                                    onDelete: (d) => _onDelete(context, d),
-                                  ),
-                                SizedBox(height: context.bottomPadding + Dimensions.paddingSizeExtraLarge),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                      if (!showFooter) return SliverToBoxAdapter(child: list);
-                      return SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ConstrainedBox(
-                              constraints: BoxConstraints(minHeight: remaining),
-                              child: list,
-                            ),
-                            const AppFooter(),
-                          ],
-                        ),
-                      );
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(PageLayout.sliverSide(context, constraints.maxWidth), Dimensions.paddingSizeExtraSmall, PageLayout.sliverSide(context, constraints.maxWidth), 0),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SectionTitle(title: _listTitle(context), icon: Icons.receipt_long_rounded),
+                          if (widget.deposits.isEmpty) const _EmptyView(),
+                        ],
+                      ),
+                    ),
+                  ),
+                  AppLazySliverList(
+                    width: constraints.maxWidth,
+                    twoColumns: true,
+                    bottom: context.bottomPadding + Dimensions.paddingSizeExtraLarge,
+                    itemCount: widget.deposits.length,
+                    itemBuilder: (context, i) {
+                      final deposit = widget.deposits[i];
+                      return DepositTile(deposit: deposit, showMember: showMember, showActions: widget.isAdmin, onEdit: () => _onEdit(context, deposit), onDelete: () => _onDelete(context, deposit));
                     },
                   ),
+                  if (showFooter) const SliverFillRemaining(hasScrollBody: false, child: Align(alignment: Alignment.bottomCenter, child: AppFooter())),
                 ],
               ),
             ),
@@ -595,7 +567,7 @@ class _DepositFilterHeader extends SliverPersistentHeaderDelegate {
               child: SizedBox(
                 width: double.infinity,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeDefault),
+                  padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeDefault),
                   child: DepositFilterBar(
                     mode: mode,
                     members: members,
@@ -619,10 +591,9 @@ class _DepositFilterHeader extends SliverPersistentHeaderDelegate {
 
 /// The "Add deposit" tab — the same form used in the sheet, hosted inline.
 class _AddDepositTab extends StatefulWidget {
-  const _AddDepositTab({required this.members, required this.deposits, required this.onSaved});
+  const _AddDepositTab({required this.members, required this.onSaved});
 
   final List<DepositMemberEntity> members;
-  final List<DepositEntity> deposits;
   final VoidCallback onSaved;
 
   @override
@@ -636,25 +607,23 @@ class _AddDepositTabState extends State<_AddDepositTab> {
   void initState() {
     super.initState();
     _selectedMemberId = widget.members.isNotEmpty ? widget.members.first.id : null;
-    _ensureAllDeposits();
+    _loadOverview();
   }
 
-  /// The history panel needs every member's deposits. If the current filter
-  /// only holds a subset, switch the bloc to "all members" once.
-  void _ensureAllDeposits() {
-    final showingAll = context.read<DepositBloc>().state.maybeWhen(
-          loaded: (mode, deposits, members, dateFilter, selectedDate, isAdmin, selectedMember, selectedRange, saving, isLoading, messSummary) =>
-              mode == DepositViewMode.byMember && selectedMember == null,
-          orElse: () => true,
-        );
-    if (!showingAll) context.read<DepositBloc>().add(const DepositEvent.selectMember(null));
+  /// The preview panel reads one member's deposits straight from the server,
+  /// so it never depends on (or disturbs) the active list filter.
+  void _loadOverview() {
+    context.read<DepositBloc>().add(DepositEvent.loadMemberOverview(_selectedMemberId));
   }
 
   @override
   void didUpdateWidget(covariant _AddDepositTab oldWidget) {
     super.didUpdateWidget(oldWidget);
     final stillExists = widget.members.any((m) => m.id == _selectedMemberId);
-    if (!stillExists) _selectedMemberId = widget.members.isNotEmpty ? widget.members.first.id : null;
+    if (!stillExists) {
+      _selectedMemberId = widget.members.isNotEmpty ? widget.members.first.id : null;
+      _loadOverview();
+    }
   }
 
   DepositMemberEntity? get _selectedMember {
@@ -673,7 +642,10 @@ class _AddDepositTabState extends State<_AddDepositTab> {
       inline: true,
       showHeader: false,
       popOnSave: false,
-      onMemberChanged: (id) => setState(() => _selectedMemberId = id),
+      onMemberChanged: (id) {
+        setState(() => _selectedMemberId = id);
+        context.read<DepositBloc>().add(DepositEvent.loadMemberOverview(id));
+      },
       onCancel: widget.onSaved,
       onSave: ({required memberId, required amount, required date, note}) {
         bloc.add(DepositEvent.add(memberId: memberId, amount: amount, date: date, note: note));
@@ -681,17 +653,21 @@ class _AddDepositTabState extends State<_AddDepositTab> {
       },
     );
 
-    final memberDeposits = widget.deposits.where((d) => d.memberId == _selectedMemberId).toList();
-    final recent = [...memberDeposits]..sort((a, b) => b.date.compareTo(a.date));
+    return BlocBuilder<DepositBloc, DepositState>(
+      builder: (context, state) {
+        final memberDeposits = state.maybeWhen(
+          loaded: (mode, deposits, members, dateFilter, selectedDate, isAdmin, selectedMember, selectedRange, saving, isLoading, messSummary, memberOverview) => memberOverview,
+          orElse: () => const <DepositEntity>[],
+        );
 
-    final summary = _MemberSummaryCard(
-      member: _selectedMember,
-      entries: memberDeposits.length,
-      credit: memberDeposits.totalCredit,
-      debit: memberDeposits.totalDebit,
-      net: memberDeposits.net,
-    );
-    final breakdown = _MemberBreakdownCard(deposits: recent.take(6).toList());
+        final summary = _MemberSummaryCard(
+          member: _selectedMember,
+          entries: memberDeposits.length,
+          credit: memberDeposits.totalCredit,
+          debit: memberDeposits.totalDebit,
+          net: memberDeposits.net,
+        );
+        final breakdown = _MemberBreakdownCard(deposits: memberDeposits.take(6).toList());
 
     return LayoutBuilder(
       builder: (context, viewportConstraints) {
@@ -706,7 +682,7 @@ class _AddDepositTabState extends State<_AddDepositTab> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                   child: Padding(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+                    padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeLarge),
                     child: LayoutBuilder(
                       builder: (context, constraints) {
                         if (constraints.maxWidth >= 900) {
@@ -756,6 +732,8 @@ class _AddDepositTabState extends State<_AddDepositTab> {
           ],
         ),
       );
+      },
+    );
       },
     );
   }
@@ -1110,65 +1088,6 @@ class _Sparkle extends StatelessWidget {
         boxShadow: [BoxShadow(color: color.withValues(alpha: 0.12), blurRadius: 8, offset: const Offset(0, 3))],
       ),
       child: Icon(icon, size: 14, color: color),
-    );
-  }
-}
-
-/// Responsive deposit list — a single column on phones, two balanced columns
-/// once there's room (tablet / desktop).
-class _DepositList extends StatelessWidget {
-  const _DepositList({required this.deposits, required this.showMember, required this.isAdmin, required this.onEdit, required this.onDelete});
-
-  final List<DepositEntity> deposits;
-  final bool showMember;
-  final bool isAdmin;
-  final ValueChanged<DepositEntity> onEdit;
-  final ValueChanged<DepositEntity> onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final twoColumn = constraints.maxWidth >= 720;
-        final tiles = [
-          for (var i = 0; i < deposits.length; i++)
-            AnimatedEntrance(
-              delay: Duration(milliseconds: 25 * i),
-              child: DepositTile(deposit: deposits[i], showMember: showMember, showActions: isAdmin, onEdit: () => onEdit(deposits[i]), onDelete: () => onDelete(deposits[i])),
-            ),
-        ];
-
-        if (!twoColumn) {
-          return Column(
-            children: [
-              for (final tile in tiles)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-                  child: tile,
-                ),
-            ],
-          );
-        }
-
-        final left = <Widget>[];
-        final right = <Widget>[];
-        for (var i = 0; i < tiles.length; i++) {
-          (i.isEven ? left : right).add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-              child: tiles[i],
-            ),
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: Column(children: left)),
-            const SizedBox(width: Dimensions.paddingSizeDefault),
-            Expanded(child: Column(children: right)),
-          ],
-        );
-      },
     );
   }
 }

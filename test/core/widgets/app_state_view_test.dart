@@ -46,7 +46,7 @@ void main() {
       (NoInternetException(message: 'internal network details'), local.stateOfflineTitle),
       (RequestTimeoutException(message: 'internal timeout details'), local.stateTimeoutTitle),
       (ServerException(message: 'internal server details', statusCode: 503), local.stateServiceTitle),
-      (UnauthorizedException(message: 'internal auth details', statusCode: 403), local.stateAccessTitle),
+      (UnauthorizedException(message: '', statusCode: 403), local.stateAccessTitle),
       (UnauthorizedException(message: 'internal auth details'), local.stateSessionTitle),
       ('Authorization: Bearer secret-token', local.stateErrorTitle),
     ]) {

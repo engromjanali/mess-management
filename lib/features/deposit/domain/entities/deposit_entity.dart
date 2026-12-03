@@ -63,3 +63,23 @@ extension DepositListX on List<DepositEntity> {
   /// Net balance — credits minus debits (signed).
   double get net => fold<double>(0, (sum, d) => sum + d.amount);
 }
+
+/// Which deposits a list request wants (server-side filtering).
+///
+/// All fields are optional; an empty filter returns the whole season.
+class DepositFilter extends Equatable {
+  /// Only deposits recorded for this member (a membership id).
+  final String? memberId;
+
+  /// A single day, or an inclusive [start]..[end] range.
+  final DateTime? date;
+  final DateTime? start;
+  final DateTime? end;
+
+  const DepositFilter({this.memberId, this.date, this.start, this.end});
+
+  static const empty = DepositFilter();
+
+  @override
+  List<Object?> get props => [memberId, date, start, end];
+}

@@ -1,4 +1,5 @@
 import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
@@ -222,7 +223,7 @@ class _OpinionScreenState extends State<OpinionScreen> {
     ));
     final content = isAdmin && _canCreate && !_loading
         ? Column(children: [
-            Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth), child: Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, 0), child: SegmentedTabBar<_OpinionPageTab>(tabs: [PillTab(value: _OpinionPageTab.opinions, label: context.local.opinionMessages), PillTab(value: _OpinionPageTab.create, label: context.local.create)], selected: _tab, onChanged: (value) => context.go(value == _OpinionPageTab.create ? AppRoutes.createOpinionPeriod : AppRoutes.opinions))))),
+            Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth), child: Padding(padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), 0), child: SegmentedTabBar<_OpinionPageTab>(tabs: [PillTab(value: _OpinionPageTab.opinions, label: context.local.opinionMessages), PillTab(value: _OpinionPageTab.create, label: context.local.create)], selected: _tab, onChanged: (value) => context.go(value == _OpinionPageTab.create ? AppRoutes.createOpinionPeriod : AppRoutes.opinions))))),
             Expanded(child: _tab == _OpinionPageTab.opinions ? opinionContent : OpinionPeriodFormScreen(embedded: true, onSubmitted: _createPeriodResult)),
           ])
         : opinionContent;
@@ -478,7 +479,7 @@ class _OpinionBody extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                   child: Padding(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+                    padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeLarge),
                     child: periods.isEmpty
                         ? const _EmptyOpinionView()
                         : Column(

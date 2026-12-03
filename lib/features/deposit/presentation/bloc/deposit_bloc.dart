@@ -15,10 +15,7 @@ import 'package:mess_pilot/features/deposit/presentation/bloc/deposit_view_mode.
 @injectable
 class DepositBloc extends Bloc<DepositEvent, DepositState> {
   final GetDepositMembersUseCase _getMembers;
-  final GetAllDepositsUseCase _getAllDeposits;
-  final GetMemberDepositsUseCase _getMemberDeposits;
-  final GetDepositsByDateUseCase _getDepositsByDate;
-  final GetDepositsInRangeUseCase _getDepositsInRange;
+  final GetDepositsUseCase _getDeposits;
   final GetMyDepositsUseCase _getMyDeposits;
   final AddDepositUseCase _addDeposit;
   final UpdateDepositUseCase _updateDeposit;
@@ -33,16 +30,20 @@ class DepositBloc extends Bloc<DepositEvent, DepositState> {
   DateTime _selectedDate = DateTime.now();
   DateTimeRange? _selectedRange;
   DepositMessSummaryEntity? _messSummary;
+
+  /// The add form's server-side preview of one member's deposits.
+  List<DepositEntity> _memberOverview = const [];
+
   // Bumped by every reload; a response whose number is no longer current is dropped,
   // so a slow earlier filter can't overwrite the list of a newer one.
   int _reloadRequest = 0;
 
+  // Same guard for the member overview requests.
+  int _overviewRequest = 0;
+
   DepositBloc(
     this._getMembers,
-    this._getAllDeposits,
-    this._getMemberDeposits,
-    this._getDepositsByDate,
-    this._getDepositsInRange,
+    this._getDeposits,
     this._getMyDeposits,
     this._addDeposit,
     this._updateDeposit,
@@ -54,6 +55,7 @@ class DepositBloc extends Bloc<DepositEvent, DepositState> {
     on<DepositChangeDateFilter>(_onChangeDateFilter);
     on<DepositSelectDate>(_onSelectDate);
     on<DepositSelectRange>(_onSelectRange);
+    on<DepositLoadMemberOverview>(_onLoadMemberOverview);
     on<DepositAdd>(_onAdd);
     on<DepositUpdate>(_onUpdate);
     on<DepositDelete>(_onDelete);
@@ -103,7 +105,6 @@ class DepositBloc extends Bloc<DepositEvent, DepositState> {
 
   Future<void> _onChangeDateFilter(DepositChangeDateFilter event, Emitter<DepositState> emit) async {
     if (!_isAdmin) return;
-    _mode = DepositViewMode.byDate;
     _dateFilter = event.filter;
     _emitLoading(emit);
     await _reload(emit);
@@ -111,7 +112,6 @@ class DepositBloc extends Bloc<DepositEvent, DepositState> {
 
   Future<void> _onSelectDate(DepositSelectDate event, Emitter<DepositState> emit) async {
     if (!_isAdmin) return;
-    _mode = DepositViewMode.byDate;
     _dateFilter = DepositDateFilter.day;
     _selectedDate = DateTime(event.date.year, event.date.month, event.date.day);
     _emitLoading(emit);
@@ -120,11 +120,37 @@ class DepositBloc extends Bloc<DepositEvent, DepositState> {
 
   Future<void> _onSelectRange(DepositSelectRange event, Emitter<DepositState> emit) async {
     if (!_isAdmin) return;
-    _mode = DepositViewMode.byDate;
     _dateFilter = DepositDateFilter.range;
     _selectedRange = DateTimeRange(start: event.start, end: event.end);
     _emitLoading(emit);
     await _reload(emit);
+  }
+
+  /// The add form's preview of one member's deposits, always fetched from the
+  /// server so the panel never filters the active list client-side.
+  Future<void> _onLoadMemberOverview(DepositLoadMemberOverview event, Emitter<DepositState> emit) async {
+    final id = event.memberId;
+    if (id == null) {
+      _memberOverview = const [];
+      ++_overviewRequest;
+      _emitOverview(emit, _memberOverview);
+      return;
+    }
+    final request = ++_overviewRequest;
+    final result = await _getDeposits(DepositFilter(memberId: id));
+    if (request != _overviewRequest) return; // A newer overview request took over.
+    result.when(
+      success: (s) {
+        _memberOverview = s.data;
+        _emitOverview(emit, s.data);
+      },
+      failure: (f) => _emitErrorKeepingContent(emit, f.error.toString()),
+    );
+  }
+
+  void _emitOverview(Emitter<DepositState> emit, List<DepositEntity> overview) {
+    final current = state;
+    if (current is DepositLoaded) emit(current.copyWith(memberOverview: overview));
   }
 
   Future<void> _onAdd(DepositAdd event, Emitter<DepositState> emit) async {
@@ -151,17 +177,7 @@ class DepositBloc extends Bloc<DepositEvent, DepositState> {
     final Result<List<DepositEntity>> result;
     switch (_mode) {
       case DepositViewMode.byMember:
-        result = _selectedMember == null ? await _getAllDeposits(const NoParams()) : await _getMemberDeposits(_selectedMember!.id);
-      case DepositViewMode.byDate:
-        switch (_dateFilter) {
-          case DepositDateFilter.allTime:
-            result = await _getAllDeposits(const NoParams());
-          case DepositDateFilter.day:
-            result = await _getDepositsByDate(_selectedDate);
-          case DepositDateFilter.range:
-            final range = _selectedRange;
-            result = range == null ? await _getAllDeposits(const NoParams()) : await _getDepositsInRange(DepositRangeParams(start: range.start, end: range.end));
-        }
+        result = await _getDeposits(_memberFilter);
       case DepositViewMode.mine:
         result = await _getMyDeposits(const NoParams());
     }
@@ -173,12 +189,22 @@ class DepositBloc extends Bloc<DepositEvent, DepositState> {
     result.when(success: (s) => emit(_loaded(s.data)), failure: (f) => emit(DepositState.error(f.error.toString())));
   }
 
+  /// The server-side filter matching the member view: the member selection
+  /// (if any) narrowed further by the date scope.
+  DepositFilter get _memberFilter => switch (_dateFilter) {
+    DepositDateFilter.allTime => DepositFilter(memberId: _selectedMember?.id),
+    DepositDateFilter.day => DepositFilter(memberId: _selectedMember?.id, date: _selectedDate),
+    DepositDateFilter.range => _selectedRange == null
+        ? DepositFilter(memberId: _selectedMember?.id)
+        : DepositFilter(memberId: _selectedMember?.id, start: _selectedRange!.start, end: _selectedRange!.end),
+  };
+
   /// Admin-only mess overview over every deposit, so it ignores the list filter.
   /// Reuses [listResult] when it already holds every deposit (all members / all time).
   Future<DepositMessSummaryEntity?> _loadMessSummary(Result<List<DepositEntity>> listResult) async {
     if (!_isAdmin) return null;
-    final listIsAll = (_mode == DepositViewMode.byMember && _selectedMember == null) || (_mode == DepositViewMode.byDate && (_dateFilter == DepositDateFilter.allTime || (_dateFilter == DepositDateFilter.range && _selectedRange == null)));
-    final allResult = listIsAll ? listResult : await _getAllDeposits(const NoParams());
+    final listIsAll = _mode == DepositViewMode.byMember && _selectedMember == null && _dateFilter == DepositDateFilter.allTime;
+    final allResult = listIsAll ? listResult : await _getDeposits(DepositFilter.empty);
     // A manager is also a member, so the overview always carries their own totals.
     final myResult = _mode == DepositViewMode.mine ? listResult : await _getMyDeposits(const NoParams());
     final myDeposits = myResult.when(success: (s) => s.data, failure: (_) => null);
@@ -233,5 +259,6 @@ class DepositBloc extends Bloc<DepositEvent, DepositState> {
     selectedMember: _selectedMember,
     selectedRange: _selectedRange,
     messSummary: _messSummary,
+    memberOverview: _memberOverview,
   );
 }

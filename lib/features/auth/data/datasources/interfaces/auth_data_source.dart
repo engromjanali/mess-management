@@ -14,7 +14,7 @@ abstract class AuthDataSource {
   Future<UserModel> googleLogin({required String idToken});
 
   /// Register a new account and return the signed-in user
-  Future<UserModel> register({required String fullName, String? email, required String password, String? phone});
+  Future<UserModel> register({required String fullName, required String password, String? email, String? phone});
 
   /// Asks the backend to send a password-reset code to [identifier]: by email
   /// for an email address, by SMS for a phone number (E.164).

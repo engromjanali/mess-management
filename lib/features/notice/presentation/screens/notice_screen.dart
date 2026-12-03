@@ -1,3 +1,5 @@
+import 'package:mess_pilot/core/helpers/page_layout.dart';
+import 'package:mess_pilot/core/widgets/app_lazy_sliver_list.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'dart:async';
@@ -21,7 +23,6 @@ import 'package:mess_pilot/core/widgets/pill_tab_bar.dart';
 import 'package:mess_pilot/core/widgets/segmented_tab_bar.dart';
 import 'package:mess_pilot/core/widgets/web_page_title_bar.dart';
 
-import 'package:mess_pilot/features/home/presentation/widgets/animated_entrance.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/dashboard_top_bar.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer.dart';
 import 'package:mess_pilot/features/notice/domain/entities/notice_entity.dart';
@@ -96,7 +97,7 @@ class _NoticeViewState extends State<_NoticeView> {
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, 0),
+                          padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), 0),
                           child: SegmentedTabBar<_NoticeTab>(
                             tabs: [
                               PillTab(value: _NoticeTab.notices, label: context.local.notices),
@@ -258,121 +259,46 @@ class _NoticeBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isBigTab(context);
+    final edit = busy ? null : (NoticeEntity notice) => _onEdit(context, notice);
+    final delete = busy ? null : (NoticeEntity notice) => _onDelete(context, notice);
+    final togglePin = busy ? null : (NoticeEntity notice) => _onTogglePin(context, notice);
 
     return Stack(
       children: [
         RefreshIndicator(
           onRefresh: () => _onRefresh(context),
           child: LayoutBuilder(
-            builder: (context, viewport) => SingleChildScrollView(
+            builder: (context, viewport) => CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: isDesktop ? viewport.maxHeight : viewport.maxHeight),
-                    child: Align(alignment: notices.isEmpty ? Alignment.center : Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
-                        child: Padding(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                          child: notices.isEmpty
-                              ? const _EmptyView()
-                              : _NoticeList(
-                                  notices: notices,
-                                  isAdmin: isAdmin,
-                                  onEdit: busy ? null : (n) => _onEdit(context, n),
-                                  onDelete: busy ? null : (n) => _onDelete(context, n),
-                                  onTogglePin: busy ? null : (n) => _onTogglePin(context, n),
-                                ),
-                        ),
-                      ),
-                    ),
+              slivers: [
+                if (notices.isEmpty)
+                  const SliverFillRemaining(hasScrollBody: false, child: Center(child: _EmptyView()))
+                else
+                  AppLazySliverList(
+                    width: viewport.maxWidth,
+                    twoColumns: true,
+                    top: Dimensions.paddingSizeLarge,
+                    bottom: context.bottomPadding + 72,
+                    itemCount: notices.length,
+                    itemBuilder: (context, i) {
+                      final notice = notices[i];
+                      return NoticeCard(
+                        notice: notice,
+                        showActions: isAdmin,
+                        onTap: () => context.go(AppRoutes.getNoticeDetailsRoute(notice.id), extra: notice),
+                        onEdit: edit == null ? null : () => edit(notice),
+                        onDelete: delete == null ? null : () => delete(notice),
+                        onTogglePin: togglePin == null ? null : () => togglePin(notice),
+                      );
+                    },
                   ),
-                if (ResponsiveHelper.isDesktop(context)) const AppFooter(),
+                if (ResponsiveHelper.isDesktop(context)) const SliverFillRemaining(hasScrollBody: false, child: Align(alignment: Alignment.bottomCenter, child: AppFooter())),
               ],
             ),
           ),
         ),
-      ),
         if (busy) const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(minHeight: 2)),
       ],
-    );
-  }
-}
-
-/// Responsive notice list — single column on phones, two columns on wide
-/// screens (tablet / desktop).
-class _NoticeList extends StatelessWidget {
-  const _NoticeList({required this.notices, required this.isAdmin, required this.onEdit, required this.onDelete, required this.onTogglePin});
-
-  final List<NoticeEntity> notices;
-  final bool isAdmin;
-
-  /// Null while another action runs, which disables the card buttons.
-  final ValueChanged<NoticeEntity>? onEdit;
-  final ValueChanged<NoticeEntity>? onDelete;
-  final ValueChanged<NoticeEntity>? onTogglePin;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final twoColumn = constraints.maxWidth >= 720;
-        final cards = [
-          for (var i = 0; i < notices.length; i++)
-            AnimatedEntrance(
-              delay: Duration(milliseconds: 30 * i),
-              child: NoticeCard(
-                notice: notices[i],
-                showActions: isAdmin,
-                onTap: () => context.go(AppRoutes.getNoticeDetailsRoute(notices[i].id), extra: notices[i]),
-                onEdit: onEdit == null ? null : () => onEdit!(notices[i]),
-                onDelete: onDelete == null ? null : () => onDelete!(notices[i]),
-                onTogglePin: onTogglePin == null ? null : () => onTogglePin!(notices[i]),
-              ),
-            ),
-        ];
-
-        if (!twoColumn) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final card in cards)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-                  child: card,
-                ),
-              SizedBox(height: context.bottomPadding + 72),
-            ],
-          );
-        }
-
-        final left = <Widget>[];
-        final right = <Widget>[];
-        for (var i = 0; i < cards.length; i++) {
-          (i.isEven ? left : right).add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-              child: cards[i],
-            ),
-          );
-        }
-        return Column(
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: Column(children: left)),
-                const SizedBox(width: Dimensions.paddingSizeDefault),
-                Expanded(child: Column(children: right)),
-              ],
-            ),
-            SizedBox(height: context.bottomPadding + 72),
-          ],
-        );
-      },
     );
   }
 }

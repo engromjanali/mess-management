@@ -19,6 +19,8 @@ class FundState with _$FundState {
   /// [dateFilter] is the active scope; [selectedDate] / [selectedRange]
   /// describe what that scope points at. [isAdmin] gates add / edit / delete.
   /// [saving] flags an in-flight mutation so the UI can show subtle progress.
+  /// [isLoading] flags an in-flight scope reload so the UI can show subtle
+  /// progress while the current list stays visible.
   const factory FundState.loaded({
     required List<FundEntity> funds,
     required FundDateFilter dateFilter,
@@ -26,6 +28,7 @@ class FundState with _$FundState {
     required bool isAdmin,
     DateTimeRange? selectedRange,
     @Default(false) bool saving,
+    @Default(false) bool isLoading,
   }) = FundLoaded;
 
   /// Loading failed.

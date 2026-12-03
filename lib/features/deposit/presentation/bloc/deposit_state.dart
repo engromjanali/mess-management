@@ -22,6 +22,8 @@ class DepositState with _$DepositState {
   /// and the by-member filter (empty for non-admins). [saving] flags an
   /// in-flight add/update/delete so the UI can show subtle progress.
   /// [messSummary] is the admin-only, filter-independent mess overview.
+  /// [memberOverview] is the server-side preview of the add form's selected
+  /// member's deposits — never derived from the filtered list.
   const factory DepositState.loaded({
     required DepositViewMode mode,
     required List<DepositEntity> deposits,
@@ -34,6 +36,7 @@ class DepositState with _$DepositState {
     @Default(false) bool saving,
     @Default(false) bool isLoading,
     DepositMessSummaryEntity? messSummary,
+    @Default([]) List<DepositEntity> memberOverview,
   }) = DepositLoaded;
 
   /// Loading failed.

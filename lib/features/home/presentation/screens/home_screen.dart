@@ -286,9 +286,7 @@ class _PhoneDashboardState extends State<_PhoneDashboard> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeSmall, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge),
             sliver: SliverToBoxAdapter(
-              child: AnimatedEntrance(
-                child: MemberStatsTable(members: dashboard.members, mealRate: dashboard.mealRate),
-              ),
+              child: MemberStatsTable(members: dashboard.members, mealRate: dashboard.mealRate),
             ),
           ),
         ],
@@ -337,7 +335,7 @@ class _DesktopDashboardState extends State<_DesktopDashboard> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       SectionTitle(title: context.local.members, icon: Icons.bar_chart_rounded),
-      AnimatedEntrance(child: MemberStatsTable(members: dashboard.members, mealRate: dashboard.mealRate)),
+      MemberStatsTable(members: dashboard.members, mealRate: dashboard.mealRate),
     ],
   );
 

@@ -26,7 +26,9 @@ class AnimatedBottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.customThemeColors;
 
-    return IgnorePointer(
+    // Own layer: the blurred shadow and opacity animation repaint here, not with the tab content.
+    return RepaintBoundary(
+      child: IgnorePointer(
       ignoring: !visible,
       child: AnimatedSlide(
         duration: const Duration(milliseconds: 320),
@@ -63,6 +65,7 @@ class AnimatedBottomNavBar extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }
@@ -137,6 +140,7 @@ class _ProfileNavImage extends StatelessWidget {
             : Image.network(
                 imageUrl,
                 fit: BoxFit.cover,
+                cacheWidth: 90,
                 errorBuilder: (context, error, stackTrace) => ColoredBox(
                   color: colors.primaryColor.withValues(alpha: 0.12),
                   child: Icon(fallbackIcon, color: colors.primaryColor, size: Dimensions.iconSizeSmall),

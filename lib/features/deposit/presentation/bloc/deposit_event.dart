@@ -17,14 +17,18 @@ class DepositEvent with _$DepositEvent {
   /// [memberId] means "all members".
   const factory DepositEvent.selectMember(String? memberId) = DepositSelectMember;
 
-  /// Switch the by-date scope (e.g. to "all time").
+  /// Switch the date scope applied on the member view (e.g. to "all time").
   const factory DepositEvent.changeDateFilter(DepositDateFilter filter) = DepositChangeDateFilter;
 
-  /// Show every member's deposits on a single [date] (by-date / day scope).
+  /// Narrow the member view to a single [date].
   const factory DepositEvent.selectDate(DateTime date) = DepositSelectDate;
 
-  /// Show every member's deposits within an inclusive range (by-date / range).
+  /// Narrow the member view to an inclusive date range.
   const factory DepositEvent.selectRange({required DateTime start, required DateTime end}) = DepositSelectRange;
+
+  /// Load the selected member's own deposits for the add form's preview
+  /// straight from the server (a null [memberId] clears the preview).
+  const factory DepositEvent.loadMemberOverview(String? memberId) = DepositLoadMemberOverview;
 
   /// Record a deposit for one member. [amount] is signed
   /// (positive → credit, negative → debit).

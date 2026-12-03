@@ -21,7 +21,7 @@ class StatCardGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final crossAxisExtent = constraints.maxWidth;
-        final columnCount = StatCard.columnsFor(context, crossAxisExtent, maxCardExtent: maxCardExtent, spacing: spacing);
+        final columnCount = StatCard.columnsFor(context, crossAxisExtent, maxCardExtent: maxCardExtent);
         final cardWidth = (crossAxisExtent - spacing * (columnCount - 1)) / columnCount;
         return GridView.builder(
           shrinkWrap: true,

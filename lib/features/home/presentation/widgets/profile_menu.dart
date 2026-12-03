@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:mess_pilot/config/route/app_router.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
@@ -56,6 +55,7 @@ List<ProfileMenuSection> profileMenuSections(BuildContext context, {required boo
     // Everyone has memberships; managers also see the mess side there.
     ProfileMenuItem(icon: Icons.manage_accounts_rounded, title: context.local.membership, subtitle: context.local.membershipSubtitle, route: AppRoutes.manageMembership),
     if (canManage) ProfileMenuItem(icon: Icons.event_repeat_rounded, title: context.local.seasonManagement, subtitle: context.local.seasonManagementSubtitle, route: AppRoutes.seasons),
+    ProfileMenuItem(icon: Icons.summarize_outlined, title: context.local.seasonSummary, subtitle: context.local.seasonSummarySubtitle, route: AppRoutes.seasonSummary),
     ProfileMenuItem(icon: Icons.savings_outlined, title: context.local.fund, subtitle: context.local.fundSubtitle, route: AppRoutes.funds),
   ]),
   ProfileMenuSection(title: context.local.menuSectionCommunity, items: [
@@ -88,5 +88,5 @@ Future<void> confirmSignOut(BuildContext context, {VoidCallback? beforeSignOut})
   if (!confirmed || !context.mounted) return;
   beforeSignOut?.call();
   authBloc.add(const AuthEvent.logoutRequested());
-  context.go(AppRoutes.getLoginRoute());
+  resetToLogin();
 }

@@ -1,6 +1,12 @@
 import 'package:date_time_picker_sheet/date_time_picker_sheet.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mess_pilot/config/util/dimensions.dart';
+import 'package:mess_pilot/core/assets/fonts.gen.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
+// The picker package reads the framework's Theme, not material_ui's forked one,
+// so its sheet otherwise renders with the fallback framework theme (wrong colors).
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy show ColorScheme, Colors, showDialog, showModalBottomSheet, Theme, ThemeData, ThemeExtension;
 
 /// The app's single entry to the `date_time_picker_sheet` picker: a bottom
 /// sheet on phones, a dialog on wide screens, with the app's translations.
@@ -10,8 +16,8 @@ class AppDateTimePicker {
 
   /// Picks a date and time between [firstDate] and [lastDate] (inclusive).
   static Future<DateTime?> pickDateTime(BuildContext context, {required DateTime initial, required DateTime firstDate, required DateTime lastDate, String? title}) async {
-    final result = await showDateTimePicker(
-      _root(context),
+    final result = await _show(
+      context,
       config: DateTimePickerConfig(initialStart: _clamp(initial, firstDate, lastDate), firstDate: firstDate, lastDate: lastDate, labels: _labels(context, title: title)),
     );
     return result?.start;
@@ -20,18 +26,18 @@ class AppDateTimePicker {
   /// Picks a day between [firstDate] and [lastDate]; the result is at midnight.
   static Future<DateTime?> pickDate(BuildContext context, {required DateTime initial, required DateTime firstDate, required DateTime lastDate, String? title}) async {
     final first = DateUtils.dateOnly(firstDate);
-    final result = await showDateTimePicker(
-      _root(context),
+    final result = await _show(
+      context,
       config: DateTimePickerConfig(pickerType: DateTimePickerType.date, initialStart: _clamp(DateUtils.dateOnly(initial), first, lastDate), firstDate: first, lastDate: lastDate, labels: _labels(context, dateTitle: title)),
     );
     return result?.start;
   }
 
   /// Picks a range of days between [firstDate] and [lastDate]; a one-day range is allowed.
-  static Future<DateTimeRange?> pickDateRange(BuildContext context, {DateTimeRange? initial, required DateTime firstDate, required DateTime lastDate}) async {
+  static Future<DateTimeRange?> pickDateRange(BuildContext context, {required DateTime firstDate, required DateTime lastDate, DateTimeRange? initial}) async {
     final first = DateUtils.dateOnly(firstDate);
-    final result = await showDateTimePicker(
-      _root(context),
+    final result = await _show(
+      context,
       config: DateTimePickerConfig(
         mode: DateTimePickerMode.range,
         pickerType: DateTimePickerType.date,
@@ -48,12 +54,59 @@ class AppDateTimePicker {
 
   /// Picks a time on [initial]'s day; the day itself does not change.
   static Future<DateTime?> pickTime(BuildContext context, {required DateTime initial, String? title}) async {
-    final result = await showDateTimePicker(
-      _root(context),
+    final result = await _show(
+      context,
       // allowPast: the day can be an old record's date.
       config: DateTimePickerConfig(pickerType: DateTimePickerType.time, initialStart: initial, allowPast: true, labels: _labels(context, timeTitle: title)),
     );
     return result?.start;
+  }
+
+  /// Presents the picker the way the package does (dialog on wide screens,
+  /// sheet otherwise) but under the app's theme, mirrored onto the framework's
+  /// [legacy.ThemeData] so the package resolves its colors correctly.
+  static Future<DateTimePickerResult?> _show(BuildContext context, {required DateTimePickerConfig config}) {
+    final root = _root(context);
+    final asDialog = MediaQuery.sizeOf(root).width >= 600;
+    if (asDialog) {
+      return legacy.showDialog<DateTimePickerResult>(context: root, builder: (_) => _themed(context, DateTimePickerDialog(config: config)));
+    }
+    return legacy.showModalBottomSheet<DateTimePickerResult>(
+      context: root,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: legacy.Colors.transparent,
+      builder: (_) => _themed(context, DateTimePickerSheet(config: config)),
+    );
+  }
+
+  static Widget _themed(BuildContext context, Widget child) {
+    final colors = context.customThemeColors;
+    final theme = legacy.ThemeData(
+      useMaterial3: true,
+      fontFamily: FontFamily.sFProRounded,
+      brightness: context.isDarkMode ? Brightness.dark : Brightness.light,
+      colorScheme: legacy.ColorScheme(
+        brightness: context.isDarkMode ? Brightness.dark : Brightness.light,
+        primary: colors.primaryColor,
+        onPrimary: legacy.Colors.white,
+        secondary: colors.secondaryColor,
+        onSecondary: legacy.Colors.white,
+        error: colors.errorColor,
+        onError: legacy.Colors.white,
+        surface: colors.backgroundColor,
+        onSurface: colors.textPrimaryColor,
+      ),
+      scaffoldBackgroundColor: colors.backgroundColor,
+    ).copyWith(
+      extensions: <legacy.ThemeExtension>[
+        // Mirror the app's sheet chrome: background like the app's other sheets,
+        // the same corner radius, and a visible tile fill (the picker's own
+        // default is the framework disabled color, which is invisible in dark).
+        DateTimePickerThemeData(surfaceColor: colors.backgroundColor, sectionColor: colors.borderColor, containerRadius: Dimensions.radiusExtra2Large),
+      ],
+    );
+    return legacy.Theme(data: theme, child: child);
   }
 
   // The package has no useRootNavigator option; its root context makes the sheet cover the bottom navigation bar.

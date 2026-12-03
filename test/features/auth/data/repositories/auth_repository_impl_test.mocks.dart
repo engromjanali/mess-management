@@ -74,14 +74,14 @@ class MockAuthDataSource extends _i1.Mock implements _i3.AuthDataSource {
   @override
   _i4.Future<_i2.UserModel> register({
     required String? fullName,
-    String? email,
     required String? password,
+    String? email,
     String? phone,
   }) => (super.noSuchMethod(
     Invocation.method(#register, [], {
       #fullName: fullName,
-      #email: email,
       #password: password,
+      #email: email,
       #phone: phone,
     }),
     returnValue: _i4.Future<_i2.UserModel>.value(
@@ -89,8 +89,8 @@ class MockAuthDataSource extends _i1.Mock implements _i3.AuthDataSource {
         this,
         Invocation.method(#register, [], {
           #fullName: fullName,
-          #email: email,
           #password: password,
+          #email: email,
           #phone: phone,
         }),
       ),

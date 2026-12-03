@@ -6,11 +6,13 @@ import 'package:mess_pilot/core/extensions/context_extensions.dart';
 /// Common desktop / big-tablet title bar: a primary-colored strip with the
 /// page title centered. Shown under the `DashboardTopBar` on screens that have
 /// no menu entry in it (e.g. Funds), so the page keeps its title like the
-/// mobile `AppBar`.
+/// mobile `AppBar`. Optional [actions] (e.g. download, share) are overlaid at
+/// the right edge of the content column, mirroring the mobile `AppBar` actions.
 class WebPageTitleBar extends StatelessWidget {
-  const WebPageTitleBar({required this.title, super.key});
+  const WebPageTitleBar({required this.title, this.actions = const [], super.key});
 
   final String title;
+  final List<Widget> actions;
 
   static const double height = 56;
 
@@ -27,12 +29,28 @@ class WebPageTitleBar extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.sfProRoundedSemiBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: colors.textPrimaryColor),
+              child: Stack(
+                children: [
+                  Center(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.sfProRoundedSemiBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: colors.textPrimaryColor),
+                    ),
+                  ),
+                  if (actions.isNotEmpty)
+                    Positioned.fill(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

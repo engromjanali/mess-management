@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/auth_ready_builder.dart';
@@ -155,7 +156,7 @@ class _MealViewState extends State<_MealView> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeExtraLarge),
+              padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), Dimensions.paddingSizeExtraLarge),
               child: SegmentedTabBar<MealTab>(
                 tabs: [
                   PillTab(value: MealTab.manage, label: context.local.manageMeals),
@@ -185,7 +186,7 @@ class _MealViewState extends State<_MealView> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeExtraLarge),
+              padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), Dimensions.paddingSizeExtraLarge),
               child: SegmentedTabBar<MealTab>(
                 tabs: [
                   PillTab(value: MealTab.mine, label: context.local.mine),
@@ -215,7 +216,7 @@ class _ManageTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AnimatedEntrance(child: MealAdminPanel(showHeading: false)),
+          const MealAdminPanel(showHeading: false),
           SizedBox(height: context.bottomPadding),
         ],
       ),
@@ -233,7 +234,7 @@ class _MealListTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AnimatedEntrance(child: MealAdminPanel(showViewAll: false)),
+          const MealAdminPanel(showViewAll: false),
           SizedBox(height: context.bottomPadding),
         ],
       ),
@@ -321,10 +322,7 @@ class _MealBody extends StatelessWidget {
       child: MealWeekChart(days: overview.weekEndingOn(now)),
     );
 
-    Widget history() => AnimatedEntrance(
-      delay: const Duration(milliseconds: 120),
-      child: MealHistoryList(days: overview.recentFirst, mealRate: overview.mealRate),
-    );
+    Widget history() => MealHistoryList(days: overview.recentFirst, mealRate: overview.mealRate);
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -341,7 +339,7 @@ class _MealBody extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const AnimatedEntrance(child: MealPollSection()),
+                const MealPollSection(),
                 const SizedBox(height: Dimensions.paddingSizeDefault),
                 SectionTitle(
                   title: context.local.mealSummary,
@@ -419,7 +417,7 @@ class _MealTabScroll extends StatelessWidget {
               child: Align(alignment: Alignment.topCenter,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
-                  child: Padding(padding: EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, context.watch<RoleCubit>().state.canManage ? 0 : Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge), child: child),
+                  child: Padding(padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), context.watch<RoleCubit>().state.canManage ? 0 : Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), Dimensions.paddingSizeLarge), child: child),
                 ),
               ),
             ),

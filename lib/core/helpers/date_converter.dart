@@ -13,17 +13,17 @@ class DateConverter {
     }
 
     try {
-      final DateTime dateTime = DateTime.parse(time);
-      final DateTime now = DateTime.now();
-      final Duration difference = now.difference(dateTime);
+      final dateTime = DateTime.parse(time);
+      final now = DateTime.now();
+      final difference = now.difference(dateTime);
 
-      final bool isFuture = difference.isNegative;
-      final Duration absDifference = difference.abs();
+      final isFuture = difference.isNegative;
+      final absDifference = difference.abs();
 
-      final int seconds = absDifference.inSeconds;
-      final int minutes = absDifference.inMinutes;
-      final int hours = absDifference.inHours;
-      final int days = absDifference.inDays;
+      final seconds = absDifference.inSeconds;
+      final minutes = absDifference.inMinutes;
+      final hours = absDifference.inHours;
+      final days = absDifference.inDays;
 
       if (isFuture) {
         return local.time_ago_now;

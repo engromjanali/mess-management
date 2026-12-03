@@ -116,6 +116,9 @@ class _MyAppState extends State<MyApp> {
               getIt<SharedPreferences>().remove('cached_home_dashboard');
               NotificationUnreadService.instance.setUser(null);
               SeasonNotificationService.instance?.signOut();
+              // Safety net for every sign-out path: never stay on a signed-in screen.
+              final path = router.routerDelegate.currentConfiguration.uri.path;
+              if (appStartupComplete && !AppRoutes.isPublicRoute(path)) resetToLogin();
             },
             orElse: () {},
           );

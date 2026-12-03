@@ -1,3 +1,6 @@
+
+import 'package:mess_pilot/core/helpers/page_layout.dart';
+import 'package:mess_pilot/core/widgets/app_lazy_sliver_list.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/auth_ready_builder.dart';
@@ -108,7 +111,7 @@ class _CostViewState extends State<_CostView> {
     return BlocConsumer<CostBloc, CostState>(
       listener: (context, state) {
         state.maybeWhen(
-          loaded: (costs, summary, seasonName, members, isAdmin, saving, justSaved) {
+          loaded: (costs, summary, seasonName, members, isAdmin, saving, justSaved, isLoading) {
             if (justSaved) {
               setState(() => _tab = _CostTab.list);
               context.showSuccessSnackBar(context.local.costSaved);
@@ -122,7 +125,7 @@ class _CostViewState extends State<_CostView> {
         return state.maybeWhen(
           loading: () => const Center(child: AppLoader()),
           error: (message) => _ErrorView(message: message),
-          loaded: (costs, summary, seasonName, members, isAdmin, saving, _) {
+          loaded: (costs, summary, seasonName, members, isAdmin, saving, _, isLoading) {
             final tab = isAdmin ? _tab : _CostTab.list;
             return Stack(
               children: [
@@ -133,7 +136,7 @@ class _CostViewState extends State<_CostView> {
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, 0),
+                            padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), 0),
                             child: SegmentedTabBar<_CostTab>(
                               tabs: [PillTab(value: _CostTab.list, label: context.local.costList), PillTab(value: _CostTab.entry, label: context.local.costEntry)],
                               selected: tab,
@@ -149,7 +152,7 @@ class _CostViewState extends State<_CostView> {
                     ),
                   ],
                 ),
-                if (saving) const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(minHeight: 2)),
+                if (saving || isLoading) const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(minHeight: 2)),
               ],
             );
           },
@@ -181,7 +184,7 @@ class _ListTab extends StatefulWidget {
 }
 
 class _ListTabState extends State<_ListTab> {
-  CostViewMode _mode = CostViewMode.byDate;
+  CostViewMode _mode = CostViewMode.byMember;
   CostDateFilter _dateFilter = CostDateFilter.allTime;
   DateTime _selectedDate = DateTime.now();
   DateTimeRange? _selectedRange;
@@ -203,18 +206,17 @@ class _ListTabState extends State<_ListTab> {
     });
   }
 
-  /// The server-side filter matching what the filter bar shows. Any change
-  /// reloads the list from the server, so the list and its summary always
-  /// describe the same entries.
-  CostFilter get _filter => switch (_mode) {
-    CostViewMode.byMember => CostFilter(memberId: _selectedMember?.id),
-    CostViewMode.mine => const CostFilter(mine: true),
-    CostViewMode.byDate => switch (_dateFilter) {
-      CostDateFilter.allTime => CostFilter.empty,
-      CostDateFilter.day => CostFilter(date: _selectedDate),
-      CostDateFilter.range => _selectedRange == null ? CostFilter.empty : CostFilter(start: _selectedRange!.start, end: _selectedRange!.end),
-    },
-  };
+  /// The server-side filter matching what the filter bar shows: the member /
+  /// mine selection narrowed further by the date scope. Any change reloads
+  /// the list from the server, so the list and its summary always describe
+  /// the same entries.
+  CostFilter get _filter => CostFilter(
+    memberId: _mode == CostViewMode.byMember ? _selectedMember?.id : null,
+    mine: _mode == CostViewMode.mine,
+    date: _dateFilter == CostDateFilter.day ? _selectedDate : null,
+    start: _dateFilter == CostDateFilter.range ? _selectedRange?.start : null,
+    end: _dateFilter == CostDateFilter.range ? _selectedRange?.end : null,
+  );
 
   void _applyFilter(VoidCallback change) {
     setState(change);
@@ -266,7 +268,7 @@ class _ListTabState extends State<_ListTab> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final contentWidth = (constraints.maxWidth < Dimensions.webMaxWidth ? constraints.maxWidth : Dimensions.webMaxWidth) - Dimensions.paddingSizeLarge * 2;
+        final contentWidth = (constraints.maxWidth < Dimensions.webMaxWidth ? constraints.maxWidth : Dimensions.webMaxWidth) - PageLayout.sidePadding(context) * 2;
 
         return RefreshIndicator(
           onRefresh: () async {
@@ -284,12 +286,12 @@ class _ListTabState extends State<_ListTab> {
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, 0),
+                            padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), 0),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 if (widget.seasonName.isNotEmpty) SectionTitle(title: context.local.seasonName(widget.seasonName), icon: Icons.event_note_rounded, trailing: StatRowScrollArrows(controller: widget.summaryRowController, strideBuilder: (viewport) => StatCardSlider.strideFor(context, viewport, maxCardWidth: 200))),
-                                _SummaryGrid(stats: _summary(context), controller: widget.summaryRowController),
+                                _SummaryGrid(stats: _summary(context), controller: widget.summaryRowController, overlayArrows: widget.seasonName.isEmpty),
                               ],
                             ),
                           ),
@@ -307,7 +309,10 @@ class _ListTabState extends State<_ListTab> {
                         selectedDate: _selectedDate,
                         selectedRange: _selectedRange,
                         onModeChanged: (m) => _applyFilter(() => _mode = m),
-                        onMemberChanged: (m) => _applyFilter(() => _selectedMember = m),
+                        onMemberChanged: (m) => _applyFilter(() {
+                          _selectedMember = m;
+                          _mode = CostViewMode.byMember;
+                        }),
                         onDateFilterChanged: (d) => _applyFilter(() => _dateFilter = d),
                         onDateChanged: (d) => _applyFilter(() {
                           _selectedDate = d;
@@ -319,49 +324,18 @@ class _ListTabState extends State<_ListTab> {
                         }),
                       ),
                     ),
-                    SliverLayoutBuilder(
-                      builder: (context, sliverConstraints) {
-                        final remaining = sliverConstraints.viewportMainAxisExtent - sliverConstraints.precedingScrollExtent;
-                        final list = Align(alignment: Alignment.topCenter,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeSmall, Dimensions.paddingSizeLarge, Dimensions.paddingSizeDefault),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  if (filtered.isEmpty)
-                                    const _EmptyView()
-                                  else
-                                    for (var i = 0; i < filtered.length; i++)
-                                      Padding(
-                                        padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-                                        child: AnimatedEntrance(
-                                          delay: Duration(milliseconds: 30 * i),
-                                          child: CostTile(cost: filtered[i], index: i, maskCost: false, showActions: widget.isAdmin, onEdit: () => _onEdit(context, filtered[i]), onDelete: () => _onDelete(context, filtered[i])),
-                                        ),
-                                      ),
-                                  SizedBox(height: context.bottomPadding),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                        if (!showFooter) return SliverToBoxAdapter(child: list);
-                        return SliverToBoxAdapter(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              ConstrainedBox(
-                                constraints: BoxConstraints(minHeight: remaining),
-                                child: list,
-                              ),
-                              const AppFooter(),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
+                    if (filtered.isEmpty)
+                      const SliverToBoxAdapter(child: _EmptyView())
+                    else
+                      AppLazySliverList(
+                        width: constraints.maxWidth,
+                        top: Dimensions.paddingSizeSmall,
+                        bottom: context.bottomPadding,
+                        itemCount: filtered.length,
+                        itemBuilder: (context, i) => CostTile(cost: filtered[i], index: i, maskCost: false, showActions: widget.isAdmin, onEdit: () => _onEdit(context, filtered[i]), onDelete: () => _onDelete(context, filtered[i])),
+                      ),
+                    // Short list: the footer sits at the viewport bottom; long list: it follows the rows.
+                    if (showFooter) const SliverFillRemaining(hasScrollBody: false, child: Align(alignment: Alignment.bottomCenter, child: AppFooter())),
                   ],
                 ),
               ),
@@ -455,7 +429,7 @@ class _CostFilterHeader extends SliverPersistentHeaderDelegate {
               child: SizedBox(
                 width: double.infinity,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeDefault),
+                  padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeDefault),
                   child: CostFilterBar(
                     mode: mode,
                     members: members,
@@ -563,7 +537,7 @@ class _CostTabScroll extends StatelessWidget {
                 child: Align(alignment: Alignment.topCenter,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
-                    child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeLarge), child: child),
+                    child: Padding(padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeLarge), child: child),
                   ),
                 ),
               ),
@@ -598,9 +572,12 @@ class _EmptyView extends StatelessWidget {
 
 /// Width-adaptive summary metric grid (reuses the dashboard's [StatCard]).
 class _SummaryGrid extends StatelessWidget {
-  const _SummaryGrid({required this.stats, required this.controller});
+  const _SummaryGrid({required this.stats, required this.controller, required this.overlayArrows});
   final List<_Stat> stats;
   final ScrollController controller;
+
+  /// False when the season header already hosts the row's arrows.
+  final bool overlayArrows;
 
   @override
   Widget build(BuildContext context) {
@@ -608,6 +585,7 @@ class _SummaryGrid extends StatelessWidget {
       maxCardWidth: 200,
       regularExtent: 168,
       controller: controller,
+      overlayArrows: overlayArrows,
       itemCount: stats.length,
       itemBuilder: (context, index) {
         final stat = stats[index];

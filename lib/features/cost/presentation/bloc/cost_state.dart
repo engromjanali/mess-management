@@ -17,8 +17,18 @@ class CostState with _$CostState {
   /// picker (empty for non-admins). [isAdmin] gates add / edit / delete.
   /// [saving] flags an in-flight mutation; [justSaved] briefly flags a
   /// successful add / update so the UI can react (e.g. jump to the list).
-  const factory CostState.loaded({required List<CostEntity> costs, required CostSummaryEntity summary, required String seasonName, required List<CostMemberEntity> members, required bool isAdmin, @Default(false) bool saving, @Default(false) bool justSaved}) =
-      CostLoaded;
+  /// [isLoading] flags an in-flight filter / refresh reload so the UI can
+  /// show subtle progress while the current list stays visible.
+  const factory CostState.loaded({
+    required List<CostEntity> costs,
+    required CostSummaryEntity summary,
+    required String seasonName,
+    required List<CostMemberEntity> members,
+    required bool isAdmin,
+    @Default(false) bool saving,
+    @Default(false) bool justSaved,
+    @Default(false) bool isLoading,
+  }) = CostLoaded;
 
   /// Loading failed.
   const factory CostState.error(String message) = CostError;
