@@ -2,6 +2,7 @@ import 'package:mess_pilot/config/theme/custom_theme_colors.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
+import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Accent used by [AppDialog] for its icon badge and primary action.
@@ -36,6 +37,7 @@ class AppDialog extends StatelessWidget {
     this.tone = AppDialogTone.primary,
     this.showCloseButton = true,
     this.maxWidth = 440,
+    this.asSheet = false,
     super.key,
   });
 
@@ -48,12 +50,75 @@ class AppDialog extends StatelessWidget {
   final bool showCloseButton;
   final double maxWidth;
 
+  /// Lays out as the body of a bottom sheet, see [showAppDialogOrSheet].
+  final bool asSheet;
+
   @override
   Widget build(BuildContext context) {
     final colors = _dialogColors(context);
     final media = MediaQuery.of(context);
     final accent = _accentColor(colors);
     final radius = BorderRadius.circular(Dimensions.radiusExtra2Large + 4);
+
+    final Widget body = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: asSheet ? double.infinity : maxWidth, maxHeight: media.size.height * 0.86),
+      child: Stack(
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      Dimensions.paddingSizeExtraLarge24,
+                      showCloseButton ? Dimensions.paddingSizeExtraLarge24 + Dimensions.paddingSizeExtraLarge24 : Dimensions.paddingSizeExtraLarge24,
+                      Dimensions.paddingSizeExtraLarge24,
+                      0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (icon != null) ...[
+                          Center(child: _DialogIconBadge(icon: icon!, accent: accent)),
+                          const SizedBox(height: Dimensions.paddingSizeLarge),
+                        ],
+                        Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.titleLarge?.copyWith(fontSize: Dimensions.fontSizeOverLarge, fontWeight: AppTextStyles.bold, color: colors.textPrimaryColor, height: 1.25),
+                        ),
+                        if (message != null && message!.trim().isNotEmpty) ...[
+                          const SizedBox(height: Dimensions.paddingSizeSmall + 2),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+                            child: Text(
+                              message!,
+                              textAlign: TextAlign.center,
+                              style: context.textTheme.bodyMedium?.copyWith(fontSize: Dimensions.fontSizeDefault, color: colors.textSecondaryColor, height: 1.5),
+                            ),
+                          ),
+                        ],
+                        if (content != null)
+                          Padding(
+                            padding: EdgeInsets.only(top: message == null ? Dimensions.paddingSizeExtraLarge : Dimensions.paddingSizeLarge),
+                            child: content,
+                          ),
+                        if (actions.isEmpty) const SizedBox(height: Dimensions.paddingSizeExtraLarge24),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (actions.isNotEmpty) _DialogActions(actions: actions, accent: accent),
+            ],
+          ),
+          if (showCloseButton) Positioned(top: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault, child: _DialogCloseButton(onPressed: () => Navigator.of(context).maybePop())),
+        ],
+      ),
+    );
+    if (asSheet) return Padding(padding: EdgeInsets.only(bottom: media.viewPadding.bottom), child: body);
 
     return Dialog(
       backgroundColor: colors.surfaceColor,
@@ -62,75 +127,49 @@ class AppDialog extends StatelessWidget {
       insetPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraLarge, vertical: Dimensions.paddingSizeExtraLarge24),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: colors.borderColor)),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: media.size.height * 0.86),
-        child: Stack(
-          children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        Dimensions.paddingSizeExtraLarge24,
-                        showCloseButton ? Dimensions.paddingSizeExtraLarge24 + Dimensions.paddingSizeExtraLarge24 : Dimensions.paddingSizeExtraLarge24,
-                        Dimensions.paddingSizeExtraLarge24,
-                        0,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (icon != null) ...[
-                            Center(child: _DialogIconBadge(icon: icon!, accent: accent)),
-                            const SizedBox(height: Dimensions.paddingSizeLarge),
-                          ],
-                          Text(
-                            title,
-                            textAlign: TextAlign.center,
-                            style: context.textTheme.titleLarge?.copyWith(fontSize: Dimensions.fontSizeOverLarge, fontWeight: AppTextStyles.bold, color: colors.textPrimaryColor, height: 1.25),
-                          ),
-                          if (message != null && message!.trim().isNotEmpty) ...[
-                            const SizedBox(height: Dimensions.paddingSizeSmall + 2),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                              child: Text(
-                                message!,
-                                textAlign: TextAlign.center,
-                                style: context.textTheme.bodyMedium?.copyWith(fontSize: Dimensions.fontSizeDefault, color: colors.textSecondaryColor, height: 1.5),
-                              ),
-                            ),
-                          ],
-                          if (content != null)
-                            Padding(
-                              padding: EdgeInsets.only(top: message == null ? Dimensions.paddingSizeExtraLarge : Dimensions.paddingSizeLarge),
-                              child: content,
-                            ),
-                          if (actions.isEmpty) const SizedBox(height: Dimensions.paddingSizeExtraLarge24),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                if (actions.isNotEmpty) _DialogActions(actions: actions, accent: accent),
-              ],
-            ),
-            if (showCloseButton) Positioned(top: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault, child: _DialogCloseButton(onPressed: () => Navigator.of(context).maybePop())),
-          ],
-        ),
-      ),
+      child: body,
     );
   }
 
   Color _accentColor(CustomThemeColors colors) => switch (tone) {
     AppDialogTone.primary => colors.primaryColor,
-    AppDialogTone.info => colors.infoColor,
-    AppDialogTone.success => colors.successColor,
-    AppDialogTone.warning => colors.warningColor,
-    AppDialogTone.danger => colors.errorColor,
+    AppDialogTone.info => colors.statusColor(AppStatus.info),
+    AppDialogTone.success => colors.statusColor(AppStatus.success),
+    AppDialogTone.warning => colors.statusColor(AppStatus.warning),
+    AppDialogTone.danger => colors.statusColor(AppStatus.error),
     AppDialogTone.neutral => colors.textSecondaryColor,
   };
+}
+
+/// The neutral look of every Cancel button, in dialogs, sheets and forms.
+ButtonStyle appCancelButtonStyle(BuildContext context) {
+  final colors = _dialogColors(context);
+  return OutlinedButton.styleFrom(
+    foregroundColor: colors.textPrimaryColor,
+    iconColor: colors.textPrimaryColor,
+    backgroundColor: colors.surfaceColor,
+    side: BorderSide(color: colors.textHintColor.withValues(alpha: 0.5), width: 1.2),
+    minimumSize: const Size(0, Dimensions.buttonHeight),
+    visualDensity: VisualDensity.standard,
+    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusLarge + 2)),
+  );
+}
+
+/// Shows an [AppDialog] as a bottom sheet on phones and as a dialog on wider
+/// screens. Pass the given flag to [AppDialog.asSheet].
+Future<T?> showAppDialogOrSheet<T>(BuildContext context, AppDialog Function(bool asSheet) build) {
+  if (!ResponsiveHelper.isMobile(context)) return showDialog<T>(context: context, builder: (_) => build(false));
+  return showModalBottomSheet<T>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    clipBehavior: Clip.antiAlias,
+    backgroundColor: _dialogColors(context).surfaceColor,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Dimensions.radiusExtra2Large))),
+    builder: (_) => build(true),
+  );
 }
 
 /// Shows a confirmation dialog and resolves to `true` only when confirmed.
@@ -315,12 +354,13 @@ class _DialogActionButton extends StatelessWidget {
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusLarge + 2));
 
     if (action.style == AppDialogActionStyle.primary || action.style == AppDialogActionStyle.danger) {
-      final color = action.style == AppDialogActionStyle.danger ? colors.errorColor : accent;
+      final color = action.style == AppDialogActionStyle.danger ? colors.statusColor(AppStatus.error) : accent;
+      final onColor = colors.onColor(color);
       return Opacity(
         opacity: onPressed == null ? 0.55 : 1,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(color, Colors.black, 0.14)!, Color.lerp(color, Colors.black, 0.34)!]),
+            color: color,
             borderRadius: BorderRadius.circular(Dimensions.radiusLarge + 2),
             boxShadow: [BoxShadow(color: color.withValues(alpha: 0.22), blurRadius: 12, offset: const Offset(0, 4))],
           ),
@@ -330,8 +370,10 @@ class _DialogActionButton extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: Colors.transparent,
               disabledBackgroundColor: Colors.transparent,
-              foregroundColor: Colors.white,
-              disabledForegroundColor: Colors.white,
+              foregroundColor: onColor,
+              iconColor: onColor,
+              disabledForegroundColor: onColor,
+              disabledIconColor: onColor,
               shadowColor: Colors.transparent,
               elevation: 0,
               minimumSize: const Size(0, Dimensions.buttonHeight),
@@ -346,20 +388,7 @@ class _DialogActionButton extends StatelessWidget {
     }
 
     if (action.style == AppDialogActionStyle.secondary) {
-      return OutlinedButton(
-        onPressed: onPressed,
-        autofocus: action.autofocus,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: colors.textPrimaryColor,
-          backgroundColor: colors.surfaceColor,
-          side: BorderSide(color: colors.textHintColor.withValues(alpha: 0.5), width: 1.2),
-          minimumSize: const Size(0, Dimensions.buttonHeight),
-          visualDensity: VisualDensity.standard,
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-          shape: shape,
-        ),
-        child: child,
-      );
+      return OutlinedButton(onPressed: onPressed, autofocus: action.autofocus, style: appCancelButtonStyle(context), child: child);
     }
 
     return TextButton(

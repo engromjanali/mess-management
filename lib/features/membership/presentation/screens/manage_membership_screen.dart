@@ -427,6 +427,7 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
         message: body,
         confirmLabel: confirmLabel,
         destructive: destructive,
+        tone: AppDialogTone.warning,
         icon: destructive ? Icons.warning_amber_rounded : Icons.manage_accounts_rounded,
       );
       if (!confirmed || !mounted) return;
@@ -714,7 +715,7 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
                                 },
                                 busy: _busyItem == 'request:${request.id}',
                                 actions: request.status == 'pending'
-                                    ? [TextButton(onPressed: idle ? () => _cancelRequest(request) : null, child: Text(context.local.cancel))]
+                                    ? [TextButton(onPressed: idle ? () => _cancelRequest(request) : null, style: TextButton.styleFrom(foregroundColor: context.customThemeColors.errorColor), child: Text(context.local.cancel))]
                                     : [_StatusChip(status: request.status)],
                               ),
                         ],
@@ -1143,7 +1144,7 @@ class _MemberPreview extends StatelessWidget {
             spacing: Dimensions.paddingSizeSmall,
             runSpacing: Dimensions.paddingSizeSmall,
             children: [
-              OutlinedButton(onPressed: sending ? null : onCancel, child: Text(local.cancel)),
+              OutlinedButton(onPressed: sending ? null : onCancel, style: appCancelButtonStyle(context), child: Text(local.cancel)),
               FilledButton.icon(
                 onPressed: available && !sending ? onSend : null,
                 icon: sending ? const SizedBox.square(dimension: Dimensions.iconSizeSmall, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.send_rounded),

@@ -1,3 +1,9 @@
+import 'dart:ui' show PointerDeviceKind;
+import 'package:full_screen_bottom_sheet/full_screen_bottom_sheet.dart';
+import 'package:mess_pilot/config/util/result.dart';
+import 'package:mess_pilot/features/notice/domain/entities/notice_entity.dart';
+import 'package:mess_pilot/features/notice/domain/repositories/notice_repository.dart';
+import 'package:mess_pilot/features/notice/presentation/screens/notice_details_screen.dart';
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:mess_pilot/core/widgets/app_dialog.dart';
 import 'package:mess_pilot/core/widgets/app_footer.dart';
@@ -39,7 +45,148 @@ class _SplashBloc extends Bloc<SplashEvent, SplashState> implements SplashBloc {
   _SplashBloc() : super(const SplashState.loading());
 }
 
+class _NoticeRepo implements NoticeRepository {
+  @override
+  Future<Result<NoticeEntity>> getNotice(String id) async => Result.success(data: NoticeEntity(id: id, title: 'Water cut ' * 8, description: 'No water tomorrow. ' * 120, createdAt: DateTime(2026, 11, 2), pinned: true));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
+  testWidgets('Notification details open as a sheet on phones and a dialog when wider', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    var status = 'ready';
+    final item = {'id': 1, 'title': 'Water cut', 'description': 'No water tomorrow', 'season_name': 'Season one', 'created_at': '2026-10-25T10:00:00Z', 'read': false};
+    final dio = Dio();
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      handler.resolve(Response(requestOptions: options, data: options.method == 'POST' ? {...item, 'status': status, 'route': '/notices/5'} : {'data': [Map<String, dynamic>.from(item)], 'next': null}));
+    }));
+    getIt.registerSingleton<ApiClient>(ApiClient(dio: dio, sharedPreferences: await SharedPreferences.getInstance()));
+    getIt.registerSingleton<NoticeRepository>(_NoticeRepo());
+    addTearDown(() => getIt.reset());
+    for (final width in [320.0, 1440.0]) {
+      tester.view.physicalSize = Size(width, 640);
+      for (final value in ['ready', 'change_season']) {
+        status = value;
+        for (final locale in ['en', 'bn', 'ar']) {
+          final reason = '$width $value $locale';
+          await tester.pumpWidget(MultiBlocProvider(key: ValueKey(reason), providers: [
+            BlocProvider<AuthBloc>(create: (_) => _AuthBloc()),
+            BlocProvider<ThemeBloc>(create: (_) => _ThemeBloc()),
+            BlocProvider<LocalizationBloc>(create: (_) => _LocaleBloc()),
+            BlocProvider<SplashBloc>(create: (_) => _SplashBloc()),
+            BlocProvider<RoleCubit>(create: (context) => RoleCubit(context.read<AuthBloc>())),
+          ], child: MaterialApp(
+            theme: AppTheme.light,
+            locale: Locale(locale),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(width < 400 ? 1.5 : 1)), child: child!),
+            home: const NotificationScreen(),
+          )));
+          await tester.pumpAndSettle();
+          tester.widget<InkWell>(find.descendant(of: find.byType(Card), matching: find.byType(InkWell)).first).onTap!();
+          await tester.pumpAndSettle();
+          expect(find.byType(BottomSheet), width <= ResponsiveHelper.mobile ? findsOneWidget : findsNothing, reason: reason);
+          expect(find.byType(Dialog), width <= ResponsiveHelper.mobile ? findsNothing : findsOneWidget, reason: reason);
+          expect(find.byType(NotificationScreen), findsOneWidget, reason: reason);
+          expect(find.byType(NoticeDetailsScreen), value == 'ready' ? findsOneWidget : findsNothing, reason: reason);
+          expect(find.byType(AppDialog), value == 'ready' ? findsNothing : findsOneWidget, reason: reason);
+          expect(tester.takeException(), isNull, reason: reason);
+          if (width <= ResponsiveHelper.mobile && value == 'ready') {
+            // Dragged up, the sheet becomes a page with a back button.
+            expect(find.byType(CloseButton), findsOneWidget, reason: reason);
+            expect(find.byType(BackButton), findsNothing, reason: reason);
+            // A timed drag reports the positions in between, as a finger does.
+            await tester.timedDragFrom(tester.getCenter(find.byType(FullScreenBottomSheetBar)), const Offset(0, -400), const Duration(milliseconds: 300));
+            await tester.pumpAndSettle();
+            expect(find.byType(FullScreenBottomSheet), findsOneWidget, reason: reason);
+            expect(tester.takeException(), isNull, reason: reason);
+            await tester.tap(find.descendant(of: find.byType(FullScreenBottomSheet), matching: find.byType(BackButton)));
+            await tester.pumpAndSettle();
+            expect(find.byType(NoticeDetailsScreen), findsNothing, reason: reason);
+          }
+        }
+      }
+    }
+  });
+
+  testWidgets('Notification details expand on drag or wheel over the text, then scroll', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final dio = Dio();
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) => handler.resolve(Response(requestOptions: options, data: options.method == 'POST' ? {'status': 'ready', 'route': '/notices/5'} : {'data': [{'id': 1, 'title': 'Water cut', 'description': 'Short message', 'created_at': '2026-10-25T10:00:00Z', 'read': false}], 'next': null}))));
+    getIt.registerSingleton<ApiClient>(ApiClient(dio: dio, sharedPreferences: await SharedPreferences.getInstance()));
+    getIt.registerSingleton<NoticeRepository>(_NoticeRepo());
+    addTearDown(() => getIt.reset());
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light, localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: const NotificationScreen()));
+    await tester.pumpAndSettle();
+
+    final bar = find.byType(FullScreenBottomSheetBar);
+    final body = const Offset(195, 600);
+    Future<void> open() async {
+      await tester.tap(find.byType(Card));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(bar).dy, greaterThan(200));
+    }
+
+    Future<void> close() async {
+      Navigator.of(tester.element(bar)).pop();
+      await tester.pumpAndSettle();
+    }
+
+    for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
+      await open();
+      final drag = await tester.startGesture(body, kind: kind);
+      for (var i = 0; i < 10; i++) {
+        await drag.moveBy(const Offset(0, -40));
+        await tester.pump(const Duration(milliseconds: 30));
+      }
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(bar).dy, 0, reason: '$kind');
+      await close();
+    }
+
+    await open();
+    final text = find.textContaining('No water tomorrow');
+    final pointer = TestPointer(1, PointerDeviceKind.mouse)..hover(body);
+    await tester.sendEventToBinding(pointer.scroll(const Offset(0, 100)));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(bar).dy, 0);
+    final top = tester.getTopLeft(text).dy;
+    await tester.sendEventToBinding(pointer.scroll(const Offset(0, 100)));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(text).dy, lessThan(top));
+    expect(tester.takeException(), isNull);
+    await close();
+
+    // Wider: a dialog whose close button stays while the text scrolls.
+    tester.view.physicalSize = const Size(700, 600);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Card));
+    await tester.pumpAndSettle();
+    final button = find.descendant(of: find.byType(Dialog), matching: find.byType(CloseButton));
+    final before = tester.getTopLeft(button);
+    final start = tester.getTopLeft(text).dy;
+    final wheel = TestPointer(2, PointerDeviceKind.mouse)..hover(tester.getCenter(find.byType(Dialog)));
+    await tester.sendEventToBinding(wheel.scroll(const Offset(0, 400)));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(text).dy, lessThan(start));
+    expect(tester.getTopLeft(button), before);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Inbox and season warning fit narrow screens in every locale', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 640);

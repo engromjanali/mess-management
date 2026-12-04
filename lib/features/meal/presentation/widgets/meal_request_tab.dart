@@ -147,6 +147,7 @@ class _MealRequestView extends StatelessWidget {
       message: context.local.mealRequestCloseMessage,
       confirmLabel: context.local.mealRequestClose,
       icon: Icons.lock_outline_rounded,
+      tone: AppDialogTone.warning,
     );
     if (!confirmed || !context.mounted) return;
 
@@ -374,7 +375,7 @@ class _RequestCard extends StatelessWidget {
                       child: ListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.edit_outlined),
+                        leading: Icon(Icons.edit_outlined, color: context.customThemeColors.infoColor),
                         title: Text(context.local.edit),
                       ),
                     ),
@@ -394,7 +395,7 @@ class _RequestCard extends StatelessWidget {
                         child: ListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.lock_outline_rounded),
+                          leading: Icon(Icons.lock_outline_rounded, color: context.customThemeColors.warningColor),
                           title: Text(context.local.mealRequestClose),
                         ),
                       )
@@ -404,7 +405,7 @@ class _RequestCard extends StatelessWidget {
                         child: ListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.lock_open_rounded),
+                          leading: Icon(Icons.lock_open_rounded, color: context.customThemeColors.successColor),
                           title: Text(context.local.mealRequestReopen),
                         ),
                       ),
@@ -691,7 +692,7 @@ class _MealRequestFormState extends State<_MealRequestForm> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(Dimensions.buttonHeight)),
+                  style: appCancelButtonStyle(context).copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(Dimensions.buttonHeight))),
                   child: Text(context.local.cancel),
                 ),
               ),
@@ -792,7 +793,7 @@ class _MealSelectionSheetState extends State<_MealSelectionSheet> {
             Expanded(
               child: OutlinedButton(
                 onPressed: () => Navigator.of(context).pop(),
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(Dimensions.buttonHeight)),
+                style: appCancelButtonStyle(context).copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(Dimensions.buttonHeight))),
                 child: Text(context.local.cancel),
               ),
             ),
@@ -812,6 +813,7 @@ class _MealSelectionSheetState extends State<_MealSelectionSheet> {
             alignment: AlignmentDirectional.center,
             child: TextButton.icon(
               onPressed: () => Navigator.of(context).pop((0.0, 0.0, 0.0)),
+              style: TextButton.styleFrom(foregroundColor: context.customThemeColors.errorColor, iconColor: context.customThemeColors.errorColor),
               icon: const Icon(Icons.delete_outline_rounded),
               label: Text(context.local.mealRequestWithdraw),
             ),

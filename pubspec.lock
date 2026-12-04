@@ -597,6 +597,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.2.0"
+  full_screen_bottom_sheet:
+    dependency: "direct main"
+    description:
+      name: full_screen_bottom_sheet
+      sha256: "4f5c93a2ab7f1e1388ac210142bad69c74ab2f35b7b2e7f324143e1a5a58986b"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.2"
   get_it:
     dependency: "direct main"
     description:

@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/widgets/app_dialog.dart';
 import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -167,7 +168,7 @@ class _FundFormState extends State<FundForm> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(Dimensions.buttonHeight)),
+                    style: appCancelButtonStyle(context).copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(Dimensions.buttonHeight))),
                     child: Text(context.local.cancel),
                   ),
                 ),

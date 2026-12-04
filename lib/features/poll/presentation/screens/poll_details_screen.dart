@@ -293,18 +293,18 @@ class _PollDetailBodyState extends State<_PollDetailBody> {
                 children: [
                   OutlinedButton.icon(
                     onPressed: widget.busy || _poll.isPast || _poll.status == PollStatus.cancelled ? null : _edit,
-                    icon: const Icon(Icons.edit_outlined),
+                    icon: Icon(Icons.edit_outlined, color: widget.busy || _poll.isPast || _poll.status == PollStatus.cancelled ? null : context.customThemeColors.infoColor),
                     label: Text(context.local.editPoll),
                   ),
                   if (_poll.status != PollStatus.cancelled)
                     OutlinedButton.icon(
                       onPressed: widget.busy ? null : _toggleClosed,
-                      icon: Icon(_poll.isOpen ? Icons.lock_outline_rounded : Icons.lock_open_rounded),
+                      icon: Icon(_poll.isOpen ? Icons.lock_outline_rounded : Icons.lock_open_rounded, color: widget.busy ? null : _poll.isOpen ? context.customThemeColors.warningColor : context.customThemeColors.successColor),
                       label: Text(_poll.isOpen ? context.local.pollClose : context.local.pollReopen),
                     ),
                   OutlinedButton.icon(
                     onPressed: widget.busy ? null : _delete,
-                    style: OutlinedButton.styleFrom(foregroundColor: colors.errorColor),
+                    style: OutlinedButton.styleFrom(foregroundColor: colors.errorColor, iconColor: colors.errorColor),
                     icon: const Icon(Icons.delete_outline_rounded),
                     label: Text(_poll.hasVotes ? context.local.pollCancel : context.local.delete),
                   ),

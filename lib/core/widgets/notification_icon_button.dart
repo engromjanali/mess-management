@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mess_pilot/config/route/app_router.dart';
+import 'package:mess_pilot/config/theme/custom_theme_colors.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/notifications/notification_unread_service.dart';
 
@@ -45,7 +46,7 @@ class _NotificationIconButtonState extends State<NotificationIconButton> with Wi
       },
       icon: Badge(
         isLabelVisible: unread,
-        backgroundColor: Colors.red,
+        backgroundColor: context.theme.extension<CustomThemeColors>()?.errorColor ?? context.colorScheme.error,
         smallSize: 8,
         child: Icon(Icons.notifications_outlined, color: widget.color),
       ),

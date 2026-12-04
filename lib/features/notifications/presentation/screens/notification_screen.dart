@@ -13,6 +13,7 @@ import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
 import 'package:mess_pilot/core/widgets/web_page_title_bar.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/dashboard_top_bar.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer.dart';
+import 'package:mess_pilot/features/notifications/presentation/widgets/notification_details_sheet.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -79,10 +80,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
       unawaited(NotificationUnreadService.instance.refresh());
       if (data['status'] == 'ready') {
         final route = data['route'];
-        if (route is String && RegExp(r'^/notices/[1-9][0-9]*$').hasMatch(route)) await context.push(route);
+        final noticeId = route is String ? RegExp(r'^/notices/([1-9][0-9]*)$').firstMatch(route)?.group(1) : null;
+        if (noticeId != null) await showNotificationDetails(context, noticeId);
       } else {
         final changeSeason = data['status'] == 'change_season';
-        await showDialog<void>(context: context, builder: (_) => AppDialog(
+        await showAppDialogOrSheet<void>(context, (asSheet) => AppDialog(
+          asSheet: asSheet,
           icon: changeSeason ? Icons.swap_horiz_rounded : Icons.lock_outline_rounded,
           tone: changeSeason ? AppDialogTone.info : AppDialogTone.warning,
           title: context.local.uiNotifications,
@@ -91,7 +94,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             const SizedBox(height: 12),
             Text(data['description'] as String? ?? ''),
             const SizedBox(height: 20),
-            Text(changeSeason ? context.local.notificationChangeSeason : context.local.notificationAccessUnavailable, style: TextStyle(color: context.colorScheme.error)),
+            Text(changeSeason ? context.local.notificationChangeSeason : context.local.notificationAccessUnavailable, style: const TextStyle(fontWeight: FontWeight.w600)),
             if (data['season_name'] != null) ...[const SizedBox(height: 12), Text(context.local.seasonName(data['season_name'] as String))],
           ]),
           actions: [

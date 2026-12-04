@@ -228,7 +228,7 @@ class _SeasonBodyState extends State<_SeasonBody> {
   }
 
   Future<void> _end(BuildContext context, SeasonEntity season) async {
-    if (!await _confirm(context, title: context.local.endSeason, message: context.local.endSeasonConfirm(season.name), action: context.local.endSeason) || !context.mounted) return;
+    if (!await _confirm(context, title: context.local.endSeason, message: context.local.endSeasonConfirm(season.name), action: context.local.endSeason, tone: AppDialogTone.warning) || !context.mounted) return;
     final done = Completer<Failure?>();
     context.read<SeasonBloc>().add(SeasonEvent.end(season.id, done: done));
     await _report(context, done.future, context.local.seasonEnded(season.name));
@@ -296,13 +296,14 @@ class _SeasonBodyState extends State<_SeasonBody> {
     }
   }
 
-  Future<bool> _confirm(BuildContext context, {required String title, required String message, required String action, bool destructive = false}) async {
+  Future<bool> _confirm(BuildContext context, {required String title, required String message, required String action, bool destructive = false, AppDialogTone tone = AppDialogTone.primary}) async {
     return showAppConfirmDialog(
       context,
       title: title,
       message: message,
       confirmLabel: action,
       destructive: destructive,
+      tone: tone,
       icon: destructive ? Icons.warning_amber_rounded : Icons.help_outline_rounded,
     );
   }

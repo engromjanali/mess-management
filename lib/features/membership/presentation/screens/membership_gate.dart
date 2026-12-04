@@ -179,7 +179,7 @@ class _NoCurrentMessState extends State<_NoCurrentMess> {
         leading: widget.connected ? const HomeBackButton() : null,
         title: const Text('Mess Pilot'),
         actions: [
-          IconButton(onPressed: () => confirmSignOut(context), icon: const Icon(Icons.logout_rounded), tooltip: context.local.logout),
+          IconButton(onPressed: () => confirmSignOut(context), icon: Icon(Icons.logout_rounded, color: context.customThemeColors.errorColor), tooltip: context.local.logout),
         ],
       ),
       body: MainPageBody(

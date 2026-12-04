@@ -147,7 +147,7 @@ class _MessGoogleMapSheetState extends State<MessGoogleMapSheet> {
                     mapToolbarEnabled: false,
                   ),
                 ),
-                if (widget.editable) const Center(child: IgnorePointer(child: Padding(padding: EdgeInsets.only(bottom: 42), child: Icon(Icons.location_pin, size: 48, color: Colors.red)))),
+                if (widget.editable) Center(child: IgnorePointer(child: Padding(padding: const EdgeInsets.only(bottom: 42), child: Icon(Icons.location_pin, size: 48, color: context.customThemeColors.errorColor)))),
                 if (widget.editable)
                   PositionedDirectional(
                     top: Dimensions.paddingSizeDefault,

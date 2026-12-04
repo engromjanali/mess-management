@@ -102,7 +102,7 @@ class PollCard extends StatelessWidget {
                           child: ListTile(
                             dense: true,
                             contentPadding: EdgeInsets.zero,
-                            leading: const Icon(Icons.edit_outlined),
+                            leading: Icon(Icons.edit_outlined, color: context.customThemeColors.infoColor),
                             title: Text(context.local.editPoll),
                           ),
                         ),
@@ -112,7 +112,7 @@ class PollCard extends StatelessWidget {
                           child: ListTile(
                             dense: true,
                             contentPadding: EdgeInsets.zero,
-                            leading: Icon(poll.isOpen ? Icons.lock_outline_rounded : Icons.lock_open_rounded),
+                            leading: Icon(poll.isOpen ? Icons.lock_outline_rounded : Icons.lock_open_rounded, color: poll.isOpen ? context.customThemeColors.warningColor : context.customThemeColors.successColor),
                             title: Text(poll.isOpen ? context.local.pollClose : context.local.pollReopen),
                           ),
                         ),
