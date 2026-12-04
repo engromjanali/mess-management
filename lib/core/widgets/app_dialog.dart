@@ -2,6 +2,7 @@ import 'package:mess_pilot/config/theme/custom_theme_colors.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
+import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Accent used by [AppDialog] for its icon badge and primary action.
@@ -36,6 +37,7 @@ class AppDialog extends StatelessWidget {
     this.tone = AppDialogTone.primary,
     this.showCloseButton = true,
     this.maxWidth = 440,
+    this.asSheet = false,
     super.key,
   });
 
@@ -48,12 +50,75 @@ class AppDialog extends StatelessWidget {
   final bool showCloseButton;
   final double maxWidth;
 
+  /// Lays out as the body of a bottom sheet, see [showAppDialogOrSheet].
+  final bool asSheet;
+
   @override
   Widget build(BuildContext context) {
     final colors = _dialogColors(context);
     final media = MediaQuery.of(context);
     final accent = _accentColor(colors);
     final radius = BorderRadius.circular(Dimensions.radiusExtra2Large + 4);
+
+    final Widget body = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: asSheet ? double.infinity : maxWidth, maxHeight: media.size.height * 0.86),
+      child: Stack(
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      Dimensions.paddingSizeExtraLarge24,
+                      showCloseButton ? Dimensions.paddingSizeExtraLarge24 + Dimensions.paddingSizeExtraLarge24 : Dimensions.paddingSizeExtraLarge24,
+                      Dimensions.paddingSizeExtraLarge24,
+                      0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (icon != null) ...[
+                          Center(child: _DialogIconBadge(icon: icon!, accent: accent)),
+                          const SizedBox(height: Dimensions.paddingSizeLarge),
+                        ],
+                        Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.titleLarge?.copyWith(fontSize: Dimensions.fontSizeOverLarge, fontWeight: AppTextStyles.bold, color: colors.textPrimaryColor, height: 1.25),
+                        ),
+                        if (message != null && message!.trim().isNotEmpty) ...[
+                          const SizedBox(height: Dimensions.paddingSizeSmall + 2),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+                            child: Text(
+                              message!,
+                              textAlign: TextAlign.center,
+                              style: context.textTheme.bodyMedium?.copyWith(fontSize: Dimensions.fontSizeDefault, color: colors.textSecondaryColor, height: 1.5),
+                            ),
+                          ),
+                        ],
+                        if (content != null)
+                          Padding(
+                            padding: EdgeInsets.only(top: message == null ? Dimensions.paddingSizeExtraLarge : Dimensions.paddingSizeLarge),
+                            child: content,
+                          ),
+                        if (actions.isEmpty) const SizedBox(height: Dimensions.paddingSizeExtraLarge24),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (actions.isNotEmpty) _DialogActions(actions: actions, accent: accent),
+            ],
+          ),
+          if (showCloseButton) Positioned(top: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault, child: _DialogCloseButton(onPressed: () => Navigator.of(context).maybePop())),
+        ],
+      ),
+    );
+    if (asSheet) return Padding(padding: EdgeInsets.only(bottom: media.viewPadding.bottom), child: body);
 
     return Dialog(
       backgroundColor: colors.surfaceColor,
@@ -62,64 +127,7 @@ class AppDialog extends StatelessWidget {
       insetPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraLarge, vertical: Dimensions.paddingSizeExtraLarge24),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: colors.borderColor)),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: media.size.height * 0.86),
-        child: Stack(
-          children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        Dimensions.paddingSizeExtraLarge24,
-                        showCloseButton ? Dimensions.paddingSizeExtraLarge24 + Dimensions.paddingSizeExtraLarge24 : Dimensions.paddingSizeExtraLarge24,
-                        Dimensions.paddingSizeExtraLarge24,
-                        0,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (icon != null) ...[
-                            Center(child: _DialogIconBadge(icon: icon!, accent: accent)),
-                            const SizedBox(height: Dimensions.paddingSizeLarge),
-                          ],
-                          Text(
-                            title,
-                            textAlign: TextAlign.center,
-                            style: context.textTheme.titleLarge?.copyWith(fontSize: Dimensions.fontSizeOverLarge, fontWeight: AppTextStyles.bold, color: colors.textPrimaryColor, height: 1.25),
-                          ),
-                          if (message != null && message!.trim().isNotEmpty) ...[
-                            const SizedBox(height: Dimensions.paddingSizeSmall + 2),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                              child: Text(
-                                message!,
-                                textAlign: TextAlign.center,
-                                style: context.textTheme.bodyMedium?.copyWith(fontSize: Dimensions.fontSizeDefault, color: colors.textSecondaryColor, height: 1.5),
-                              ),
-                            ),
-                          ],
-                          if (content != null)
-                            Padding(
-                              padding: EdgeInsets.only(top: message == null ? Dimensions.paddingSizeExtraLarge : Dimensions.paddingSizeLarge),
-                              child: content,
-                            ),
-                          if (actions.isEmpty) const SizedBox(height: Dimensions.paddingSizeExtraLarge24),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                if (actions.isNotEmpty) _DialogActions(actions: actions, accent: accent),
-              ],
-            ),
-            if (showCloseButton) Positioned(top: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault, child: _DialogCloseButton(onPressed: () => Navigator.of(context).maybePop())),
-          ],
-        ),
-      ),
+      child: body,
     );
   }
 
@@ -131,6 +139,22 @@ class AppDialog extends StatelessWidget {
     AppDialogTone.danger => colors.errorColor,
     AppDialogTone.neutral => colors.textSecondaryColor,
   };
+}
+
+/// Shows an [AppDialog] as a bottom sheet on phones and as a dialog on wider
+/// screens. Pass the given flag to [AppDialog.asSheet].
+Future<T?> showAppDialogOrSheet<T>(BuildContext context, AppDialog Function(bool asSheet) build) {
+  if (!ResponsiveHelper.isMobile(context)) return showDialog<T>(context: context, builder: (_) => build(false));
+  return showModalBottomSheet<T>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    clipBehavior: Clip.antiAlias,
+    backgroundColor: _dialogColors(context).surfaceColor,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Dimensions.radiusExtra2Large))),
+    builder: (_) => build(true),
+  );
 }
 
 /// Shows a confirmation dialog and resolves to `true` only when confirmed.

@@ -17,10 +17,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 class NoticeDetailsScreen extends StatefulWidget {
-  const NoticeDetailsScreen({this.notice, this.noticeId, super.key});
+  const NoticeDetailsScreen({this.notice, this.noticeId, this.embedded = false, super.key});
 
   final NoticeEntity? notice;
   final String? noticeId;
+
+  /// Only the notice, sized to its text, for a sheet or dialog.
+  final bool embedded;
 
   @override
   State<NoticeDetailsScreen> createState() => _NoticeDetailsScreenState();
@@ -63,8 +66,44 @@ class _NoticeDetailsScreenState extends State<NoticeDetailsScreen> {
     });
   }
 
+  List<Widget> _noticeLines(BuildContext context, NoticeEntity notice, bool web) {
+    final colors = context.customThemeColors;
+    return [
+      Icon(Icons.campaign_rounded, size: 40, color: colors.primaryColor),
+      const SizedBox(height: Dimensions.spaceDefault),
+      if (notice.pinned) ...[
+        Chip(avatar: const Icon(Icons.push_pin_rounded, size: 16), label: Text(context.local.pinned)),
+        const SizedBox(height: Dimensions.spaceSmall),
+      ],
+      Text(notice.title, style: AppTextStyles.sfProRoundedBold.copyWith(fontSize: web ? Dimensions.fontSizeExtraOverLarge : Dimensions.fontSizeOverLarge, color: colors.textPrimaryColor)),
+      const SizedBox(height: Dimensions.spaceDefault),
+      Text(NoticeFormatters.time(notice.createdAt), style: AppTextStyles.sfProRoundedMedium.copyWith(color: colors.textHintColor)),
+      const Padding(padding: EdgeInsets.symmetric(vertical: Dimensions.spaceDefault), child: Divider()),
+      Text(notice.description, style: AppTextStyles.sfProRoundedRegular.copyWith(fontSize: Dimensions.fontSizeLarge, height: 1.7, color: colors.textSecondaryColor)),
+    ];
+  }
+
+  Widget _embedded(BuildContext context) {
+    final notice = _notice;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_loading)
+          const SizedBox(height: 160, child: Center(child: AppLoader()))
+        else if (_error != null && !(_error is ServerFailure && (_error as ServerFailure).statusCode == 404))
+          AppErrorState(error: _error!, onRetry: _load)
+        else if (notice == null || _error != null)
+          AppEmptyState(title: context.local.noticeUnavailable, icon: Icons.campaign_outlined)
+        else
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: _noticeLines(context, notice, false)),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.embedded) return _embedded(context);
     final web = MainPageBody.showWebAppBar(context);
     final notice = _notice;
     final colors = context.customThemeColors;
@@ -99,19 +138,7 @@ class _NoticeDetailsScreenState extends State<NoticeDetailsScreen> {
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(Icons.campaign_rounded, size: 40, color: colors.primaryColor),
-                            const SizedBox(height: Dimensions.spaceDefault),
-                            if (notice.pinned) ...[
-                              Chip(avatar: const Icon(Icons.push_pin_rounded, size: 16), label: Text(context.local.pinned)),
-                              const SizedBox(height: Dimensions.spaceSmall),
-                            ],
-                            Text(notice.title, style: AppTextStyles.sfProRoundedBold.copyWith(fontSize: web ? Dimensions.fontSizeExtraOverLarge : Dimensions.fontSizeOverLarge, color: colors.textPrimaryColor)),
-                            const SizedBox(height: Dimensions.spaceDefault),
-                            Text(NoticeFormatters.time(notice.createdAt), style: AppTextStyles.sfProRoundedMedium.copyWith(color: colors.textHintColor)),
-                            const Padding(padding: EdgeInsets.symmetric(vertical: Dimensions.spaceDefault), child: Divider()),
-                            Text(notice.description, style: AppTextStyles.sfProRoundedRegular.copyWith(fontSize: Dimensions.fontSizeLarge, height: 1.7, color: colors.textSecondaryColor)),
-                          ],
+                          children: _noticeLines(context, notice, web),
                         ),
                       ),
                         ),

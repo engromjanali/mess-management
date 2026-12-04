@@ -72,6 +72,7 @@ dependencies:
   pdf: ^3.13.1
   printing: ^5.15.1
   web: ^1.1.1
+  full_screen_bottom_sheet: ^1.1.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
