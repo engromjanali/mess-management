@@ -83,7 +83,7 @@ Future<void> confirmSignOut(BuildContext context, {VoidCallback? beforeSignOut})
     message: context.local.logoutConfirm,
     confirmLabel: context.local.logout,
     icon: Icons.logout_rounded,
-    tone: AppDialogTone.warning,
+    destructive: true,
   );
   if (!confirmed || !context.mounted) return;
   beforeSignOut?.call();

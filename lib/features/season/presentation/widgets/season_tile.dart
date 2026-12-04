@@ -92,10 +92,10 @@ class SeasonTile extends StatelessWidget {
               _SeasonAction.delete => onDelete(),
             },
             itemBuilder: (context) => [
-              _menuItem(_SeasonAction.edit, Icons.edit_outlined, context.local.edit),
-              if (season.endDate == null) _menuItem(_SeasonAction.end, Icons.flag_outlined, context.local.endSeason),
+              _menuItem(_SeasonAction.edit, Icons.edit_outlined, context.local.edit, iconColor: colors.infoColor),
+              if (season.endDate == null) _menuItem(_SeasonAction.end, Icons.flag_outlined, context.local.endSeason, iconColor: colors.warningColor),
               // The season in use can't be disabled; switch away first.
-              if (!inUse) _menuItem(_SeasonAction.toggleDisabled, season.disabled ? Icons.check_circle_outline_rounded : Icons.block_rounded, season.disabled ? context.local.enable : context.local.disable),
+              if (!inUse) _menuItem(_SeasonAction.toggleDisabled, season.disabled ? Icons.check_circle_outline_rounded : Icons.block_rounded, season.disabled ? context.local.enable : context.local.disable, iconColor: season.disabled ? colors.successColor : colors.warningColor),
               _menuItem(_SeasonAction.delete, Icons.delete_outline_rounded, context.local.delete, color: colors.errorColor),
             ],
           ),
@@ -104,11 +104,11 @@ class SeasonTile extends StatelessWidget {
     );
   }
 
-  PopupMenuItem<_SeasonAction> _menuItem(_SeasonAction value, IconData icon, String label, {Color? color}) => PopupMenuItem(
+  PopupMenuItem<_SeasonAction> _menuItem(_SeasonAction value, IconData icon, String label, {Color? color, Color? iconColor}) => PopupMenuItem(
     value: value,
     child: Row(
       children: [
-        Icon(icon, size: Dimensions.iconSizeSmall, color: color),
+        Icon(icon, size: Dimensions.iconSizeSmall, color: iconColor ?? color),
         const SizedBox(width: Dimensions.paddingSizeSmall),
         Text(label, style: TextStyle(color: color)),
       ],

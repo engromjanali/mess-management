@@ -101,7 +101,7 @@ class NoticeCard extends StatelessWidget {
                   onTap: onTogglePin,
                 ),
                 const SizedBox(width: Dimensions.paddingSizeSmall),
-                _NoticeActionButton(icon: Icons.edit_rounded, tooltip: context.local.edit, color: colors.secondaryColor, onTap: onEdit),
+                _NoticeActionButton(icon: Icons.edit_rounded, tooltip: context.local.edit, color: colors.infoColor, onTap: onEdit),
                 const SizedBox(width: Dimensions.paddingSizeSmall),
                 _NoticeActionButton(icon: Icons.delete_outline_rounded, tooltip: context.local.delete, color: colors.errorColor, onTap: onDelete),
               ],

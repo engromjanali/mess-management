@@ -1,3 +1,4 @@
+import 'package:mess_pilot/config/theme/custom_theme_colors.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/core/errors/user_error_message.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
@@ -15,10 +16,10 @@ extension OverlayExtensions on BuildContext {
     if (message == null || message.isEmpty) return;
 
     final (icon, color) = switch (status) {
-      SnackBarStatus.error => (Icons.error_outline_rounded, customThemeColors.errorColor),
-      SnackBarStatus.success => (Icons.check_circle_outline_rounded, customThemeColors.successColor),
-      SnackBarStatus.info => (Icons.info_outline_rounded, customThemeColors.infoColor),
-      SnackBarStatus.alert => (Icons.warning_amber_rounded, customThemeColors.warningColor),
+      SnackBarStatus.error => (Icons.error_outline_rounded, customThemeColors.statusColor(AppStatus.error)),
+      SnackBarStatus.success => (Icons.check_circle_outline_rounded, customThemeColors.statusColor(AppStatus.success)),
+      SnackBarStatus.info => (Icons.info_outline_rounded, customThemeColors.statusColor(AppStatus.info)),
+      SnackBarStatus.alert => (Icons.warning_amber_rounded, customThemeColors.statusColor(AppStatus.warning)),
     };
 
     ScaffoldMessenger.of(this).hideCurrentSnackBar();

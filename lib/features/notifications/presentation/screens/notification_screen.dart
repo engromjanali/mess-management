@@ -94,7 +94,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             const SizedBox(height: 12),
             Text(data['description'] as String? ?? ''),
             const SizedBox(height: 20),
-            Text(changeSeason ? context.local.notificationChangeSeason : context.local.notificationAccessUnavailable, style: TextStyle(color: context.colorScheme.error)),
+            Text(changeSeason ? context.local.notificationChangeSeason : context.local.notificationAccessUnavailable, style: const TextStyle(fontWeight: FontWeight.w600)),
             if (data['season_name'] != null) ...[const SizedBox(height: 12), Text(context.local.seasonName(data['season_name'] as String))],
           ]),
           actions: [

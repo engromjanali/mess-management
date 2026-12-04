@@ -70,7 +70,8 @@ class _MessLeadershipScreenState extends State<MessLeadershipScreen> {
       message: '${context.local.uiLeadershipConfirm(member?['name'] ?? context.local.uiThisMember, roleName)} ${_role == 'manager' ? context.local.uiYouWillNoLongerBeThePrimaryManager : ''}',
       confirmLabel: context.local.confirm,
       icon: Icons.admin_panel_settings_outlined,
-      tone: _role == 'manager' ? AppDialogTone.warning : AppDialogTone.primary,
+      destructive: _role == 'manager',
+      tone: AppDialogTone.warning,
     );
     if (!confirmed) return;
     setState(() => _saving = true);

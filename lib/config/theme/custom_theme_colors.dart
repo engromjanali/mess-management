@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+/// What a message or action means. Snackbars, dialogs, sheets and action
+/// buttons all take their color from this through [CustomThemeColors.statusColor].
+enum AppStatus { error, success, warning, info }
+
 /// Custom theme colors extension for additional color support
 class CustomThemeColors extends ThemeExtension<CustomThemeColors> {
   // Primary colors
@@ -48,6 +52,17 @@ class CustomThemeColors extends ThemeExtension<CustomThemeColors> {
     required this.dividerColor,
     required this.shadowColor,
   });
+
+  Color statusColor(AppStatus status) => switch (status) {
+    AppStatus.error => errorColor,
+    AppStatus.success => successColor,
+    AppStatus.warning => warningColor,
+    AppStatus.info => infoColor,
+  };
+
+  /// Text and icons on top of a solid [color]. White is unreadable on the
+  /// warning orange, so that one takes dark text.
+  Color onColor(Color color) => color == warningColor ? const Color(0xFF212121) : Colors.white;
 
   /// Light theme colors
   factory CustomThemeColors.light() => const CustomThemeColors(

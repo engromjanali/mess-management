@@ -399,11 +399,11 @@ class _EntryRow extends StatelessWidget {
               itemBuilder: (context) => [
                 PopupMenuItem(
                   value: _MealAction.edit,
-                  child: ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(Icons.edit_rounded), title: Text(context.local.edit)),
+                  child: ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(Icons.edit_rounded, color: context.customThemeColors.infoColor), title: Text(context.local.edit)),
                 ),
                 PopupMenuItem(
                   value: _MealAction.delete,
-                  child: ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(Icons.delete_outline_rounded), title: Text(context.local.delete)),
+                  child: ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(Icons.delete_outline_rounded, color: context.customThemeColors.errorColor), title: Text(context.local.delete)),
                 ),
               ],
             )
@@ -413,7 +413,7 @@ class _EntryRow extends StatelessWidget {
               tooltip: context.local.edit,
               visualDensity: VisualDensity.compact,
               onPressed: onEdit,
-              icon: Icon(Icons.edit_rounded, size: Dimensions.iconSizeDefault, color: onEdit == null ? colors.textHintColor : colors.primaryColor),
+              icon: Icon(Icons.edit_rounded, size: Dimensions.iconSizeDefault, color: onEdit == null ? colors.textHintColor : colors.infoColor),
             ),
             IconButton(
               tooltip: context.local.delete,

@@ -94,16 +94,16 @@ class _CostTileState extends State<CostTile> {
                       itemBuilder: (context) => [
                         PopupMenuItem(
                           value: _CostAction.edit,
-                          child: ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: const Icon(Icons.edit_rounded), title: Text(context.local.edit)),
+                          child: ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(Icons.edit_rounded, color: context.customThemeColors.infoColor), title: Text(context.local.edit)),
                         ),
                         PopupMenuItem(
                           value: _CostAction.delete,
-                          child: ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: const Icon(Icons.delete_outline_rounded), title: Text(context.local.delete)),
+                          child: ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(Icons.delete_outline_rounded, color: context.customThemeColors.errorColor), title: Text(context.local.delete)),
                         ),
                       ],
                     ),
                   if (widget.showActions && !showActionMenu) ...[
-                    IconButton(tooltip: context.local.edit, onPressed: widget.onEdit, icon: Icon(Icons.edit_rounded, color: colors.primaryColor)),
+                    IconButton(tooltip: context.local.edit, onPressed: widget.onEdit, icon: Icon(Icons.edit_rounded, color: colors.infoColor)),
                     IconButton(tooltip: context.local.delete, onPressed: widget.onDelete, icon: Icon(Icons.delete_outline_rounded, color: colors.errorColor)),
                   ],
                 ],

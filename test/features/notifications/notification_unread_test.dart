@@ -1,3 +1,5 @@
+import 'package:mess_pilot/config/theme/app_theme.dart';
+import 'package:mess_pilot/config/theme/custom_theme_colors.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -47,6 +49,7 @@ void main() {
     final service = NotificationUnreadService.instance;
     addTearDown(() => service.value = false);
     await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light,
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: const Scaffold(body: NotificationIconButton()),
@@ -56,7 +59,7 @@ void main() {
     await tester.pump();
     final badge = tester.widget<Badge>(find.byType(Badge));
     expect(badge.isLabelVisible, isTrue);
-    expect(badge.backgroundColor, Colors.red);
+    expect(badge.backgroundColor, CustomThemeColors.light().errorColor);
     expect(badge.label, isNull);
     expect(tester.takeException(), isNull);
     service.value = false;

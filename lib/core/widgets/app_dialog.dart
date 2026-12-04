@@ -133,12 +133,27 @@ class AppDialog extends StatelessWidget {
 
   Color _accentColor(CustomThemeColors colors) => switch (tone) {
     AppDialogTone.primary => colors.primaryColor,
-    AppDialogTone.info => colors.infoColor,
-    AppDialogTone.success => colors.successColor,
-    AppDialogTone.warning => colors.warningColor,
-    AppDialogTone.danger => colors.errorColor,
+    AppDialogTone.info => colors.statusColor(AppStatus.info),
+    AppDialogTone.success => colors.statusColor(AppStatus.success),
+    AppDialogTone.warning => colors.statusColor(AppStatus.warning),
+    AppDialogTone.danger => colors.statusColor(AppStatus.error),
     AppDialogTone.neutral => colors.textSecondaryColor,
   };
+}
+
+/// The neutral look of every Cancel button, in dialogs, sheets and forms.
+ButtonStyle appCancelButtonStyle(BuildContext context) {
+  final colors = _dialogColors(context);
+  return OutlinedButton.styleFrom(
+    foregroundColor: colors.textPrimaryColor,
+    iconColor: colors.textPrimaryColor,
+    backgroundColor: colors.surfaceColor,
+    side: BorderSide(color: colors.textHintColor.withValues(alpha: 0.5), width: 1.2),
+    minimumSize: const Size(0, Dimensions.buttonHeight),
+    visualDensity: VisualDensity.standard,
+    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusLarge + 2)),
+  );
 }
 
 /// Shows an [AppDialog] as a bottom sheet on phones and as a dialog on wider
@@ -339,12 +354,13 @@ class _DialogActionButton extends StatelessWidget {
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusLarge + 2));
 
     if (action.style == AppDialogActionStyle.primary || action.style == AppDialogActionStyle.danger) {
-      final color = action.style == AppDialogActionStyle.danger ? colors.errorColor : accent;
+      final color = action.style == AppDialogActionStyle.danger ? colors.statusColor(AppStatus.error) : accent;
+      final onColor = colors.onColor(color);
       return Opacity(
         opacity: onPressed == null ? 0.55 : 1,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(color, Colors.black, 0.14)!, Color.lerp(color, Colors.black, 0.34)!]),
+            color: color,
             borderRadius: BorderRadius.circular(Dimensions.radiusLarge + 2),
             boxShadow: [BoxShadow(color: color.withValues(alpha: 0.22), blurRadius: 12, offset: const Offset(0, 4))],
           ),
@@ -354,8 +370,10 @@ class _DialogActionButton extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: Colors.transparent,
               disabledBackgroundColor: Colors.transparent,
-              foregroundColor: Colors.white,
-              disabledForegroundColor: Colors.white,
+              foregroundColor: onColor,
+              iconColor: onColor,
+              disabledForegroundColor: onColor,
+              disabledIconColor: onColor,
               shadowColor: Colors.transparent,
               elevation: 0,
               minimumSize: const Size(0, Dimensions.buttonHeight),
@@ -370,20 +388,7 @@ class _DialogActionButton extends StatelessWidget {
     }
 
     if (action.style == AppDialogActionStyle.secondary) {
-      return OutlinedButton(
-        onPressed: onPressed,
-        autofocus: action.autofocus,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: colors.textPrimaryColor,
-          backgroundColor: colors.surfaceColor,
-          side: BorderSide(color: colors.textHintColor.withValues(alpha: 0.5), width: 1.2),
-          minimumSize: const Size(0, Dimensions.buttonHeight),
-          visualDensity: VisualDensity.standard,
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-          shape: shape,
-        ),
-        child: child,
-      );
+      return OutlinedButton(onPressed: onPressed, autofocus: action.autofocus, style: appCancelButtonStyle(context), child: child);
     }
 
     return TextButton(

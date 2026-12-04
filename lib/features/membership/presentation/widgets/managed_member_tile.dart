@@ -114,12 +114,12 @@ class ManagedMemberTile extends StatelessWidget {
   PopupMenuItem<MemberAction> _menuItem(BuildContext context, MemberAction action) {
     final colors = context.customThemeColors;
     final (icon, label, color) = switch (action) {
-      MemberAction.makeActingManager => (Icons.supervisor_account_rounded, context.local.makeActingManager, colors.secondaryColor),
+      MemberAction.makeActingManager => (Icons.supervisor_account_rounded, context.local.makeActingManager, colors.warningColor),
       MemberAction.removeActingManager => (Icons.person_remove_alt_1_rounded, context.local.removeActingManager, colors.warningColor),
-      MemberAction.makePrimaryManager => (Icons.workspace_premium_rounded, context.local.makePrimaryManager, colors.primaryColor),
+      MemberAction.makePrimaryManager => (Icons.workspace_premium_rounded, context.local.makePrimaryManager, colors.errorColor),
       MemberAction.disable => (Icons.block_rounded, context.local.disableMember, colors.errorColor),
       MemberAction.enable => (Icons.check_circle_rounded, context.local.enableMember, colors.successColor),
-      MemberAction.transferRecords => (Icons.move_up_rounded, context.local.transferRecords, colors.primaryColor),
+      MemberAction.transferRecords => (Icons.move_up_rounded, context.local.transferRecords, colors.errorColor),
     };
     return PopupMenuItem<MemberAction>(
       value: action,

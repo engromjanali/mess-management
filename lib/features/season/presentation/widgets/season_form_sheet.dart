@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/widgets/app_dialog.dart';
 import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
@@ -167,7 +168,7 @@ class _SeasonFormState extends State<SeasonForm> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 if (!widget.inline) ...[
-                  TextButton(onPressed: _disabled ? null : () => Navigator.of(context).pop(), child: Text(context.local.cancel)),
+                  OutlinedButton(onPressed: _disabled ? null : () => Navigator.of(context).pop(), style: appCancelButtonStyle(context), child: Text(context.local.cancel)),
                   const SizedBox(width: Dimensions.paddingSizeSmall),
                 ],
                 FilledButton(

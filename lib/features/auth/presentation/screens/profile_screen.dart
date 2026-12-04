@@ -178,7 +178,7 @@ class _ProfileTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.customThemeColors;
-    final tint = danger ? Colors.redAccent : colors.primaryColor;
+    final tint = danger ? colors.errorColor : colors.primaryColor;
     final radius = BorderRadius.circular(Dimensions.radiusExtraLarge);
     return Material(
       color: colors.surfaceColor,
