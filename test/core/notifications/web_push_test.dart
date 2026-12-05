@@ -1,13 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/theme/app_theme.dart';
 import 'package:mess_pilot/core/helpers/notification_helper.dart';
 import 'package:mess_pilot/core/network/api_client.dart';
 import 'package:mess_pilot/core/notifications/season_notification_service.dart';
-import 'package:mess_pilot/features/notifications/presentation/widgets/web_push_tile.dart';
+import 'package:mess_pilot/features/notifications/presentation/widgets/push_permission_tile.dart';
 import 'package:mess_pilot/l10n/app_localization_delegates.dart';
 import 'package:mess_pilot/l10n/gen/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -64,73 +65,79 @@ class _Browser implements FirebaseMessaging {
 void main() {
   late List<String> calls;
 
-  Future<SeasonNotificationService> service(_Browser browser, {String key = 'public-key'}) async {
+  Future<SeasonNotificationService> service(_Browser browser, {String key = 'public-key', bool web = true}) async {
     SharedPreferences.setMockInitialValues({});
     calls = [];
     final dio = Dio()..interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
       calls.add('${options.method} ${options.data}');
       handler.resolve(Response(requestOptions: options, statusCode: 200, data: <String, dynamic>{'topics': <String>[]}));
     }));
-    final value = SeasonNotificationService(ApiClient(dio: dio, sharedPreferences: await SharedPreferences.getInstance()), messaging: browser, isWeb: true, webKey: key);
+    final value = SeasonNotificationService(ApiClient(dio: dio, sharedPreferences: await SharedPreferences.getInstance()), messaging: browser, isWeb: web, webKey: key);
     addTearDown(value.dispose);
     return value;
   }
 
-  test('A browser is never asked for permission on its own', () async {
+  test('A signed-in browser is asked once on load and then registered', () async {
     final browser = _Browser();
     final push = await service(browser);
+    expect(browser.asked, 0);
     push.setAuthenticated(true);
-    await push.sync();
-    expect((browser.asked, browser.tokens, calls.length), (0, 0, 0));
-    expect(await push.webPushStatus(), WebPushStatus.off);
-  });
-
-  test('Enabling asks, then registers the token made with the web push key', () async {
-    final browser = _Browser();
-    final push = await service(browser);
     push.setAuthenticated(true);
-    await push.sync();
-    expect(await push.enableWebPush(), WebPushStatus.on);
+    await pumpEventQueue();
     expect(browser.asked, 1);
     expect(browser.keys.toSet(), {'public-key'});
-    expect(calls.single, 'POST {token: browser-token}');
+    expect(calls.toSet(), {'POST {token: browser-token}'});
+    expect(await push.pushStatus(), PushStatus.on);
     await push.signOut();
     expect(calls.last, 'DELETE {token: browser-token}');
     expect(browser.deleted, isTrue);
+  });
+
+  test('A browser that leaves the request unanswered is offered the button', () async {
+    final browser = _Browser(answer: AuthorizationStatus.notDetermined);
+    final push = await service(browser);
+    push.setAuthenticated(true);
+    await pumpEventQueue();
+    expect((browser.asked, browser.tokens, calls.length), (1, 0, 0));
+    expect(await push.pushStatus(), PushStatus.off);
+    expect(await push.enablePush(), PushStatus.off);
+    expect(browser.asked, 2);
   });
 
   test('Refused permission registers nothing, and signing out never prompts', () async {
     final browser = _Browser(answer: AuthorizationStatus.denied);
     final push = await service(browser);
     push.setAuthenticated(true);
-    expect(await push.enableWebPush(), WebPushStatus.blocked);
+    expect(await push.enablePush(), PushStatus.blocked);
+    await pumpEventQueue();
     await push.signOut();
     expect((browser.tokens, calls.length), (0, 0));
   });
 
   test('Without a key or browser support there is no web push', () async {
-    expect(await (await service(_Browser(), key: '')).webPushStatus(), WebPushStatus.unavailable);
+    expect(await (await service(_Browser(), key: '')).pushStatus(), PushStatus.unavailable);
     final unsupported = _Browser(supported: false);
     final push = await service(unsupported);
     push.setAuthenticated(true);
     await push.sync();
-    expect(await push.webPushStatus(), WebPushStatus.unsupported);
+    expect(await push.pushStatus(), PushStatus.unsupported);
     expect(unsupported.tokens, 0);
   });
 
   testWidgets('A browser that cannot be registered says why and offers to try again', (tester) async {
+    // Unanswered on load, so the button is there to try with.
     final browser = _Browser()..tokenError = FirebaseException(plugin: 'firebase_messaging', code: 'token-subscribe-failed');
     // Built inside the test's clock, so the registration chain runs when pumped.
     final push = await service(browser);
     push.setAuthenticated(true);
-    await tester.pumpWidget(MaterialApp(theme: AppTheme.light, localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: Scaffold(body: WebPushTile(service: push))));
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light, localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: Scaffold(body: PushPermissionTile(service: push))));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(FilledButton));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.textContaining('token-subscribe-failed'), findsOneWidget);
     expect(find.byType(FilledButton), findsOneWidget);
-    expect(await push.webPushStatus(), WebPushStatus.off);
+    expect(await push.pushStatus(), PushStatus.off);
     push.dispose();
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
@@ -146,7 +153,7 @@ void main() {
       final push = (await tester.runAsync(() => service(browser)))!;
       await tester.pumpWidget(MaterialApp(key: ValueKey(locale), theme: AppTheme.light, locale: locale, localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.5)), child: child!),
-          home: Scaffold(body: WebPushTile(service: push))));
+          home: Scaffold(body: PushPermissionTile(service: push))));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: '$locale');
       await tester.tap(find.byType(FilledButton));
@@ -155,6 +162,31 @@ void main() {
       expect(find.byType(FilledButton), findsNothing);
       expect(tester.takeException(), isNull, reason: '$locale');
     }
+  });
+
+  testWidgets('A blocked browser is told how to allow notifications', (tester) async {
+    final browser = _Browser()..status = AuthorizationStatus.denied;
+    final push = (await tester.runAsync(() => service(browser)))!;
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light, localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: Scaffold(body: PushPermissionTile(service: push))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('How to allow'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('address bar'), findsOneWidget);
+    expect(browser.asked, 0);
+  });
+
+  testWidgets('A phone that stays blocked is asked, then shown where to turn them on', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final phone = _Browser(answer: AuthorizationStatus.denied)..status = AuthorizationStatus.denied;
+    final push = (await tester.runAsync(() => service(phone, web: false)))!;
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light, localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: Scaffold(body: PushPermissionTile(service: push))));
+    await tester.pumpAndSettle();
+    expect(find.text('Notifications are off for this app.'), findsOneWidget);
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(phone.asked, 1);
+    expect(find.textContaining('phone settings'), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('A push in an open tab is said in the app unless it is silent', (tester) async {

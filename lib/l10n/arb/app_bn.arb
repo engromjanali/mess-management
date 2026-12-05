@@ -1065,5 +1065,20 @@
         "type": "String"
       }
     }
+  },
+  "notificationHowToAllow": "কীভাবে অনুমতি দেবেন",
+  "notificationWebSteps": "অ্যাড্রেস বারের পাশের আইকনে চাপুন, Notifications অপশনে Allow দিন, তারপর পেজটি রিলোড করুন।",
+  "notificationDeviceTitle": "ফোনের নোটিফিকেশন",
+  "notificationDeviceOff": "মেসের আপডেট পেতে নোটিফিকেশনের অনুমতি দিন।",
+  "notificationDeviceOn": "এই ফোনে চালু আছে।",
+  "notificationDeviceBlocked": "এই অ্যাপের নোটিফিকেশন বন্ধ আছে।",
+  "notificationDeviceSteps": "ফোনের সেটিংস খুলে এই অ্যাপটি খুঁজুন, Notifications এ গিয়ে চালু করুন।",
+  "notificationDeviceFailed": "এই ফোনটি রেজিস্টার করা যায়নি ({reason})।",
+  "@notificationDeviceFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }

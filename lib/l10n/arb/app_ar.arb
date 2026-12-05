@@ -1065,5 +1065,20 @@
         "type": "String"
       }
     }
+  },
+  "notificationHowToAllow": "طريقة السماح",
+  "notificationWebSteps": "اضغط على الرمز بجانب شريط العنوان، واضبط الإشعارات على «السماح»، ثم أعد تحميل الصفحة.",
+  "notificationDeviceTitle": "إشعارات الهاتف",
+  "notificationDeviceOff": "اسمح بالإشعارات لتصلك تحديثات السكن.",
+  "notificationDeviceOn": "مفعّلة على هذا الهاتف.",
+  "notificationDeviceBlocked": "الإشعارات متوقفة لهذا التطبيق.",
+  "notificationDeviceSteps": "افتح إعدادات الهاتف، وابحث عن هذا التطبيق، ثم افتح الإشعارات وفعّلها.",
+  "notificationDeviceFailed": "تعذّر تسجيل هذا الهاتف ({reason}).",
+  "@notificationDeviceFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }

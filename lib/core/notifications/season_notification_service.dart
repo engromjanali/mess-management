@@ -9,13 +9,13 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// What this browser allows. [unavailable]: not a browser, or web push isn't set
-/// up; [unsupported]: this browser can't receive pushes.
-enum WebPushStatus { unavailable, unsupported, off, on, blocked }
+/// What this browser or phone allows. [unavailable]: no pushes on this platform,
+/// or web push isn't set up; [unsupported]: this browser can't receive them.
+enum PushStatus { unavailable, unsupported, off, on, blocked }
 
-/// The browser allowed notifications but couldn't be registered for them.
-class WebPushRegistrationException implements Exception {
-  const WebPushRegistrationException(this.cause);
+/// Notifications are allowed but this browser or phone couldn't be registered.
+class PushRegistrationException implements Exception {
+  const PushRegistrationException(this.cause);
 
   final Object cause;
 
@@ -42,6 +42,10 @@ class SeasonNotificationService with WidgetsBindingObserver {
 
   /// Why the last registration failed, null after one that worked.
   Object? _failure;
+  bool _askedOnLoad = false;
+
+  /// Ticks when the request made on load has been answered.
+  final permissionChanges = ValueNotifier<int>(0);
 
   SeasonNotificationService(this._apiClient, {FirebaseMessaging? messaging, bool isWeb = kIsWeb, this._webKey = AppConstants.webPushKey})
     : _firebaseMessaging = messaging,
@@ -53,30 +57,50 @@ class SeasonNotificationService with WidgetsBindingObserver {
       ? _webKey.isNotEmpty && (_firebaseMessaging != null || Firebase.apps.isNotEmpty)
       : defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
 
-  Future<WebPushStatus> webPushStatus() async {
-    if (!_web || !_supported) return WebPushStatus.unavailable;
-    if (!await _messaging.isSupported()) return WebPushStatus.unsupported;
-    final status = _webStatus(await _messaging.getNotificationSettings());
+  bool get isWeb => _web;
+
+  Future<PushStatus> pushStatus() async {
+    if (!_supported) return PushStatus.unavailable;
+    if (_web && !await _messaging.isSupported()) return PushStatus.unsupported;
+    final status = _status(await _messaging.getNotificationSettings());
     // Allowed but not registered: offer to try again rather than claim it is on.
-    return status == WebPushStatus.on && _failure != null ? WebPushStatus.off : status;
+    return status == PushStatus.on && _failure != null ? PushStatus.off : status;
   }
 
-  /// Asks the browser for permission and registers it. Call straight from a
-  /// click: browsers ignore or refuse a request made on its own.
-  Future<WebPushStatus> enableWebPush() async {
-    if (!_web || !_supported) return WebPushStatus.unavailable;
-    final status = _webStatus(await _messaging.requestPermission());
-    if (status != WebPushStatus.on) return status;
+  /// Asks for permission and registers this browser or phone. Call straight from
+  /// a click: some browsers only show the request then.
+  Future<PushStatus> enablePush() async {
+    if (!_supported) return PushStatus.unavailable;
+    final status = _status(await _messaging.requestPermission());
+    if (status != PushStatus.on) return status;
     await sync();
-    if (_failure case final failure?) throw WebPushRegistrationException(failure);
+    if (_failure case final failure?) throw PushRegistrationException(failure);
     return status;
   }
 
-  WebPushStatus _webStatus(NotificationSettings settings) => switch (settings.authorizationStatus) {
-    AuthorizationStatus.authorized || AuthorizationStatus.provisional => WebPushStatus.on,
-    AuthorizationStatus.denied => WebPushStatus.blocked,
-    _ => WebPushStatus.off,
+  PushStatus _status(NotificationSettings settings) => switch (settings.authorizationStatus) {
+    AuthorizationStatus.authorized || AuthorizationStatus.provisional => PushStatus.on,
+    AuthorizationStatus.denied => PushStatus.blocked,
+    _ => PushStatus.off,
   };
+
+  /// Asks a browser that hasn't answered yet, once per page load. Phones are
+  /// asked by [sync]. Kept out of its queue: signing out must not wait for the
+  /// answer.
+  Future<void> _askOnLoad() async {
+    if (!_web || !_supported || _askedOnLoad) return;
+    _askedOnLoad = true;
+    try {
+      final messaging = _messaging;
+      if (!await messaging.isSupported() || (await messaging.getNotificationSettings()).authorizationStatus != AuthorizationStatus.notDetermined) return;
+      await messaging.requestPermission();
+      await sync();
+      if (!_disposed) permissionChanges.value++;
+    } catch (error) {
+      // Some browsers refuse a request without a click; settings still offers one.
+      debugPrint(kDebugMode ? 'Notification request on load failed: $error' : 'Notification request on load unavailable.');
+    }
+  }
 
   // Keep registration tokens compatible with the Firebase Admin token API.
   // ignore: deprecated_member_use
@@ -95,6 +119,7 @@ class SeasonNotificationService with WidgetsBindingObserver {
     if (authenticated) {
       _signingOut = null;
       sync();
+      _askOnLoad();
     }
   }
 
@@ -106,7 +131,7 @@ class SeasonNotificationService with WidgetsBindingObserver {
       try {
         final messaging = _messaging;
         if (_web && !await messaging.isSupported()) return;
-        // A browser is only asked from the button in notification settings.
+        // Browsers are asked by [_askOnLoad] and the settings button instead.
         final permission = _web ? await messaging.getNotificationSettings() : await messaging.requestPermission();
         if (_web && permission.authorizationStatus == AuthorizationStatus.notDetermined) return;
         if (permission.authorizationStatus == AuthorizationStatus.denied) {
