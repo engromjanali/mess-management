@@ -1,3 +1,7 @@
+import 'package:mess_pilot/config/route/app_router.dart';
+import 'package:mess_pilot/core/notifications/notification_unread_service.dart';
+import 'package:mess_pilot/core/widgets/home_back_button.dart';
+import 'package:mess_pilot/core/widgets/refresh_on_request.dart';
 import 'package:mess_pilot/features/notifications/presentation/widgets/notification_card.dart';
 import 'package:mess_pilot/features/notifications/domain/entities/notification_entity.dart';
 import 'package:mess_pilot/features/notifications/presentation/bloc/notification_inbox_state.dart';
@@ -18,13 +22,16 @@ import 'package:mess_pilot/features/notifications/presentation/widgets/notificat
 import 'package:material_ui/material_ui.dart';
 
 class NotificationScreen extends StatefulWidget {
-  const NotificationScreen({this.noticeId, this.notificationId, super.key});
+  const NotificationScreen({this.noticeId, this.notificationId, this.openRequest, super.key});
 
   /// Opens the newest notification of this notice (links from older servers).
   final String? noticeId;
 
   /// Opens this notification, as after tapping a push.
   final int? notificationId;
+
+  /// Differs for each tap of a push, so tapping the same one again opens it again.
+  final Object? openRequest;
 
   @override
   State<NotificationScreen> createState() => _NotificationScreenState();
@@ -45,7 +52,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
     super.didUpdateWidget(oldWidget);
     // Another push tapped while the list is already showing.
     final id = widget.notificationId;
-    if (id != null && id != oldWidget.notificationId) _open(id);
+    if (id != null && (id != oldWidget.notificationId || widget.openRequest != oldWidget.openRequest)) _open(id);
   }
 
   @override
@@ -93,10 +100,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
   List<Widget> _actions(BuildContext context) => [
     BlocBuilder<NotificationInboxCubit, NotificationInboxState>(
       bloc: _cubit,
-      builder: (context, state) => IconButton(
-        tooltip: context.local.notificationMarkAllRead,
-        icon: const Icon(Icons.done_all_rounded),
-        onPressed: !_markingAll && state.items.any((item) => !item.read) ? _markAllRead : null,
+      // The unread dot also counts entries on pages that aren't loaded yet.
+      builder: (context, state) => ValueListenableBuilder<bool>(
+        valueListenable: NotificationUnreadService.instance,
+        builder: (context, unread, _) => IconButton(
+          tooltip: context.local.notificationMarkAllRead,
+          icon: const Icon(Icons.done_all_rounded),
+          onPressed: !_markingAll && (unread || state.items.any((item) => !item.read)) ? _markAllRead : null,
+        ),
       ),
     ),
     IconButton(tooltip: context.local.notificationSettings, icon: const Icon(Icons.tune_rounded), onPressed: () => showNotificationSettings(context)),
@@ -130,7 +141,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
         ],
       )));
     return Scaffold(
-      appBar: showWebAppBar ? null : AppBar(title: Text(context.local.uiNotifications), actions: _actions(context)),
+      // A tapped push opens this screen with nothing behind it.
+      appBar: showWebAppBar ? null : AppBar(leading: const HomeBackButton(), title: Text(context.local.uiNotifications), actions: _actions(context)),
       endDrawer: showWebAppBar ? const WebProfileDrawer() : null,
       body: Column(
         children: [
@@ -145,7 +157,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   ],
                 )
               : const SizedBox.shrink(),
-          Expanded(child: content),
+          // A push that arrives while the list is showing reloads it.
+          Expanded(child: RefreshOnRequest(route: AppRoutes.notifications, onRefresh: (_) => _cubit.load(), child: content)),
         ],
       ),
     );

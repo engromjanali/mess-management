@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/notifications/notification_unread_service.dart';
 import 'notification_di.dart';
 import 'package:mess_pilot/features/notifications/domain/entities/notification_entity.dart';
 import 'package:mess_pilot/features/notifications/presentation/widgets/notification_kind.dart';
@@ -51,6 +52,7 @@ void main() {
   late List<Object?> switches;
   late _AuthBloc auth;
   var switchFails = false;
+  var listRequests = 0;
 
   Future<GoRouter> pump(WidgetTester tester, {String location = '/notifications'}) async {
     tester.view.devicePixelRatio = 1;
@@ -70,6 +72,7 @@ void main() {
         }
         return;
       }
+      if (options.method == 'GET' && options.path == AppConstants.notificationsEndpoint) listRequests++;
       if (options.path.startsWith(AppConstants.notificationsEndpoint)) {
         handler.resolve(Response(requestOptions: options, data: options.method == 'POST' ? answer : {'data': [Map<String, dynamic>.from(_item)], 'next': null}));
         return;
@@ -84,7 +87,7 @@ void main() {
     final router = GoRouter(initialLocation: location, routes: [
       GoRoute(path: '/', builder: (context, state) => const Scaffold(body: Text('home screen'))),
       for (final path in ['/meals/mine', '/deposits', '/funds', '/costs', '/meals/request', '/mess', '/mess/join/requests', '/season-summary', '/polls/4']) GoRoute(path: path, builder: (context, state) => Scaffold(body: Text('screen $path'))),
-      GoRoute(path: '/notifications', builder: (context, state) => NotificationScreen(notificationId: int.tryParse(state.uri.queryParameters['notification_id'] ?? ''))),
+      GoRoute(path: '/notifications', builder: (context, state) => NotificationScreen(notificationId: int.tryParse(state.uri.queryParameters['notification_id'] ?? ''), openRequest: state.extra)),
     ]);
     addTearDown(router.dispose);
     await tester.pumpWidget(MultiBlocProvider(providers: [
@@ -223,6 +226,43 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     SectionRefresh.instance.request('/deposits');
     expect(deposits, 1);
+  });
+
+  testWidgets('Opened by a push there is a way back, and the same push opens again', (tester) async {
+    answer = {..._item, 'status': 'ready', 'route': '/notices/5'};
+    final router = await pump(tester, location: '/notifications?notification_id=9');
+    expect(find.byType(NoticeDetailsScreen), findsOneWidget);
+    Navigator.of(tester.element(find.byType(NoticeDetailsScreen))).pop();
+    await tester.pumpAndSettle();
+
+    router.go('/notifications?notification_id=9', extra: Object());
+    await tester.pumpAndSettle();
+    expect(find.byType(NoticeDetailsScreen), findsOneWidget);
+    Navigator.of(tester.element(find.byType(NoticeDetailsScreen))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(BackButtonIcon));
+    await tester.pumpAndSettle();
+    expect(find.text('home screen'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('A push arriving while the list is open reloads it, and any unread entry can be marked', (tester) async {
+    answer = {..._item, 'status': 'ready', 'route': '/notices/5'};
+    await pump(tester);
+    final before = listRequests;
+    SectionRefresh.instance.request('/notifications');
+    await tester.pumpAndSettle();
+    expect(listRequests, before + 1);
+
+    NotificationUnreadService.instance.value = true;
+    addTearDown(() => NotificationUnreadService.instance.value = false);
+    await tester.tap(find.byType(Card));
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byType(NoticeDetailsScreen))).pop();
+    await tester.pumpAndSettle();
+    // Everything loaded is read now; the dot says there is more.
+    expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.done_all_rounded)).onPressed, isNotNull);
   });
 
   test('Pushes open the inbox on their notification, older ones on their notice', () {

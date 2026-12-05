@@ -320,7 +320,7 @@ final router = GoRouter(
     GoRoute(path: AppRoutes.addFund, name: 'addFund', pageBuilder: (context, state) => const NoTransitionPage(key: ValueKey('funds-page'), child: FundScreen(showAddTab: true))),
     GoRoute(path: AppRoutes.funds, name: 'funds', pageBuilder: (context, state) => const NoTransitionPage(key: ValueKey('funds-page'), child: FundScreen())),
 
-    GoRoute(path: AppRoutes.notifications, name: 'notifications', builder: (context, state) => NotificationScreen(noticeId: state.uri.queryParameters['notice_id'], notificationId: int.tryParse(state.uri.queryParameters['notification_id'] ?? ''))),
+    GoRoute(path: AppRoutes.notifications, name: 'notifications', builder: (context, state) => NotificationScreen(noticeId: state.uri.queryParameters['notice_id'], notificationId: int.tryParse(state.uri.queryParameters['notification_id'] ?? ''), openRequest: state.extra)),
 
     // Notice route (role-aware: managers manage, members view the list)
     GoRoute(path: AppRoutes.addNotice, name: 'addNotice', pageBuilder: (context, state) => const NoTransitionPage(key: ValueKey('notices-page'), child: NoticeScreen(showAddTab: true))),

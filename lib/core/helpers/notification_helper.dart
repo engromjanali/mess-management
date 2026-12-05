@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/notifications/section_refresh.dart';
 import 'package:mess_pilot/core/notifications/notification_unread_service.dart';
 import 'dart:async';
 
@@ -90,7 +91,12 @@ class NotificationHelper {
       if ([AppRoutes.getSplashRoute(), AppRoutes.maintenance, AppRoutes.updateRequired].contains(path)) return;
       final destination = _pendingRoute!;
       _pendingRoute = null;
-      router.go(AuthHelper.isLogin() ? destination : AppRoutes.loginRouteFor(destination));
+      if (AuthHelper.isLogin()) {
+        // A fresh value each time: the same address twice must still open.
+        router.go(destination, extra: Object());
+      } else {
+        router.go(AppRoutes.loginRouteFor(destination));
+      }
     });
     WidgetsBinding.instance.ensureVisualUpdate();
   }
@@ -117,6 +123,7 @@ class NotificationHelper {
 
   Future<void> show(RemoteMessage message) async {
     unawaited(NotificationUnreadService.instance.refresh());
+    SectionRefresh.instance.request(AppRoutes.notifications);
     if (!_supported || !_initialized || !AuthHelper.isLogin() || inboxRoute(message.data) == null) return;
     final notification = message.notification;
     if (notification == null) return;
