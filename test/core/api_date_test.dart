@@ -14,10 +14,10 @@ void main() {
     }
   });
 
-  test('Silent pushes use the quiet channel, others keep the alerting one', () {
+  test('In the open app silent pushes are quiet, others pop up and vibrate without sound', () {
     final quiet = NotificationHelper.androidDetails({'silent': 'true'});
     expect((quiet.channelId, quiet.playSound, quiet.enableVibration, quiet.importance), (NotificationHelper.quietChannel, false, false, Importance.low));
     final normal = NotificationHelper.androidDetails({});
-    expect((normal.channelId, normal.playSound, normal.importance), ('notices', true, Importance.high));
+    expect((normal.channelId, normal.playSound, normal.enableVibration, normal.importance, normal.silent), (NotificationHelper.openChannel, false, true, Importance.high, false));
   });
 }
