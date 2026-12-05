@@ -864,5 +864,174 @@
   "summaryExportFailed": "تعذّر إنشاء ملف PDF. حاول مرة أخرى.",
   "summaryDeliveryFailed": "تم إنشاء ملف PDF لكن تعذّر حفظه أو مشاركته. حاول مرة أخرى.",
   "summaryShareTapAgain": "ملف PDF جاهز. اضغط على مشاركة مرة أخرى لإرساله.",
-  "summaryShareUnsupported": "لا يمكن لهذا المتصفح مشاركة الملفات، لذلك تم تنزيل ملف PDF."
+  "summaryShareUnsupported": "لا يمكن لهذا المتصفح مشاركة الملفات، لذلك تم تنزيل ملف PDF.",
+  "notificationNewNotice": "إعلان جديد",
+  "notificationMealAdded": "تمت إضافة وجبة",
+  "notificationMealUpdated": "تم تعديل الوجبة",
+  "notificationMealDeleted": "تم حذف الوجبة",
+  "notificationDepositAdded": "تمت إضافة إيداع",
+  "notificationDepositUpdated": "تم تعديل الإيداع",
+  "notificationDepositDeleted": "تم حذف الإيداع",
+  "notificationFundAdded": "تم تحديث صندوق السكن",
+  "notificationCostAdded": "تمت إضافة مصروف شراء",
+  "notificationMealBody": "{date}: الإفطار {breakfast}، الغداء {lunch}، العشاء {dinner}",
+  "@notificationMealBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "breakfast": {
+        "type": "String"
+      },
+      "lunch": {
+        "type": "String"
+      },
+      "dinner": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMealDeletedBody": "تم حذف وجباتك ليوم {date}.",
+  "@notificationMealDeletedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationAmountBody": "{amount} · {date}",
+  "@notificationAmountBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationCostBody": "مصروفات شراء جديدة بتاريخ {date}.",
+  "@notificationCostBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationPollCreated": "استطلاع جديد",
+  "notificationPollClosed": "أُغلق الاستطلاع",
+  "notificationPollCancelled": "أُلغي الاستطلاع",
+  "notificationMealRequestOpened": "طلب وجبات",
+  "notificationMealRequestOpenedBody": "أكّد وجباتك ليوم {date}.",
+  "@notificationMealRequestOpenedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMealRequestClosed": "أُغلق طلب الوجبات",
+  "notificationMealRequestClosedBody": "أُغلقت طلبات الوجبات ليوم {date}.",
+  "@notificationMealRequestClosedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationJoinApproved": "تمت الموافقة على الطلب",
+  "notificationJoinApprovedBody": "انضممت إلى {mess} · {season}.",
+  "@notificationJoinApprovedBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      },
+      "season": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationJoinRejected": "رُفض الطلب",
+  "notificationJoinRejectedBody": "لم تقبل {mess} طلب انضمامك.",
+  "@notificationJoinRejectedBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationActingAssigned": "مدير بالإنابة",
+  "notificationActingAssignedBody": "أنت الآن المدير بالإنابة في {mess}.",
+  "@notificationActingAssignedBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationActingRemoved": "أُزيل الدور",
+  "notificationActingRemovedBody": "لم تعد المدير بالإنابة في {mess}.",
+  "@notificationActingRemovedBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationManagerAssigned": "مدير السكن",
+  "notificationManagerAssignedBody": "أنت الآن مدير {mess}.",
+  "@notificationManagerAssignedBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMemberDisabled": "عُطّلت العضوية",
+  "notificationMemberDisabledBody": "عُطّلت عضويتك في {mess}.",
+  "@notificationMemberDisabledBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMemberEnabled": "فُعّلت العضوية",
+  "notificationMemberEnabledBody": "أصبحت عضويتك في {mess} نشطة من جديد.",
+  "@notificationMemberEnabledBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSeasonCreated": "موسم جديد",
+  "notificationSeasonCreatedBody": "بدأ {season} في {mess}.",
+  "@notificationSeasonCreatedBody": {
+    "placeholders": {
+      "season": {
+        "type": "String"
+      },
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSeasonEnded": "انتهى الموسم",
+  "notificationSeasonEndedBody": "انتهى {season}.",
+  "@notificationSeasonEndedBody": {
+    "placeholders": {
+      "season": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMarkAllRead": "تعليم الكل كمقروء",
+  "notificationSettings": "إعدادات الإشعارات",
+  "notificationSettingsHint": "تبقى الأنواع المتوقفة ظاهرة في هذه القائمة دون إشعار فوري.",
+  "notificationCategoryNotice": "الإعلانات",
+  "notificationCategoryMeal": "الوجبات",
+  "notificationCategoryMoney": "الأموال",
+  "notificationCategoryPoll": "الاستطلاعات",
+  "notificationCategorySeason": "المواسم"
 }

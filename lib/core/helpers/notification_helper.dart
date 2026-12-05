@@ -19,7 +19,19 @@ class NotificationHelper {
 
   bool get _supported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  RemoteMessage _message(String? payload) => RemoteMessage(data: {'type': 'notice', 'notice_id': payload});
+  static const _payloadPrefix = 'n:';
+
+  /// The message a tapped local notification stands for, from its payload.
+  RemoteMessage _message(String? payload) => RemoteMessage(data: payload != null && payload.startsWith(_payloadPrefix)
+      ? {'notification_id': payload.substring(_payloadPrefix.length)}
+      : {'type': 'notice', 'notice_id': payload});
+
+  static final _positiveId = RegExp(r'^[1-9][0-9]*$');
+
+  static String? _notificationId(Map<String, dynamic> data) {
+    final id = data['notification_id'];
+    return id is String && _positiveId.hasMatch(id) ? id : null;
+  }
 
   static String? noticeNotificationRoute(Map<String, dynamic> data) {
     final id = data['notice_id'];
@@ -27,7 +39,12 @@ class NotificationHelper {
     return AppRoutes.getNoticeDetailsRoute(id);
   }
 
-  static String? _inboxRoute(Map<String, dynamic> data) {
+  /// The inbox address that opens a tapped push, or null when the push is not
+  /// one of ours.
+  static String? inboxRoute(Map<String, dynamic> data) {
+    final notificationId = _notificationId(data);
+    if (notificationId != null) return Uri(path: AppRoutes.notifications, queryParameters: {'notification_id': notificationId}).toString();
+    // Sent by servers that don't name the notification.
     if (noticeNotificationRoute(data) == null) return null;
     return Uri(path: AppRoutes.notifications, queryParameters: {'notice_id': data['notice_id'] as String}).toString();
   }
@@ -44,7 +61,7 @@ class NotificationHelper {
       await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
       // FCM handles background display; this resolves a terminated-app tap.
       final message = await FirebaseMessaging.instance.getInitialMessage();
-      if (message != null) initialDestination = _inboxRoute(message.data) ?? initialDestination;
+      if (message != null) initialDestination = inboxRoute(message.data) ?? initialDestination;
     } catch (_) {
       debugPrint('Initial notification unavailable.');
     }
@@ -59,7 +76,7 @@ class NotificationHelper {
   }
 
   void _onTap(RemoteMessage message) {
-    final destination = _inboxRoute(message.data);
+    final destination = inboxRoute(message.data);
     if (destination == null) return;
     _pendingRoute = destination;
     _openPendingNotification();
@@ -95,22 +112,23 @@ class NotificationHelper {
     await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(const AndroidNotificationChannel('notices', 'Notices', importance: Importance.high));
     _initialized = true;
     final launch = await _plugin.getNotificationAppLaunchDetails();
-    return launch?.didNotificationLaunchApp == true ? _inboxRoute(_message(launch?.notificationResponse?.payload).data) : null;
+    return launch?.didNotificationLaunchApp == true ? inboxRoute(_message(launch?.notificationResponse?.payload).data) : null;
   }
 
   Future<void> show(RemoteMessage message) async {
     unawaited(NotificationUnreadService.instance.refresh());
-    if (!_supported || !_initialized || !AuthHelper.isLogin() || noticeNotificationRoute(message.data) == null) return;
+    if (!_supported || !_initialized || !AuthHelper.isLogin() || inboxRoute(message.data) == null) return;
     final notification = message.notification;
     if (notification == null) return;
     try {
-      final noticeId = message.data['notice_id'] as String;
+      final notificationId = _notificationId(message.data);
+      final payload = notificationId != null ? '$_payloadPrefix$notificationId' : message.data['notice_id'] as String;
       await _plugin.show(
-        id: noticeId.hashCode & 0x7fffffff,
+        id: payload.hashCode & 0x7fffffff,
         title: notification.title,
         body: notification.body,
         notificationDetails: const NotificationDetails(android: AndroidNotificationDetails('notices', 'Notices', icon: 'ic_notice_notification', importance: Importance.high, priority: Priority.high)),
-        payload: noticeId,
+        payload: payload,
       );
     } catch (_) {
       debugPrint('Foreground notice notification unavailable.');

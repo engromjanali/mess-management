@@ -57,6 +57,11 @@ class AppConstants {
   static const String switchMembershipEndpoint = '/api/v1/user/membership/switch';
   static const String declineInviteEndpoint = '/api/v1/user/invites/decline';
 
+  // Notifications — user
+  static const String notificationsEndpoint = '/api/v1/user/notifications';
+  static const String notificationsReadAllEndpoint = '$notificationsEndpoint/read-all';
+  static const String notificationSettingsEndpoint = '$notificationsEndpoint/settings';
+
   // Membership — manager / acting manager
   static const String managerMembersEndpoint = '/api/v1/admin/members';
   static const String createTemporaryMemberEndpoint = '/api/v1/admin/members/temporary';

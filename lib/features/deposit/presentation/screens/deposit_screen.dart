@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/widgets/refresh_on_request.dart';
 import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/widgets/app_lazy_sliver_list.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
@@ -61,7 +62,11 @@ class DepositScreen extends StatelessWidget {
     return AuthReadyBuilder(
       builder: (context) => BlocProvider<DepositBloc>(
         create: (_) => getIt<DepositBloc>()..add(DepositEvent.started(isAdmin: context.read<RoleCubit>().state.canManage)),
-        child: _DepositView(initialTab: tab),
+        child: RefreshOnRequest(
+          route: AppRoutes.deposits,
+          onRefresh: (context) => context.read<DepositBloc>().add(DepositEvent.started(isAdmin: context.read<RoleCubit>().state.canManage)),
+          child: _DepositView(initialTab: tab),
+        ),
       ),
     );
   }

@@ -279,8 +279,10 @@ class MembershipApiService {
   }
 
   /// Makes the selected real membership or leader-only season context current.
-  Future<void> switchMembership(MembershipSummaryEntity membership) async {
-    await _apiClient.post<void>(AppConstants.switchMembershipEndpoint, data: {'membership_id': membership.membershipId, 'mess_id': membership.messId, 'season_id': membership.seasonId});
+  Future<void> switchMembership(MembershipSummaryEntity membership) => switchSeason(membershipId: membership.membershipId, messId: membership.messId, seasonId: membership.seasonId);
+
+  Future<void> switchSeason({required int? membershipId, required int messId, required int seasonId}) async {
+    await _apiClient.post<void>(AppConstants.switchMembershipEndpoint, data: {'membership_id': membershipId, 'mess_id': messId, 'season_id': seasonId});
   }
 
   Future<void> declineInvite(String code) async {

@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/widgets/refresh_on_request.dart';
 import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
@@ -55,7 +56,7 @@ class MealScreen extends StatelessWidget {
     return AuthReadyBuilder(
       builder: (context) => BlocProvider<MealBloc>(
         create: (_) => getIt<MealBloc>()..add(const MealEvent.load()),
-        child: _MealView(initialTab: initialTab),
+        child: RefreshOnRequest(route: AppRoutes.mealsMine, onRefresh: (context) => context.read<MealBloc>().add(const MealEvent.refresh()), child: _MealView(initialTab: initialTab)),
       ),
     );
   }

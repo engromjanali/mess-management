@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/widgets/refresh_on_request.dart';
 import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
 import 'dart:async';
 
@@ -43,7 +44,7 @@ class MealRequestTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<MealRequestBloc>(
       create: (_) => getIt<MealRequestBloc>()..add(const MealRequestLoad()),
-      child: const _MealRequestView(),
+      child: RefreshOnRequest(route: AppRoutes.mealsRequest, onRefresh: (context) => context.read<MealRequestBloc>().add(const MealRequestLoad()), child: const _MealRequestView()),
     );
   }
 }

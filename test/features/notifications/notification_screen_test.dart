@@ -1,3 +1,4 @@
+import 'notification_di.dart';
 import 'dart:ui' show PointerDeviceKind;
 import 'package:full_screen_bottom_sheet/full_screen_bottom_sheet.dart';
 import 'package:mess_pilot/config/util/result.dart';
@@ -65,7 +66,7 @@ void main() {
     dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
       handler.resolve(Response(requestOptions: options, data: options.method == 'POST' ? {...item, 'status': status, 'route': '/notices/5'} : {'data': [Map<String, dynamic>.from(item)], 'next': null}));
     }));
-    getIt.registerSingleton<ApiClient>(ApiClient(dio: dio, sharedPreferences: await SharedPreferences.getInstance()));
+    registerNotifications(ApiClient(dio: dio, sharedPreferences: await SharedPreferences.getInstance()));
     getIt.registerSingleton<NoticeRepository>(_NoticeRepo());
     addTearDown(() => getIt.reset());
     for (final width in [320.0, 1440.0]) {
@@ -123,7 +124,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final dio = Dio();
     dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) => handler.resolve(Response(requestOptions: options, data: options.method == 'POST' ? {'status': 'ready', 'route': '/notices/5'} : {'data': [{'id': 1, 'title': 'Water cut', 'description': 'Short message', 'created_at': '2026-10-25T10:00:00Z', 'read': false}], 'next': null}))));
-    getIt.registerSingleton<ApiClient>(ApiClient(dio: dio, sharedPreferences: await SharedPreferences.getInstance()));
+    registerNotifications(ApiClient(dio: dio, sharedPreferences: await SharedPreferences.getInstance()));
     getIt.registerSingleton<NoticeRepository>(_NoticeRepo());
     addTearDown(() => getIt.reset());
     await tester.pumpWidget(MaterialApp(theme: AppTheme.light, localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: const NotificationScreen()));
@@ -200,7 +201,7 @@ void main() {
     dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
       handler.resolve(Response(requestOptions: options, data: options.method == 'POST' ? {...item, 'status': 'change_season'} : {'data': [Map<String, dynamic>.from(item)], 'next': null}));
     }));
-    getIt.registerSingleton<ApiClient>(ApiClient(dio: dio, sharedPreferences: await SharedPreferences.getInstance()));
+    registerNotifications(ApiClient(dio: dio, sharedPreferences: await SharedPreferences.getInstance()));
     addTearDown(() => getIt.reset());
     for (final locale in ['en', 'bn', 'ar']) {
       await tester.pumpWidget(MaterialApp(
@@ -237,7 +238,7 @@ void main() {
         'season_name': 'Season one', 'created_at': '2026-10-25T10:00:00Z', 'read': false,
       }), 'next': null}));
     }));
-    getIt.registerSingleton<ApiClient>(ApiClient(dio: dio, sharedPreferences: await SharedPreferences.getInstance()));
+    registerNotifications(ApiClient(dio: dio, sharedPreferences: await SharedPreferences.getInstance()));
     addTearDown(() => getIt.reset());
     for (final width in [320.0, 700.0, 900.0, 1440.0]) {
       tester.view.physicalSize = Size(width, 1000);

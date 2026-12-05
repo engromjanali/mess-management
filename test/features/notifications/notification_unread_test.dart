@@ -1,3 +1,4 @@
+import 'notification_di.dart';
 import 'package:mess_pilot/config/theme/app_theme.dart';
 import 'package:mess_pilot/config/theme/custom_theme_colors.dart';
 import 'dart:async';
@@ -25,7 +26,7 @@ void main() {
       requests.add(handler);
       arrivals[requests.length - 1].complete();
     }));
-    getIt.registerSingleton<ApiClient>(ApiClient(dio: dio, sharedPreferences: await SharedPreferences.getInstance()));
+    registerNotifications(ApiClient(dio: dio, sharedPreferences: await SharedPreferences.getInstance()));
     final service = NotificationUnreadService();
     addTearDown(() async { service.setUser(null); service.dispose(); await getIt.reset(); });
     service.setUser('first');

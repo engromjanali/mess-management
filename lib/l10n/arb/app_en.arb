@@ -1378,5 +1378,174 @@
   "summaryExportFailed": "Couldn't create the PDF. Please try again.",
   "summaryDeliveryFailed": "The PDF was created but couldn't be saved or shared. Please try again.",
   "summaryShareTapAgain": "Your PDF is ready. Tap Share again to send it.",
-  "summaryShareUnsupported": "This browser can't share files, so the PDF was downloaded instead."
+  "summaryShareUnsupported": "This browser can't share files, so the PDF was downloaded instead.",
+  "notificationNewNotice": "New notice",
+  "notificationMealAdded": "Meal added",
+  "notificationMealUpdated": "Meal updated",
+  "notificationMealDeleted": "Meal deleted",
+  "notificationDepositAdded": "Deposit added",
+  "notificationDepositUpdated": "Deposit updated",
+  "notificationDepositDeleted": "Deposit deleted",
+  "notificationFundAdded": "Mess fund updated",
+  "notificationCostAdded": "Shopping cost added",
+  "notificationMealBody": "{date}: breakfast {breakfast}, lunch {lunch}, dinner {dinner}",
+  "@notificationMealBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "breakfast": {
+        "type": "String"
+      },
+      "lunch": {
+        "type": "String"
+      },
+      "dinner": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMealDeletedBody": "Your meals for {date} were deleted.",
+  "@notificationMealDeletedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationAmountBody": "{amount} · {date}",
+  "@notificationAmountBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationCostBody": "New shopping costs for {date}.",
+  "@notificationCostBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationPollCreated": "New poll",
+  "notificationPollClosed": "Poll closed",
+  "notificationPollCancelled": "Poll cancelled",
+  "notificationMealRequestOpened": "Meal request",
+  "notificationMealRequestOpenedBody": "Confirm your meals for {date}.",
+  "@notificationMealRequestOpenedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMealRequestClosed": "Meal request closed",
+  "notificationMealRequestClosedBody": "Meal requests for {date} are closed.",
+  "@notificationMealRequestClosedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationJoinApproved": "Request approved",
+  "notificationJoinApprovedBody": "You joined {mess} · {season}.",
+  "@notificationJoinApprovedBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      },
+      "season": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationJoinRejected": "Request rejected",
+  "notificationJoinRejectedBody": "{mess} did not accept your join request.",
+  "@notificationJoinRejectedBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationActingAssigned": "Acting manager",
+  "notificationActingAssignedBody": "You are now the acting manager of {mess}.",
+  "@notificationActingAssignedBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationActingRemoved": "Role removed",
+  "notificationActingRemovedBody": "You are no longer the acting manager of {mess}.",
+  "@notificationActingRemovedBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationManagerAssigned": "Mess manager",
+  "notificationManagerAssignedBody": "You are now the manager of {mess}.",
+  "@notificationManagerAssignedBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMemberDisabled": "Membership disabled",
+  "notificationMemberDisabledBody": "Your membership in {mess} was disabled.",
+  "@notificationMemberDisabledBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMemberEnabled": "Membership enabled",
+  "notificationMemberEnabledBody": "Your membership in {mess} is active again.",
+  "@notificationMemberEnabledBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSeasonCreated": "New season",
+  "notificationSeasonCreatedBody": "{season} started in {mess}.",
+  "@notificationSeasonCreatedBody": {
+    "placeholders": {
+      "season": {
+        "type": "String"
+      },
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSeasonEnded": "Season ended",
+  "notificationSeasonEndedBody": "{season} has ended.",
+  "@notificationSeasonEndedBody": {
+    "placeholders": {
+      "season": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMarkAllRead": "Mark all read",
+  "notificationSettings": "Notification settings",
+  "notificationSettingsHint": "Turned-off kinds still appear in this list, without a push.",
+  "notificationCategoryNotice": "Notices",
+  "notificationCategoryMeal": "Meals",
+  "notificationCategoryMoney": "Money",
+  "notificationCategoryPoll": "Polls",
+  "notificationCategorySeason": "Seasons"
 }

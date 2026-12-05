@@ -6,8 +6,8 @@ import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/extensions/overly_extensions.dart';
-import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/membership_summary_card.dart';
+import 'package:mess_pilot/features/membership/presentation/widgets/season_switch.dart';
 import 'package:mess_pilot/features/membership/domain/entities/membership_status_entity.dart';
 import 'package:mess_pilot/features/membership/presentation/bloc/membership_cubit.dart';
 import 'package:mess_pilot/features/membership/presentation/widgets/mess_avatar.dart';
@@ -186,9 +186,8 @@ class _MembershipMenuButtonState extends State<MembershipMenuButton> {
     try {
       await context.read<MembershipCubit>().switchMembership(membership);
       if (!mounted) return;
-      await context.read<AuthBloc>().refreshProfile();
+      await announceSeasonSwitch(context, messName: membership.messName, seasonName: membership.seasonName);
       if (!mounted) return;
-      context.showSuccessSnackBar(context.local.switchedMembership(membership.messName, membership.seasonName));
       context.go(AppRoutes.home);
     } catch (error) {
       if (mounted) context.showErrorSnackBar(error);
