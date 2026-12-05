@@ -11,8 +11,8 @@ import 'package:mess_pilot/l10n/gen/app_localizations.dart';
 /// the `material_ui` ones from 3.50.2. Both kinds are needed, so both are listed
 /// here. Widgets from `material_ui` / `cupertino_ui` look up those packages' own
 /// localization types. Packages still built on the framework's Material library
-/// (`date_time_picker_sheet`) look up the framework's, and without them their
-/// sheets and dialogs do not open.
+/// (such as `country_code_picker`) look up the framework's, and without them their
+/// sheets and dialogs may not open.
 const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates = [
   ...AppLocalizations.localizationsDelegates,
   GlobalMaterialLocalizations.delegate,
