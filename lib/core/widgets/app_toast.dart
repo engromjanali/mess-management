@@ -40,7 +40,10 @@ class AppToast extends StatefulWidget {
       onDispose: () { if (identical(_entry, entry)) _entry = null; },
     ));
     _entry = entry;
-    Overlay.of(context, rootOverlay: true).insert(entry);
+    // A push in an open tab has only the router overlay's own context, and
+    // [Overlay.of] looks above the context it is given.
+    final own = context is StatefulElement ? context.state : null;
+    (own is OverlayState ? own : Overlay.of(context, rootOverlay: true)).insert(entry);
   }
 
   @override

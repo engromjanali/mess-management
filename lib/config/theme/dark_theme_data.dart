@@ -1,6 +1,7 @@
 import 'package:mess_pilot/core/assets/fonts.gen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/theme/custom_theme_colors.dart';
+import 'package:mess_pilot/config/theme/date_time_picker_theme_data.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 
 /// Dark theme data configuration
@@ -132,6 +133,6 @@ ThemeData darkThemeData = ThemeData(
   // Icon
   iconTheme: const IconThemeData(color: Color(0xFFB0B0B0)),
 
-  // Custom theme extension
-  extensions: <ThemeExtension<CustomThemeColors>>[CustomThemeColors.dark()],
+  // Custom theme extensions
+  extensions: <ThemeExtension<dynamic>>[CustomThemeColors.dark(), dateTimePickerThemeData(CustomThemeColors.dark())],
 );

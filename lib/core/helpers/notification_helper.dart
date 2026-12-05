@@ -8,6 +8,7 @@ import 'package:mess_pilot/config/route/app_router.dart';
 import 'package:mess_pilot/core/helpers/auth_helper.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -61,7 +62,8 @@ class NotificationHelper {
       debugPrint('Foreground notification initialization unavailable.');
     }
     try {
-      await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
+      // No `sound`: an open app shows the banner quietly.
+      await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(alert: true, badge: true);
       // FCM handles background display; this resolves a terminated-app tap.
       final message = await FirebaseMessaging.instance.getInitialMessage();
       if (message != null) initialDestination = inboxRoute(message.data) ?? initialDestination;
@@ -124,7 +126,10 @@ class NotificationHelper {
       onDidReceiveNotificationResponse: (response) => _onTap(_message(response.payload)),
     );
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-    await android?.createNotificationChannel(const AndroidNotificationChannel('notices', 'Notices', importance: Importance.high));
+    // No sound while the app is open: it is already being looked at.
+    await android?.createNotificationChannel(const AndroidNotificationChannel(openChannel, 'Notices', importance: Importance.high, playSound: false));
+    // Replaced by [openChannel]: a channel's sound can't be changed once it exists.
+    await android?.deleteNotificationChannel(channelId: _soundChannel);
     // The server sends silent pushes here, also while the app is closed.
     await android?.createNotificationChannel(const AndroidNotificationChannel(quietChannel, 'Shopping costs', importance: Importance.low, playSound: false, enableVibration: false));
     _initialized = true;
@@ -143,20 +148,27 @@ class NotificationHelper {
     if (overlay != null && overlay.mounted) overlay.showInfoSnackBar([notification.title, notification.body].nonNulls.join(' · '));
   }
 
+  static const openChannel = 'notices_open';
   static const quietChannel = 'quiet';
+  static const _soundChannel = 'notices';
 
-  /// How a push is shown while the app is open: without sound, vibration or a
-  /// pop-up when the server marks it silent.
+  /// How a push is shown while the app is open: a pop-up with vibration but no
+  /// sound, or none of the three when the server marks it silent.
   static AndroidNotificationDetails androidDetails(Map<String, dynamic> data) => data['silent'] == 'true'
       ? const AndroidNotificationDetails(quietChannel, 'Shopping costs', icon: 'ic_notice_notification', importance: Importance.low, priority: Priority.low, playSound: false, enableVibration: false, silent: true)
-      : const AndroidNotificationDetails('notices', 'Notices', icon: 'ic_notice_notification', importance: Importance.high, priority: Priority.high);
+      : const AndroidNotificationDetails(openChannel, 'Notices', icon: 'ic_notice_notification', importance: Importance.high, priority: Priority.high, playSound: false);
 
-  Future<void> show(RemoteMessage message) async {
+  Future<void> show(RemoteMessage message, {bool? signedIn}) async {
     unawaited(NotificationUnreadService.instance.refresh());
     SectionRefresh.instance.request(AppRoutes.notifications);
-    if (!_supported || !_initialized || !AuthHelper.isLogin() || inboxRoute(message.data) == null) return;
     final notification = message.notification;
-    if (notification == null) return;
+    if (!(signedIn ?? AuthHelper.isLogin()) || notification == null || inboxRoute(message.data) == null) return;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+      // iOS shows the banner itself, and only vibrates along with a sound.
+      if (message.data['silent'] != 'true') await HapticFeedback.vibrate();
+      return;
+    }
+    if (!_supported || !_initialized) return;
     try {
       final notificationId = _notificationId(message.data);
       final payload = notificationId != null ? '$_payloadPrefix$notificationId' : message.data['notice_id'] as String;

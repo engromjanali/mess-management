@@ -1,12 +1,6 @@
 import 'package:date_time_picker_sheet/date_time_picker_sheet.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mess_pilot/config/util/dimensions.dart';
-import 'package:mess_pilot/core/assets/fonts.gen.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
-// The picker package reads the framework's Theme, not material_ui's forked one,
-// so its sheet otherwise renders with the fallback framework theme (wrong colors).
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart' as legacy show ColorScheme, Colors, showDialog, showModalBottomSheet, Theme, ThemeData, ThemeExtension;
 
 /// The app's single entry to the `date_time_picker_sheet` picker: a bottom
 /// sheet on phones, a dialog on wide screens, with the app's translations.
@@ -62,55 +56,10 @@ class AppDateTimePicker {
     return result?.start;
   }
 
-  /// Presents the picker the way the package does (dialog on wide screens,
-  /// sheet otherwise) but under the app's theme, mirrored onto the framework's
-  /// [legacy.ThemeData] so the package resolves its colors correctly.
-  static Future<DateTimePickerResult?> _show(BuildContext context, {required DateTimePickerConfig config}) {
-    final root = _root(context);
-    final asDialog = MediaQuery.sizeOf(root).width >= 600;
-    if (asDialog) {
-      return legacy.showDialog<DateTimePickerResult>(context: root, builder: (_) => _themed(context, DateTimePickerDialog(config: config)));
-    }
-    return legacy.showModalBottomSheet<DateTimePickerResult>(
-      context: root,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: legacy.Colors.transparent,
-      builder: (_) => _themed(context, DateTimePickerSheet(config: config)),
-    );
-  }
-
-  static Widget _themed(BuildContext context, Widget child) {
-    final colors = context.customThemeColors;
-    final theme = legacy.ThemeData(
-      useMaterial3: true,
-      fontFamily: FontFamily.sFProRounded,
-      brightness: context.isDarkMode ? Brightness.dark : Brightness.light,
-      colorScheme: legacy.ColorScheme(
-        brightness: context.isDarkMode ? Brightness.dark : Brightness.light,
-        primary: colors.primaryColor,
-        onPrimary: legacy.Colors.white,
-        secondary: colors.secondaryColor,
-        onSecondary: legacy.Colors.white,
-        error: colors.errorColor,
-        onError: legacy.Colors.white,
-        surface: colors.backgroundColor,
-        onSurface: colors.textPrimaryColor,
-      ),
-      scaffoldBackgroundColor: colors.backgroundColor,
-    ).copyWith(
-      extensions: <legacy.ThemeExtension>[
-        // Mirror the app's sheet chrome: background like the app's other sheets,
-        // the same corner radius, and a visible tile fill (the picker's own
-        // default is the framework disabled color, which is invisible in dark).
-        DateTimePickerThemeData(surfaceColor: colors.backgroundColor, sectionColor: colors.borderColor, containerRadius: Dimensions.radiusExtra2Large),
-      ],
-    );
-    return legacy.Theme(data: theme, child: child);
-  }
-
-  // The package has no useRootNavigator option; its root context makes the sheet cover the bottom navigation bar.
-  static BuildContext _root(BuildContext context) => Navigator.of(context, rootNavigator: true).context;
+  /// A bottom sheet on phones and a dialog on wide screens, on the root navigator so
+  /// it covers the bottom navigation bar. Colors come from the app theme.
+  static Future<DateTimePickerResult?> _show(BuildContext context, {required DateTimePickerConfig config}) =>
+      showDateTimePicker(context, config: config, useRootNavigator: true);
 
   static DateTime _clamp(DateTime value, DateTime first, DateTime last) => value.isBefore(first) ? first : (value.isAfter(last) ? last : value);
 

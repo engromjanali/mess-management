@@ -189,6 +189,18 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
+  testWidgets('A push in an open tab shows with the router overlay context the app passes', (tester) async {
+    final navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(MaterialApp(navigatorKey: navigator, theme: AppTheme.light, localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: const Scaffold()));
+    NotificationHelper.instance.showInTab(const RemoteMessage(notification: RemoteNotification(title: 'Fund added', body: '900'), data: {'notification_id': '3'}), context: navigator.currentState!.overlay!.context, signedIn: true);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+    expect(find.text('Fund added · 900'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('A push in an open tab is said in the app unless it is silent', (tester) async {
     late BuildContext context;
     await tester.pumpWidget(MaterialApp(theme: AppTheme.light, localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: Scaffold(body: Builder(builder: (value) {
