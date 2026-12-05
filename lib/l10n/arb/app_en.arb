@@ -1579,5 +1579,20 @@
         "type": "String"
       }
     }
+  },
+  "notificationHowToAllow": "How to allow",
+  "notificationWebSteps": "Select the icon beside the address bar, set Notifications to Allow, then reload the page.",
+  "notificationDeviceTitle": "Phone notifications",
+  "notificationDeviceOff": "Allow notifications to get updates about your mess.",
+  "notificationDeviceOn": "On for this phone.",
+  "notificationDeviceBlocked": "Notifications are off for this app.",
+  "notificationDeviceSteps": "Open your phone settings, find this app, open Notifications and turn them on.",
+  "notificationDeviceFailed": "Couldn't register this phone ({reason}).",
+  "@notificationDeviceFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }

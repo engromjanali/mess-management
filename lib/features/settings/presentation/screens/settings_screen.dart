@@ -4,7 +4,9 @@ import 'package:mess_pilot/features/home/presentation/widgets/main_page_body.dar
 import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
+import 'package:mess_pilot/core/notifications/season_notification_service.dart';
 import 'package:mess_pilot/features/notifications/presentation/widgets/notification_settings_sheet.dart';
+import 'package:mess_pilot/features/notifications/presentation/widgets/push_permission_tile.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/widgets/home_back_button.dart';
 import 'package:mess_pilot/features/settings/domain/entities/locale_entity.dart';
@@ -70,12 +72,19 @@ class SettingsScreen extends StatelessWidget {
               _SettingsSection(
                 title: context.local.uiNotifications,
                 icon: Icons.notifications_outlined,
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeSmall),
-                  title: Text(context.local.notificationSettings, style: AppTextStyles.sfProRoundedMedium),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  // The same sheet or dialog as on the notification screen.
-                  onTap: () => showNotificationSettings(context),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (SeasonNotificationService.instance case final service?)
+                      PushPermissionTile(service: service, padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, 0)),
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: Dimensions.paddingSizeSmall),
+                      title: Text(context.local.notificationSettings, style: AppTextStyles.sfProRoundedMedium),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      // The same sheet or dialog as on the notification screen.
+                      onTap: () => showNotificationSettings(context),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: Dimensions.spaceLarge),
