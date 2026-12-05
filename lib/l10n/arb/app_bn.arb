@@ -864,5 +864,206 @@
   "summaryExportFailed": "PDF তৈরি করা যায়নি। আবার চেষ্টা করুন।",
   "summaryDeliveryFailed": "PDF তৈরি হয়েছে, কিন্তু সংরক্ষণ বা শেয়ার করা যায়নি। আবার চেষ্টা করুন।",
   "summaryShareTapAgain": "আপনার PDF তৈরি। পাঠাতে আবার শেয়ার চাপুন।",
-  "summaryShareUnsupported": "এই ব্রাউজার ফাইল শেয়ার করতে পারে না, তাই PDF ডাউনলোড করা হয়েছে।"
+  "summaryShareUnsupported": "এই ব্রাউজার ফাইল শেয়ার করতে পারে না, তাই PDF ডাউনলোড করা হয়েছে।",
+  "notificationNewNotice": "নতুন নোটিশ",
+  "notificationMealAdded": "মিল যোগ হয়েছে",
+  "notificationMealUpdated": "মিল পরিবর্তন হয়েছে",
+  "notificationMealDeleted": "মিল মুছে ফেলা হয়েছে",
+  "notificationDepositAdded": "জমা যোগ হয়েছে",
+  "notificationDepositUpdated": "জমা পরিবর্তন হয়েছে",
+  "notificationDepositDeleted": "জমা মুছে ফেলা হয়েছে",
+  "notificationFundAdded": "মেস ফান্ড আপডেট হয়েছে",
+  "notificationCostAdded": "বাজার খরচ যোগ হয়েছে",
+  "notificationMealBody": "{date}: সকাল {breakfast}, দুপুর {lunch}, রাত {dinner}",
+  "@notificationMealBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "breakfast": {
+        "type": "String"
+      },
+      "lunch": {
+        "type": "String"
+      },
+      "dinner": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMealDeletedBody": "{date} তারিখের আপনার মিল মুছে ফেলা হয়েছে।",
+  "@notificationMealDeletedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationAmountBody": "{amount} · {date}",
+  "@notificationAmountBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationCostBody": "{date} তারিখের নতুন বাজার খরচ।",
+  "@notificationCostBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationPollCreated": "নতুন পোল",
+  "notificationPollClosed": "পোল বন্ধ হয়েছে",
+  "notificationPollCancelled": "পোল বাতিল হয়েছে",
+  "notificationMealRequestOpened": "মিল রিকোয়েস্ট",
+  "notificationMealRequestOpenedBody": "{date} তারিখের মিল নিশ্চিত করুন।",
+  "@notificationMealRequestOpenedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMealRequestClosed": "মিল রিকোয়েস্ট বন্ধ",
+  "notificationMealRequestClosedBody": "{date} তারিখের মিল রিকোয়েস্ট বন্ধ হয়েছে।",
+  "@notificationMealRequestClosedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationJoinApproved": "অনুরোধ অনুমোদিত",
+  "notificationJoinApprovedBody": "আপনি {mess} · {season}-এ যোগ দিয়েছেন।",
+  "@notificationJoinApprovedBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      },
+      "season": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationJoinRejected": "অনুরোধ বাতিল",
+  "notificationJoinRejectedBody": "{mess} আপনার যোগদানের অনুরোধ গ্রহণ করেনি।",
+  "@notificationJoinRejectedBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationActingAssigned": "অ্যাক্টিং ম্যানেজার",
+  "notificationActingAssignedBody": "আপনি এখন {mess}-এর অ্যাক্টিং ম্যানেজার।",
+  "@notificationActingAssignedBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationActingRemoved": "দায়িত্ব সরানো হয়েছে",
+  "notificationActingRemovedBody": "আপনি আর {mess}-এর অ্যাক্টিং ম্যানেজার নন।",
+  "@notificationActingRemovedBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationManagerAssigned": "মেস ম্যানেজার",
+  "notificationManagerAssignedBody": "আপনি এখন {mess}-এর ম্যানেজার।",
+  "@notificationManagerAssignedBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMemberDisabled": "সদস্যপদ বন্ধ",
+  "notificationMemberDisabledBody": "{mess}-এ আপনার সদস্যপদ বন্ধ করা হয়েছে।",
+  "@notificationMemberDisabledBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMemberEnabled": "সদস্যপদ চালু",
+  "notificationMemberEnabledBody": "{mess}-এ আপনার সদস্যপদ আবার চালু হয়েছে।",
+  "@notificationMemberEnabledBody": {
+    "placeholders": {
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSeasonCreated": "নতুন সিজন",
+  "notificationSeasonCreatedBody": "{mess}-এ {season} শুরু হয়েছে।",
+  "@notificationSeasonCreatedBody": {
+    "placeholders": {
+      "season": {
+        "type": "String"
+      },
+      "mess": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSeasonEnded": "সিজন শেষ",
+  "notificationSeasonEndedBody": "{season} শেষ হয়েছে।",
+  "@notificationSeasonEndedBody": {
+    "placeholders": {
+      "season": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationMarkAllRead": "সব পড়া হয়েছে",
+  "notificationSettings": "নোটিফিকেশন সেটিংস",
+  "notificationSettingsHint": "বন্ধ করা ধরনগুলো পুশ ছাড়াই এই তালিকায় থাকবে।",
+  "notificationCategoryNotice": "নোটিশ",
+  "notificationCategoryMeal": "মিল",
+  "notificationCategoryMoney": "টাকা-পয়সা",
+  "notificationCategoryPoll": "পোল",
+  "notificationCategorySeason": "সিজন",
+  "notificationCostUpdated": "বাজার খরচ পরিবর্তন",
+  "notificationCostUpdatedBody": "{date} তারিখের বাজার খরচ পরিবর্তন করা হয়েছে।",
+  "@notificationCostUpdatedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationCostDeleted": "বাজার খরচ মুছে ফেলা হয়েছে",
+  "notificationCostDeletedBody": "{date} তারিখের বাজার খরচ মুছে ফেলা হয়েছে।",
+  "@notificationCostDeletedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationWebTitle": "ব্রাউজার নোটিফিকেশন",
+  "notificationWebEnable": "চালু করুন",
+  "notificationWebOff": "এই ট্যাব বন্ধ থাকলেও নোটিফিকেশন পান।",
+  "notificationWebOn": "এই ব্রাউজারে চালু আছে।",
+  "notificationWebBlocked": "ব্লক করা আছে। ব্রাউজার সেটিংসে এই সাইটের নোটিফিকেশন অনুমতি দিন।",
+  "notificationWebUnsupported": "এই ব্রাউজারে পাওয়া যাবে না। আইফোনে আগে অ্যাপটি হোম স্ক্রিনে যোগ করুন।",
+  "notificationWebFailed": "এই ব্রাউজার রেজিস্টার করা যায়নি ({reason})।",
+  "@notificationWebFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }

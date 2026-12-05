@@ -1,7 +1,7 @@
+import 'package:mess_pilot/features/notifications/domain/usecases/notification_usecases.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mess_pilot/core/di/injection.dart';
-import 'package:mess_pilot/core/network/api_client.dart';
 
 class NotificationUnreadService extends ValueNotifier<bool> {
   NotificationUnreadService() : super(false);
@@ -41,13 +41,10 @@ class NotificationUnreadService extends ValueNotifier<bool> {
   Future<void> _load(CancelToken token) async {
     do {
       _refreshAgain = false;
-      try {
-        final response = await getIt<ApiClient>().get<Map<String, dynamic>>('/api/v1/user/notifications', queryParameters: {'unread_only': 'true'}, options: Options(extra: {'sensitive': true}), cancelToken: token);
-        if (token.isCancelled) return;
-        value = response.data?['has_unread'] == true;
-      } catch (_) {
-        // Retain the last confirmed state while offline.
-      }
+      final result = await getIt<HasUnreadNotificationsUseCase>()(HasUnreadParams(cancelToken: token));
+      if (token.isCancelled) return;
+      // A failure keeps the last confirmed state, as while offline.
+      if (result.data case final unread?) value = unread;
     } while (!token.isCancelled && _refreshAgain);
   }
 }

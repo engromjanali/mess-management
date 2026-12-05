@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/api_date.dart';
 import 'package:mess_pilot/features/meal/domain/entities/meal_entity.dart';
 
 /// Data-layer DTO for one day of the user's meals.
@@ -11,7 +12,7 @@ class MealModel {
 
   factory MealModel.fromJson(Map<String, dynamic> json) {
     return MealModel(
-      date: DateTime.parse(json['date'] as String),
+      date: parseApiDay(json['date'] as String),
       breakfast: (json['breakfast'] as num?)?.toDouble() ?? 0,
       lunch: (json['lunch'] as num?)?.toDouble() ?? 0,
       dinner: (json['dinner'] as num?)?.toDouble() ?? 0,

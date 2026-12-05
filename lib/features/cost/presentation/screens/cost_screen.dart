@@ -1,4 +1,6 @@
 
+import 'package:mess_pilot/core/widgets/refresh_on_request.dart';
+import 'package:mess_pilot/config/route/app_router.dart';
 import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/widgets/app_lazy_sliver_list.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
@@ -51,7 +53,7 @@ class CostScreen extends StatelessWidget {
     return AuthReadyBuilder(
       builder: (context) => BlocProvider<CostBloc>(
         create: (_) => getIt<CostBloc>()..add(CostEvent.started(isAdmin: context.read<RoleCubit>().state.canManage)),
-        child: const _CostView(),
+        child: RefreshOnRequest(route: AppRoutes.costs, onRefresh: (context) => context.read<CostBloc>().add(const CostEvent.refresh()), child: const _CostView()),
       ),
     );
   }

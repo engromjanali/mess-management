@@ -57,6 +57,12 @@ class MembershipCubit extends Cubit<MembershipState> {
     await load();
   }
 
+  /// [switchMembership] for a season known only by its ids.
+  Future<void> switchSeason({required int? membershipId, required int messId, required int seasonId}) async {
+    await _service.switchSeason(membershipId: membershipId, messId: messId, seasonId: seasonId);
+    await load();
+  }
+
   Future<void> joinInvite(String code) async {
     if (code.trim().isEmpty) return;
     try {

@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/api_date.dart';
 import 'package:mess_pilot/features/season_summary/domain/entities/season_summary_entity.dart';
 
 /// Data-layer DTO for `GET /api/v1/user/season-summary`.
@@ -16,8 +17,8 @@ class SeasonSummaryModel {
     final shopping = totals['shopping'] as Map<String, dynamic>? ?? const {};
     return SeasonSummaryEntity(
       seasonName: season['name'] as String? ?? '',
-      seasonStart: _date(season['start_date']),
-      seasonEnd: _date(season['end_date']),
+      seasonStart: tryParseApiDay(season['start_date']),
+      seasonEnd: tryParseApiDay(season['end_date']),
       seasonStatus: season['status'] as String? ?? 'running',
       messName: mess['name'] as String? ?? '',
       messAddress: mess['address'] as String? ?? '',
@@ -43,11 +44,11 @@ class SeasonSummaryModel {
     name: json['name'] as String? ?? '',
     photoUrl: json['photo'] as String?,
     role: json['role'] as String? ?? 'member',
-    joinedAt: _date(json['joined_at']),
+    joinedAt: _moment(json['joined_at']),
     active: json['active'] as bool? ?? true,
   );
 
   static double _num(Object? value) => (value as num?)?.toDouble() ?? 0;
 
-  static DateTime? _date(Object? value) => value is String ? DateTime.tryParse(value) : null;
+  static DateTime? _moment(Object? value) => value is String ? DateTime.tryParse(value)?.toLocal() : null;
 }

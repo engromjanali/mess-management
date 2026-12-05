@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/api_date.dart';
 import 'package:mess_pilot/features/meal/domain/entities/meal_request_entity.dart';
 
 class MealSelectionModel {
@@ -57,7 +58,7 @@ class MealRequestModel {
     final closedAt = json['closed_at'] as String?;
     return MealRequestModel(
       id: '${json['id']}',
-      date: DateTime.parse(json['date'] as String),
+      date: parseApiDay(json['date'] as String),
       description: json['description'] as String? ?? '',
       endAt: DateTime.parse(json['end_at'] as String).toLocal(),
       closedAt: closedAt != null ? DateTime.parse(closedAt).toLocal() : null,

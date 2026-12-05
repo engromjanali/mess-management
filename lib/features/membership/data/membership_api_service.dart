@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/api_date.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -221,8 +222,8 @@ class MembershipApiService {
       season: MessSeasonInfoEntity(
         id: season['id'] as int,
         name: season['name'] as String? ?? '',
-        startDate: DateTime.parse(season['start_date'] as String),
-        endDate: season['end_date'] == null ? null : DateTime.parse(season['end_date'] as String),
+        startDate: parseApiDay(season['start_date'] as String),
+        endDate: season['end_date'] == null ? null : parseApiDay(season['end_date'] as String),
       ),
       myRole: json['my_role'] as String? ?? 'member',
       joinedAt: DateTime.tryParse(json['joined_at'] as String? ?? '')?.toLocal(),
@@ -279,8 +280,10 @@ class MembershipApiService {
   }
 
   /// Makes the selected real membership or leader-only season context current.
-  Future<void> switchMembership(MembershipSummaryEntity membership) async {
-    await _apiClient.post<void>(AppConstants.switchMembershipEndpoint, data: {'membership_id': membership.membershipId, 'mess_id': membership.messId, 'season_id': membership.seasonId});
+  Future<void> switchMembership(MembershipSummaryEntity membership) => switchSeason(membershipId: membership.membershipId, messId: membership.messId, seasonId: membership.seasonId);
+
+  Future<void> switchSeason({required int? membershipId, required int messId, required int seasonId}) async {
+    await _apiClient.post<void>(AppConstants.switchMembershipEndpoint, data: {'membership_id': membershipId, 'mess_id': messId, 'season_id': seasonId});
   }
 
   Future<void> declineInvite(String code) async {
@@ -319,8 +322,8 @@ class MembershipApiService {
     status: json['status'] as String?,
     totalDeposit: (json['total_deposit'] as num?)?.toDouble() ?? 0,
     totalMeal: (json['total_meal'] as num?)?.toDouble() ?? 0,
-    seasonStartDate: DateTime.tryParse(json['season_start_date'] as String? ?? ''),
-    seasonEndDate: DateTime.tryParse(json['season_end_date'] as String? ?? ''),
+    seasonStartDate: tryParseApiDay(json['season_start_date']),
+    seasonEndDate: tryParseApiDay(json['season_end_date']),
     joinedAt: DateTime.tryParse(json['joined_at'] as String? ?? '')?.toLocal(),
     isCurrent: json['is_current'] as bool? ?? false,
     canSwitch: json['can_switch'] as bool? ?? false,

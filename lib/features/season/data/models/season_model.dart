@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/api_date.dart';
 import 'package:mess_pilot/features/season/domain/entities/auto_create_season_entity.dart';
 import 'package:mess_pilot/features/season/domain/entities/season_entity.dart';
 import 'package:mess_pilot/features/season/domain/entities/season_overview_entity.dart';
@@ -12,8 +13,8 @@ class SeasonModel {
     return SeasonModel(
       id: '${json['id']}',
       name: json['name'] as String? ?? '',
-      startDate: DateTime.parse(json['start_date'] as String),
-      endDate: endDate == null ? null : DateTime.parse(endDate),
+      startDate: parseApiDay(json['start_date'] as String),
+      endDate: endDate == null ? null : parseApiDay(endDate),
       disabled: json['is_disabled'] as bool? ?? false,
       memberCount: json['member_count'] as int? ?? 0,
     );

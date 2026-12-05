@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/api_date.dart';
 import 'package:injectable/injectable.dart';
 import 'package:intl/intl.dart';
 import 'package:mess_pilot/config/util/app_constants.dart';
@@ -75,10 +76,10 @@ class CostRemoteDataSourceImpl implements CostDataSource {
     'items': [for (final i in items) {'product': i.product, 'price': i.price.toStringAsFixed(2)}],
   };
 
-  /// `date` (yyyy-MM-dd) and the optional wall-clock `time` (HH:mm) combine
+  /// `date` (a calendar day) and the optional wall-clock `time` (HH:mm) combine
   /// into one local [DateTime].
   CostModel _parse(Map<String, dynamic> json) {
-    final day = DateTime.parse(json['date'] as String);
+    final day = parseApiDay(json['date'] as String);
     final time = (json['time'] as String?)?.split(':');
     return CostModel(
       id: '${json['id']}',
