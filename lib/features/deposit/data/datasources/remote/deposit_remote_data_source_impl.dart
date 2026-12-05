@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/api_date.dart';
 import 'package:injectable/injectable.dart';
 import 'package:intl/intl.dart';
 import 'package:mess_pilot/config/util/app_constants.dart';
@@ -78,7 +79,7 @@ class DepositRemoteDataSourceImpl implements DepositDataSource {
       memberId: '${json['member_id']}',
       memberName: json['member_name'] as String? ?? '',
       amount: (json['amount'] as num).toDouble(),
-      date: DateTime.parse(json['date'] as String),
+      date: parseApiDay(json['date'] as String),
       note: (note == null || note.isEmpty) ? null : note,
     );
   }

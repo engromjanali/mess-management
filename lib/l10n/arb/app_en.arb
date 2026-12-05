@@ -1547,5 +1547,23 @@
   "notificationCategoryMeal": "Meals",
   "notificationCategoryMoney": "Money",
   "notificationCategoryPoll": "Polls",
-  "notificationCategorySeason": "Seasons"
+  "notificationCategorySeason": "Seasons",
+  "notificationCostUpdated": "Shopping cost changed",
+  "notificationCostUpdatedBody": "Shopping costs for {date} were changed.",
+  "@notificationCostUpdatedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationCostDeleted": "Shopping cost deleted",
+  "notificationCostDeletedBody": "Shopping costs for {date} were deleted.",
+  "@notificationCostDeletedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

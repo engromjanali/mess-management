@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/api_date.dart';
 import 'package:dio/dio.dart';
 import 'package:mess_pilot/config/util/app_constants.dart';
 import 'package:mess_pilot/core/network/api_client.dart';
@@ -52,7 +53,7 @@ class OpinionApiService {
 
   OpinionPeriodEntity _period(Map<String, dynamic> json) => OpinionPeriodEntity(
     id: '${json['id']}', messId: '${json['mess_id']}', seasonId: '${json['season_id']}', seasonName: json['season_name'] as String,
-    title: json['title'] as String, details: json['details'] as String, startDate: DateTime.parse(json['start_date'] as String), endDate: DateTime.parse(json['end_date'] as String),
+    title: json['title'] as String, details: json['details'] as String, startDate: parseApiDay(json['start_date'] as String), endDate: parseApiDay(json['end_date'] as String),
     acceptingMessages: json['accepting_messages'] == true, allowNamedOpinions: json['allow_named_opinions'] == true, submissionMode: switch (json['submission_mode']) { 'named_only' => OpinionSubmissionMode.namedOnly, 'all' => OpinionSubmissionMode.all, _ => OpinionSubmissionMode.anonymousOnly }, visibility: json['visibility'] == 'realtime' ? OpinionVisibility.realtime : OpinionVisibility.afterPublish,
     canWrite: json['can_write'] == true, opinionCount: (json['opinion_count'] as num).toInt(), hasMoreOpinions: json['has_more_opinions'] == true,
     opinions: (json['opinions'] as List<dynamic>).map((item) => _opinion(item as Map<String, dynamic>)).toList(),

@@ -63,7 +63,7 @@ class AuthApiService {
   /// Schedules account deletion; the backend replies `{ message, deletion_scheduled_for }`.
   Future<DateTime> requestAccountDeletion(Map<String, dynamic> body) async {
     final response = await _apiClient.post(AppConstants.accountDeletionEndpoint, data: body);
-    return DateTime.parse((response.data as Map<String, dynamic>)['deletion_scheduled_for'] as String);
+    return DateTime.parse((response.data as Map<String, dynamic>)['deletion_scheduled_for'] as String).toLocal();
   }
 
   Future<void> cancelAccountDeletion() async {

@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/api_date.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/theme/custom_theme_colors.dart';
@@ -26,7 +27,7 @@ class NotificationKind {
 final _dateFormat = DateFormat('dd MMM yyyy', 'en');
 
 String? _date(Map<String, dynamic> params) {
-  final value = DateTime.tryParse('${params['date']}');
+  final value = tryParseApiDay(params['date']);
   return value == null ? null : _dateFormat.format(value);
 }
 
@@ -75,6 +76,8 @@ final Map<String, NotificationKind> _kinds = {
   'deposit.deleted': NotificationKind(icon: Icons.money_off_rounded, status: AppStatus.error, title: (context) => context.local.notificationDepositDeleted, body: _amountBody),
   'fund.added': NotificationKind(icon: Icons.savings_outlined, status: AppStatus.info, title: (context) => context.local.notificationFundAdded, body: _amountBody),
   'cost.added': NotificationKind(icon: Icons.shopping_basket_outlined, status: AppStatus.info, title: (context) => context.local.notificationCostAdded, body: _costBody),
+  'cost.updated': NotificationKind(icon: Icons.shopping_basket_outlined, status: AppStatus.info, title: (context) => context.local.notificationCostUpdated, body: _dated((local, date) => local.notificationCostUpdatedBody(date))),
+  'cost.deleted': NotificationKind(icon: Icons.remove_shopping_cart_outlined, status: AppStatus.error, title: (context) => context.local.notificationCostDeleted, body: _dated((local, date) => local.notificationCostDeletedBody(date))),
   'poll.created': NotificationKind(icon: Icons.how_to_vote_outlined, status: AppStatus.info, title: (context) => context.local.notificationPollCreated, body: _pollBody),
   'poll.closed': NotificationKind(icon: Icons.lock_outline_rounded, status: AppStatus.warning, title: (context) => context.local.notificationPollClosed, body: _pollBody),
   'poll.cancelled': NotificationKind(icon: Icons.cancel_outlined, status: AppStatus.error, title: (context) => context.local.notificationPollCancelled, body: _pollBody),

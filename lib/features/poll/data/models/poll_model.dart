@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/helpers/api_date.dart';
 import 'package:mess_pilot/features/poll/domain/entities/poll_entity.dart';
 
 /// Data-layer DTO for a poll / option.
@@ -54,7 +55,7 @@ class PollModel {
       seasonId: '${json['season_id']}',
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',
-      pollDate: DateTime.parse(json['poll_date'] as String),
+      pollDate: parseApiDay(json['poll_date'] as String),
       closesAt: DateTime.parse(json['closes_at'] as String).toLocal(),
       status: switch (json['status']) {
         'closed' => PollStatus.closed,

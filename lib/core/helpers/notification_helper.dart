@@ -115,11 +115,22 @@ class NotificationHelper {
       settings: const InitializationSettings(android: AndroidInitializationSettings('ic_notice_notification')),
       onDidReceiveNotificationResponse: (response) => _onTap(_message(response.payload)),
     );
-    await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(const AndroidNotificationChannel('notices', 'Notices', importance: Importance.high));
+    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    await android?.createNotificationChannel(const AndroidNotificationChannel('notices', 'Notices', importance: Importance.high));
+    // The server sends silent pushes here, also while the app is closed.
+    await android?.createNotificationChannel(const AndroidNotificationChannel(quietChannel, 'Shopping costs', importance: Importance.low, playSound: false, enableVibration: false));
     _initialized = true;
     final launch = await _plugin.getNotificationAppLaunchDetails();
     return launch?.didNotificationLaunchApp == true ? inboxRoute(_message(launch?.notificationResponse?.payload).data) : null;
   }
+
+  static const quietChannel = 'quiet';
+
+  /// How a push is shown while the app is open: without sound, vibration or a
+  /// pop-up when the server marks it silent.
+  static AndroidNotificationDetails androidDetails(Map<String, dynamic> data) => data['silent'] == 'true'
+      ? const AndroidNotificationDetails(quietChannel, 'Shopping costs', icon: 'ic_notice_notification', importance: Importance.low, priority: Priority.low, playSound: false, enableVibration: false, silent: true)
+      : const AndroidNotificationDetails('notices', 'Notices', icon: 'ic_notice_notification', importance: Importance.high, priority: Priority.high);
 
   Future<void> show(RemoteMessage message) async {
     unawaited(NotificationUnreadService.instance.refresh());
@@ -134,7 +145,7 @@ class NotificationHelper {
         id: payload.hashCode & 0x7fffffff,
         title: notification.title,
         body: notification.body,
-        notificationDetails: const NotificationDetails(android: AndroidNotificationDetails('notices', 'Notices', icon: 'ic_notice_notification', importance: Importance.high, priority: Priority.high)),
+        notificationDetails: NotificationDetails(android: androidDetails(message.data)),
         payload: payload,
       );
     } catch (_) {

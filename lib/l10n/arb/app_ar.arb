@@ -1033,5 +1033,23 @@
   "notificationCategoryMeal": "الوجبات",
   "notificationCategoryMoney": "الأموال",
   "notificationCategoryPoll": "الاستطلاعات",
-  "notificationCategorySeason": "المواسم"
+  "notificationCategorySeason": "المواسم",
+  "notificationCostUpdated": "تم تعديل مصروف الشراء",
+  "notificationCostUpdatedBody": "تم تعديل مصروفات الشراء بتاريخ {date}.",
+  "@notificationCostUpdatedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationCostDeleted": "تم حذف مصروف الشراء",
+  "notificationCostDeletedBody": "تم حذف مصروفات الشراء بتاريخ {date}.",
+  "@notificationCostDeletedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -190,7 +190,7 @@ void main() {
     const params = {'date': '2026-12-01', 'amount': '1,500.00', 'breakfast': '0', 'lunch': '1', 'dinner': '0.5', 'title': 'Friday menu', 'mess': 'Green Mess', 'season': 'December'};
     // The text of these names a poll, mess or season instead of a date.
     const named = {'poll.created': 'Friday menu', 'poll.closed': 'Friday menu', 'poll.cancelled': 'Friday menu', 'join.approved': 'Green Mess', 'join.rejected': 'Green Mess', 'role.acting_assigned': 'Green Mess', 'role.acting_removed': 'Green Mess', 'role.manager': 'Green Mess', 'member.disabled': 'Green Mess', 'member.enabled': 'Green Mess', 'season.created': 'December', 'season.ended': 'December'};
-    final types = ['meal.added', 'meal.updated', 'meal.deleted', 'deposit.added', 'deposit.updated', 'deposit.deleted', 'fund.added', 'cost.added', 'meal_request.opened', 'meal_request.closed', ...named.keys];
+    final types = ['meal.added', 'meal.updated', 'meal.deleted', 'deposit.added', 'deposit.updated', 'deposit.deleted', 'fund.added', 'cost.added', 'cost.updated', 'cost.deleted', 'meal_request.opened', 'meal_request.closed', ...named.keys];
     for (final locale in AppLocalizations.supportedLocales) {
       await tester.pumpWidget(MaterialApp(key: ValueKey(locale), locale: locale, localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: Builder(builder: (context) {
         for (final type in types) {

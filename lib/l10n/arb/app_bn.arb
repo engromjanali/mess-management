@@ -1033,5 +1033,23 @@
   "notificationCategoryMeal": "মিল",
   "notificationCategoryMoney": "টাকা-পয়সা",
   "notificationCategoryPoll": "পোল",
-  "notificationCategorySeason": "সিজন"
+  "notificationCategorySeason": "সিজন",
+  "notificationCostUpdated": "বাজার খরচ পরিবর্তন",
+  "notificationCostUpdatedBody": "{date} তারিখের বাজার খরচ পরিবর্তন করা হয়েছে।",
+  "@notificationCostUpdatedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationCostDeleted": "বাজার খরচ মুছে ফেলা হয়েছে",
+  "notificationCostDeletedBody": "{date} তারিখের বাজার খরচ মুছে ফেলা হয়েছে।",
+  "@notificationCostDeletedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }
