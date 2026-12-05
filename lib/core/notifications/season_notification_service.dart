@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:mess_pilot/core/helpers/notification_helper.dart';
 import 'dart:async';
 
@@ -7,6 +8,20 @@ import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+
+/// What this browser allows. [unavailable]: not a browser, or web push isn't set
+/// up; [unsupported]: this browser can't receive pushes.
+enum WebPushStatus { unavailable, unsupported, off, on, blocked }
+
+/// The browser allowed notifications but couldn't be registered for them.
+class WebPushRegistrationException implements Exception {
+  const WebPushRegistrationException(this.cause);
+
+  final Object cause;
+
+  /// Firebase's short code (`token-subscribe-failed`, …), safe to show.
+  String get reason => cause is FirebaseException ? (cause as FirebaseException).code : '';
+}
 
 class SeasonNotificationService with WidgetsBindingObserver {
   static SeasonNotificationService? instance;
@@ -22,11 +37,50 @@ class SeasonNotificationService with WidgetsBindingObserver {
   Future<void>? _signingOut;
   final Set<String> _topics = {};
 
-  SeasonNotificationService(this._apiClient, {FirebaseMessaging? messaging}) : _firebaseMessaging = messaging;
+  final bool _web;
+  final String _webKey;
+
+  /// Why the last registration failed, null after one that worked.
+  Object? _failure;
+
+  SeasonNotificationService(this._apiClient, {FirebaseMessaging? messaging, bool isWeb = kIsWeb, this._webKey = AppConstants.webPushKey})
+    : _firebaseMessaging = messaging,
+      _web = isWeb;
 
   FirebaseMessaging get _messaging => _firebaseMessaging ?? FirebaseMessaging.instance;
 
-  bool get _supported => !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+  bool get _supported => _web
+      ? _webKey.isNotEmpty && (_firebaseMessaging != null || Firebase.apps.isNotEmpty)
+      : defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
+
+  Future<WebPushStatus> webPushStatus() async {
+    if (!_web || !_supported) return WebPushStatus.unavailable;
+    if (!await _messaging.isSupported()) return WebPushStatus.unsupported;
+    final status = _webStatus(await _messaging.getNotificationSettings());
+    // Allowed but not registered: offer to try again rather than claim it is on.
+    return status == WebPushStatus.on && _failure != null ? WebPushStatus.off : status;
+  }
+
+  /// Asks the browser for permission and registers it. Call straight from a
+  /// click: browsers ignore or refuse a request made on its own.
+  Future<WebPushStatus> enableWebPush() async {
+    if (!_web || !_supported) return WebPushStatus.unavailable;
+    final status = _webStatus(await _messaging.requestPermission());
+    if (status != WebPushStatus.on) return status;
+    await sync();
+    if (_failure case final failure?) throw WebPushRegistrationException(failure);
+    return status;
+  }
+
+  WebPushStatus _webStatus(NotificationSettings settings) => switch (settings.authorizationStatus) {
+    AuthorizationStatus.authorized || AuthorizationStatus.provisional => WebPushStatus.on,
+    AuthorizationStatus.denied => WebPushStatus.blocked,
+    _ => WebPushStatus.off,
+  };
+
+  // Keep registration tokens compatible with the Firebase Admin token API.
+  // ignore: deprecated_member_use
+  Future<String?> _token() => _messaging.getToken(vapidKey: _web ? _webKey : null);
 
   void start() {
     if (!_supported) return;
@@ -51,17 +105,19 @@ class SeasonNotificationService with WidgetsBindingObserver {
       if (!_authenticated || _disposed) return;
       try {
         final messaging = _messaging;
-        final permission = await messaging.requestPermission();
+        if (_web && !await messaging.isSupported()) return;
+        // A browser is only asked from the button in notification settings.
+        final permission = _web ? await messaging.getNotificationSettings() : await messaging.requestPermission();
+        if (_web && permission.authorizationStatus == AuthorizationStatus.notDetermined) return;
         if (permission.authorizationStatus == AuthorizationStatus.denied) {
           await _removeDevice();
           return;
         }
-        if (defaultTargetPlatform == TargetPlatform.iOS && await messaging.getAPNSToken() == null) {
+        if (!_web && defaultTargetPlatform == TargetPlatform.iOS && await messaging.getAPNSToken() == null) {
           _scheduleRetry();
           return;
         }
-        // ignore: deprecated_member_use
-        final token = await messaging.getToken();
+        final token = await _token();
         if (!_authenticated || _disposed) return;
         if (token == null) {
           _scheduleRetry();
@@ -80,8 +136,11 @@ class SeasonNotificationService with WidgetsBindingObserver {
           ..clear()
           ..addAll(topics.cast<String>());
         _retryDelay = 5;
-      } catch (_) {
-        debugPrint('Season notification subscription unavailable; retry scheduled.');
+        _failure = null;
+      } catch (error) {
+        _failure = error;
+        // The reason is for whoever is developing; release builds stay quiet about it.
+        debugPrint(kDebugMode ? 'Push registration failed, retry scheduled: $error' : 'Season notification subscription unavailable; retry scheduled.');
         _scheduleRetry();
       }
     });
@@ -113,8 +172,9 @@ class SeasonNotificationService with WidgetsBindingObserver {
   Future<void> _removeDevice() async {
     final messaging = _messaging;
     try {
-      // ignore: deprecated_member_use
-      final token = await messaging.getToken();
+      // Asking a browser for its token without permission would prompt for it.
+      if (_web && (!await messaging.isSupported() || (await messaging.getNotificationSettings()).authorizationStatus != AuthorizationStatus.authorized)) return;
+      final token = await _token();
       if (token != null) {
         await _apiClient.delete<void>(AppConstants.pushDeviceEndpoint, data: {'token': token}, options: Options(extra: {'sensitive': true}));
       }

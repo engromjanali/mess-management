@@ -1565,5 +1565,19 @@
         "type": "String"
       }
     }
+  },
+  "notificationWebTitle": "Browser notifications",
+  "notificationWebEnable": "Enable",
+  "notificationWebOff": "Get notifications even when this tab is closed.",
+  "notificationWebOn": "On in this browser.",
+  "notificationWebBlocked": "Blocked. Allow notifications for this site in your browser settings.",
+  "notificationWebUnsupported": "This browser can’t receive them. On iPhone, add the app to the Home Screen first.",
+  "notificationWebFailed": "Couldn't register this browser ({reason}).",
+  "@notificationWebFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }

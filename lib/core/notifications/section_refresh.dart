@@ -7,12 +7,18 @@ class SectionRefresh extends ChangeNotifier {
 
   String? _route;
 
-  /// The route asked to reload by the latest notification.
+  /// The route asked to reload by the latest request; null means every screen.
   String? get route => _route;
 
   /// A screen that isn't built yet misses this, and loads fresh anyway.
   void request(String route) {
     _route = route;
+    notifyListeners();
+  }
+
+  /// Everything on screen belongs to another season now.
+  void requestAll() {
+    _route = null;
     notifyListeners();
   }
 }

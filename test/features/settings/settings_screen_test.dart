@@ -1,3 +1,9 @@
+import 'package:dio/dio.dart';
+import 'package:mess_pilot/core/di/injection.dart';
+import 'package:mess_pilot/core/network/api_client.dart';
+import 'package:mess_pilot/core/widgets/app_switch.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../notifications/notification_di.dart';
 import 'package:mess_pilot/core/widgets/app_footer.dart';
 import 'package:mess_pilot/features/splash/presentation/bloc/splash_bloc.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
@@ -45,6 +51,10 @@ void main() {
     final locale = _LocaleBloc();
     addTearDown(theme.close);
     addTearDown(locale.close);
+    SharedPreferences.setMockInitialValues({});
+    final dio = Dio()..interceptors.add(InterceptorsWrapper(onRequest: (options, handler) => handler.resolve(Response(requestOptions: options, data: <String, dynamic>{'categories': [for (final key in ['notice', 'meal', 'money', 'poll', 'season']) {'key': key, 'enabled': true}]}))));
+    registerNotifications(ApiClient(dio: dio, sharedPreferences: await SharedPreferences.getInstance()));
+    addTearDown(getIt.reset);
     for (final language in ['en', 'bn', 'ar']) {
       for (final size in [const Size(320, 800), const Size(1440, 600), const Size(1440, 1600)]) {
         final width = size.width;
@@ -74,12 +84,24 @@ void main() {
           await tester.pumpAndSettle();
         }
         final local = AppLocalizations.of(tester.element(find.byType(SettingsScreen)));
+        // The screen keeps its scroll position between sizes.
+        await tester.ensureVisible(find.text(local.selectLanguage));
+        await tester.pumpAndSettle();
         await tester.tap(find.text(local.selectLanguage));
         await tester.pumpAndSettle();
         expect(find.byType(LanguageSelectionOverlay), findsOneWidget);
         expect(find.byType(BottomSheet), findsNothing);
         expect(tester.takeException(), isNull, reason: '$language $width overlay');
         Navigator.of(tester.element(find.byType(LanguageSelectionOverlay))).pop();
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.text(local.notificationSettings));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(local.notificationSettings));
+        await tester.pumpAndSettle();
+        expect(find.byType(AppSwitch), findsNWidgets(5), reason: '$language $width notification settings');
+        expect(tester.takeException(), isNull, reason: '$language $width notification settings');
+        await tester.tap(find.byType(CloseButton));
         await tester.pumpAndSettle();
       }
     }

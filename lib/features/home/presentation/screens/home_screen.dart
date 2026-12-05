@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/widgets/refresh_on_request.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/home_dashboard_shimmer.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,7 +81,7 @@ class HomeScreen extends StatelessWidget {
         child: Builder(builder: (context) => DashboardTopBar(active: DashboardSection.home, onProfileTap: () => Scaffold.of(context).openEndDrawer())),
       ) : null,
       endDrawer: ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isBigTab(context) ? const WebProfileDrawer() : null,
-      body: MembershipGate(loadingChild: const HomeDashboardShimmer(), connectedChild: BlocProvider<HomeBloc>(create: (_) => getIt<HomeBloc>()..add(const HomeEvent.loadDashboard()), child: const _HomeView())),
+      body: MembershipGate(loadingChild: const HomeDashboardShimmer(), connectedChild: BlocProvider<HomeBloc>(create: (_) => getIt<HomeBloc>()..add(const HomeEvent.loadDashboard()), child: RefreshOnRequest(route: AppRoutes.home, onRefresh: (context) => context.read<HomeBloc>().add(const HomeEvent.refreshDashboard()), child: const _HomeView()))),
     );
   }
 }

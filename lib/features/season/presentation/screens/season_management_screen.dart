@@ -1,3 +1,4 @@
+import 'package:mess_pilot/core/notifications/section_refresh.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
@@ -290,6 +291,7 @@ class _SeasonBodyState extends State<_SeasonBody> {
   Future<void> _reloadApp(BuildContext context) async {
     try {
       await context.read<AuthBloc>().refreshProfile();
+      SectionRefresh.instance.requestAll();
       if (context.mounted) context.go(AppRoutes.home);
     } catch (error) {
       if (context.mounted) context.showErrorSnackBar(error);

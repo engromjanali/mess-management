@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:mess_pilot/core/notifications/notification_unread_service.dart';
 import 'notification_di.dart';
 import 'package:mess_pilot/features/notifications/domain/entities/notification_entity.dart';
@@ -53,6 +55,7 @@ void main() {
   late _AuthBloc auth;
   var switchFails = false;
   var listRequests = 0;
+  var homeReloads = 0;
 
   Future<GoRouter> pump(WidgetTester tester, {String location = '/notifications'}) async {
     tester.view.devicePixelRatio = 1;
@@ -85,7 +88,7 @@ void main() {
     addTearDown(() => getIt.reset());
     auth = _AuthBloc();
     final router = GoRouter(initialLocation: location, routes: [
-      GoRoute(path: '/', builder: (context, state) => const Scaffold(body: Text('home screen'))),
+      GoRoute(path: '/', builder: (context, state) => RefreshOnRequest(route: '/', onRefresh: (_) => homeReloads++, child: const Scaffold(body: Text('home screen')))),
       for (final path in ['/meals/mine', '/deposits', '/funds', '/costs', '/meals/request', '/mess', '/mess/join/requests', '/season-summary', '/polls/4']) GoRoute(path: path, builder: (context, state) => Scaffold(body: Text('screen $path'))),
       GoRoute(path: '/notifications', builder: (context, state) => NotificationScreen(notificationId: int.tryParse(state.uri.queryParameters['notification_id'] ?? ''), openRequest: state.extra)),
     ]);
@@ -119,6 +122,20 @@ void main() {
     expect(find.byType(NotificationScreen), findsNothing);
     expect(find.byType(NoticeDetailsScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await settleToast(tester);
+  });
+
+  testWidgets('Switching season reloads the screens that stay alive behind the list', (tester) async {
+    answer = _otherSeason;
+    // Home is underneath the list, as when the bell is tapped.
+    final router = await pump(tester, location: '/');
+    unawaited(router.push('/notifications'));
+    await tester.pumpAndSettle();
+    homeReloads = 0;
+    await tester.tap(find.byType(Card));
+    await tester.pumpAndSettle();
+    expect(homeReloads, 1);
+    expect(find.text('home screen'), findsOneWidget);
     await settleToast(tester);
   });
 

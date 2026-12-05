@@ -21,7 +21,8 @@ class _RefreshOnRequestState extends State<RefreshOnRequest> {
   }
 
   void _onRequest() {
-    if (mounted && SectionRefresh.instance.route == widget.route) widget.onRefresh(context);
+    final route = SectionRefresh.instance.route;
+    if (mounted && (route == null || route == widget.route)) widget.onRefresh(context);
   }
 
   @override

@@ -1051,5 +1051,19 @@
         "type": "String"
       }
     }
+  },
+  "notificationWebTitle": "ব্রাউজার নোটিফিকেশন",
+  "notificationWebEnable": "চালু করুন",
+  "notificationWebOff": "এই ট্যাব বন্ধ থাকলেও নোটিফিকেশন পান।",
+  "notificationWebOn": "এই ব্রাউজারে চালু আছে।",
+  "notificationWebBlocked": "ব্লক করা আছে। ব্রাউজার সেটিংসে এই সাইটের নোটিফিকেশন অনুমতি দিন।",
+  "notificationWebUnsupported": "এই ব্রাউজারে পাওয়া যাবে না। আইফোনে আগে অ্যাপটি হোম স্ক্রিনে যোগ করুন।",
+  "notificationWebFailed": "এই ব্রাউজার রেজিস্টার করা যায়নি ({reason})।",
+  "@notificationWebFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }

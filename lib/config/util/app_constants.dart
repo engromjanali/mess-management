@@ -62,6 +62,17 @@ class AppConstants {
   static const String notificationsReadAllEndpoint = '$notificationsEndpoint/read-all';
   static const String notificationSettingsEndpoint = '$notificationsEndpoint/settings';
 
+  // Notifications — web
+  /// The public "Web Push certificate" key from Firebase (Project settings →
+  /// Cloud Messaging). It is sent to every browser, so it belongs in the code;
+  /// never put the private key here. Browser notifications are off while empty.
+  static const String _webPushPublicKey = 'BDw29sEcCCDJQj2mMTEGvwXWRmC22bi3X3xGT5JQfJ06oobo7VO9iT_gvJI7LdGVE-kBXnkZzy4Wz0T9wsZ42KE';
+
+  /// [_webPushPublicKey], unless a build passes `--dart-define=FIREBASE_VAPID_KEY=<key>`.
+  // Redundant only while no key has been pasted above.
+  // ignore: avoid_redundant_argument_values
+  static const String webPushKey = String.fromEnvironment('FIREBASE_VAPID_KEY', defaultValue: _webPushPublicKey);
+
   // Membership — manager / acting manager
   static const String managerMembersEndpoint = '/api/v1/admin/members';
   static const String createTemporaryMemberEndpoint = '/api/v1/admin/members/temporary';

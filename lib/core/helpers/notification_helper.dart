@@ -1,3 +1,5 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:mess_pilot/core/extensions/overly_extensions.dart';
 import 'package:mess_pilot/core/notifications/section_refresh.dart';
 import 'package:mess_pilot/core/notifications/notification_unread_service.dart';
 import 'dart:async';
@@ -69,6 +71,12 @@ class NotificationHelper {
   }
 
   void start() {
+    if (kIsWeb) {
+      // In a browser the service worker shows pushes and handles taps; only the
+      // ones arriving while the tab is in front reach the app.
+      if (_foregroundSubscription == null && Firebase.apps.isNotEmpty) _foregroundSubscription = FirebaseMessaging.onMessage.listen(showInTab);
+      return;
+    }
     if (_listening || kIsWeb || (defaultTargetPlatform != TargetPlatform.android && defaultTargetPlatform != TargetPlatform.iOS)) return;
     _listening = true;
     _tapSubscription = FirebaseMessaging.onMessageOpenedApp.listen(_onTap);
@@ -122,6 +130,17 @@ class NotificationHelper {
     _initialized = true;
     final launch = await _plugin.getNotificationAppLaunchDetails();
     return launch?.didNotificationLaunchApp == true ? inboxRoute(_message(launch?.notificationResponse?.payload).data) : null;
+  }
+
+  /// A push arriving while the web app is in front: refreshes what shows it and,
+  /// unless it is silent, says it in the app.
+  void showInTab(RemoteMessage message, {BuildContext? context, bool? signedIn}) {
+    unawaited(NotificationUnreadService.instance.refresh());
+    SectionRefresh.instance.request(AppRoutes.notifications);
+    final notification = message.notification;
+    if (!(signedIn ?? AuthHelper.isLogin()) || notification == null || message.data['silent'] == 'true' || inboxRoute(message.data) == null) return;
+    final overlay = context ?? router.routerDelegate.navigatorKey.currentState?.overlay?.context;
+    if (overlay != null && overlay.mounted) overlay.showInfoSnackBar([notification.title, notification.body].nonNulls.join(' · '));
   }
 
   static const quietChannel = 'quiet';

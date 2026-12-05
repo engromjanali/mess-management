@@ -1051,5 +1051,19 @@
         "type": "String"
       }
     }
+  },
+  "notificationWebTitle": "إشعارات المتصفح",
+  "notificationWebEnable": "تفعيل",
+  "notificationWebOff": "استلم الإشعارات حتى عند إغلاق هذه الصفحة.",
+  "notificationWebOn": "مفعّلة في هذا المتصفح.",
+  "notificationWebBlocked": "محظورة. اسمح بإشعارات هذا الموقع من إعدادات المتصفح.",
+  "notificationWebUnsupported": "لا يمكن لهذا المتصفح استلامها. على آيفون أضف التطبيق إلى الشاشة الرئيسية أولاً.",
+  "notificationWebFailed": "تعذّر تسجيل هذا المتصفح ({reason}).",
+  "@notificationWebFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }

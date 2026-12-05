@@ -1,3 +1,5 @@
+import 'package:mess_pilot/core/notifications/season_notification_service.dart';
+import 'package:mess_pilot/features/notifications/presentation/widgets/web_push_tile.dart';
 import 'package:mess_pilot/core/di/injection.dart';
 import 'package:mess_pilot/core/usecase/usecase.dart';
 import 'package:mess_pilot/features/notifications/domain/usecases/notification_usecases.dart';
@@ -80,6 +82,7 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
           const CloseButton(),
         ]),
         const SizedBox(height: Dimensions.paddingSizeSmall),
+        if (SeasonNotificationService.instance case final service?) WebPushTile(service: service),
         Text(context.local.notificationSettingsHint, style: AppTextStyles.sfProRoundedRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.textSecondaryColor)),
         const SizedBox(height: Dimensions.paddingSizeLarge),
         if (_failure != null) ...[
