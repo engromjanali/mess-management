@@ -14,7 +14,7 @@ import 'package:mess_pilot/core/role/role_cubit.dart';
 import 'package:mess_pilot/core/usecase/usecase.dart';
 import 'package:mess_pilot/core/widgets/code_picker_widget.dart';
 import 'package:mess_pilot/core/widgets/home_back_button.dart';
-import 'package:mess_pilot/core/widgets/pill_tab_bar.dart';
+import 'package:mess_pilot/core/widgets/segmented_tab_bar.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_state.dart';
 import 'package:mess_pilot/features/membership/data/membership_api_service.dart';
@@ -589,7 +589,7 @@ class _ManageMembershipScreenState extends State<ManageMembershipScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  PillTabBar<_ManagementSection>(
+                  SegmentedTabBar<_ManagementSection>(
                     tabs: [
                       for (final item in _ManagementSection.values.where((s) => _canManage || !s.isMessSide))
                         PillTab(value: item, label: counts[item] == null ? item.label(context) : '${item.label(context)} (${counts[item]})'),

@@ -4,8 +4,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
-import 'package:mess_pilot/core/widgets/pill_tab_bar.dart';
 
+/// One tab of a [SegmentedTabBar].
+class PillTab<T> {
+  const PillTab({required this.value, required this.label});
+
+  final T value;
+  final String label;
+}
+
+/// The app's one tab menu: equal-width segments with a sliding selection. When
+/// the tabs don't fit it scrolls sideways, and the selected tab is always
+/// brought to the middle, whether it was tapped or set by the screen.
 class SegmentedTabBar<T> extends StatefulWidget {
   const SegmentedTabBar({required this.tabs, required this.selected, required this.onChanged, super.key}) : assert(tabs.length >= 2);
 
@@ -19,6 +29,26 @@ class SegmentedTabBar<T> extends StatefulWidget {
 
 class _SegmentedTabBarState<T> extends State<SegmentedTabBar<T>> {
   int? _pressedIndex;
+  final _scroll = ScrollController();
+  int? _focusedIndex;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Scrolls the tab at [index] to the middle of the [viewport], once built.
+  void _focus(int index, double viewport, double segmentWidth, double spacing, double outerPadding) {
+    if (_focusedIndex == index) return;
+    _focusedIndex = index;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final middle = outerPadding + (segmentWidth + spacing) * index + segmentWidth / 2;
+      final target = (middle - viewport / 2).clamp(0.0, _scroll.position.maxScrollExtent);
+      _scroll.animateTo(target, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,13 +80,16 @@ class _SegmentedTabBarState<T> extends State<SegmentedTabBar<T>> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final needsScroll = contentWidth > constraints.maxWidth;
+          if (needsScroll && selectedIndex >= 0) {
+            final segmentWidth = (contentWidth - outerPadding * 2 - tabSpacing * (widget.tabs.length - 1)) / widget.tabs.length;
+            _focus(selectedIndex, constraints.maxWidth, segmentWidth, tabSpacing, outerPadding);
+          }
           final content = Container(
             width: contentWidth,
             height: height,
             decoration: BoxDecoration(
               color: context.theme.cardColor,
               borderRadius: borderRadius,
-              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 16, offset: const Offset(0, 6))],
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -75,7 +108,6 @@ class _SegmentedTabBarState<T> extends State<SegmentedTabBar<T>> {
                     decoration: BoxDecoration(
                       color: colors.primaryColor,
                       borderRadius: borderRadius,
-                      boxShadow: [BoxShadow(color: colors.primaryColor.withValues(alpha: 0.08), blurRadius: 12, offset: const Offset(0, 4))],
                     ),
                   ),
                 ),
@@ -125,7 +157,7 @@ class _SegmentedTabBarState<T> extends State<SegmentedTabBar<T>> {
       ),
       );
           if (needsScroll) {
-            return SingleChildScrollView(scrollDirection: Axis.horizontal, child: content);
+            return SingleChildScrollView(controller: _scroll, scrollDirection: Axis.horizontal, child: content);
           }
           return content;
         },
