@@ -8,6 +8,7 @@ import 'package:mess_pilot/core/notifications/season_notification_service.dart';
 import 'package:mess_pilot/features/notifications/presentation/widgets/notification_settings_sheet.dart';
 import 'package:mess_pilot/features/notifications/presentation/widgets/push_permission_tile.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/widgets/home_back_button.dart';
 import 'package:mess_pilot/features/settings/domain/entities/locale_entity.dart';
 import 'package:mess_pilot/features/settings/domain/entities/theme_mode.dart';
@@ -37,11 +38,13 @@ class SettingsScreen extends StatelessWidget {
                 ConstrainedBox(
                   constraints: BoxConstraints(minHeight: showWebAppBar ? viewport.maxHeight : viewport.maxHeight),
                   child: Padding(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+                    padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge),
                     child: Align(alignment: Alignment.topCenter,
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
-                        child: Column(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context)),
+                          child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
               _SettingsSection(
@@ -122,6 +125,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
                         ],
+                        ),
                         ),
                       ),
                     ),

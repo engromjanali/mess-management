@@ -6,6 +6,7 @@ import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/di/injection.dart';
 import 'package:mess_pilot/core/errors/failures.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/main_page_body.dart';
@@ -123,11 +124,13 @@ class _NoticeDetailsScreenState extends State<NoticeDetailsScreen> {
                         ConstrainedBox(
                           constraints: BoxConstraints(minHeight: viewport.maxHeight),
                           child: Padding(
-                            padding: EdgeInsets.all(web ? Dimensions.paddingSizeExtraLarge32 : Dimensions.paddingSizeLarge),
+                            padding: EdgeInsets.symmetric(vertical: web ? Dimensions.paddingSizeExtraLarge32 : Dimensions.paddingSizeLarge),
                             child: Align(alignment: Alignment.topCenter,
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
-                          child: SelectionArea(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context)),
+                            child: SelectionArea(
                       child: Container(
                         width: double.infinity,
                         padding: EdgeInsets.all(web ? Dimensions.paddingSizeExtraLarge32 : Dimensions.paddingSizeLarge),
@@ -145,6 +148,7 @@ class _NoticeDetailsScreenState extends State<NoticeDetailsScreen> {
                       ),
                     ),
                   ),
+                ),
                 ),
                 if (ResponsiveHelper.isDesktop(context)) const AppFooter(),
                       ],

@@ -113,7 +113,7 @@ class _FundViewState extends State<_FundView> {
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, 0),
+                        padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), 0),
                           child: SegmentedTabBar<_FundTab>(
                             tabs: [
                               PillTab(value: _FundTab.funds, label: context.local.fund),

@@ -6,6 +6,7 @@ import 'package:mess_pilot/config/route/app_router.dart';
 import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/role/role_cubit.dart';
 import 'package:mess_pilot/core/widgets/home_back_button.dart';
 import 'package:mess_pilot/features/auth/domain/entities/user_entity.dart';
@@ -55,8 +56,8 @@ class _ProfileBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppPageScrollView(
-          maxWidth: Dimensions.webMaxWidth,
-          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+          maxWidth: PageLayout.contentMaxWidth,
+          padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeLarge),
           children: [
             _ProfileHeader(user: user),
             const SizedBox(height: Dimensions.spaceLarge),

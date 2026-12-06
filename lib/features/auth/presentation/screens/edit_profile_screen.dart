@@ -9,6 +9,7 @@ import 'package:mess_pilot/config/util/styles.dart';
 import 'package:mess_pilot/core/di/injection.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/extensions/overly_extensions.dart';
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/widgets/common_labeled_input_item_widget.dart';
 import 'package:mess_pilot/features/auth/domain/entities/user_entity.dart';
 import 'package:mess_pilot/features/auth/domain/usecases/update_profile_usecase.dart';
@@ -156,8 +157,8 @@ class _EditProfileFormState extends State<_EditProfileForm> {
     return Form(
           key: _formKey,
           child: AppPageScrollView(
-            maxWidth: Dimensions.webMaxWidth,
-            padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+            maxWidth: PageLayout.contentMaxWidth,
+            padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: Dimensions.paddingSizeLarge),
             children: [
               Center(child: _PhotoPicker(photoUrl: widget.user.photoUrl, pickedBytes: _photoBytes, onTap: _saving ? null : _pickPhoto)),
               const SizedBox(height: Dimensions.spaceLarge),

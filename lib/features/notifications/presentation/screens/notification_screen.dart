@@ -6,11 +6,11 @@ import 'package:mess_pilot/features/notifications/presentation/widgets/notificat
 import 'package:mess_pilot/features/notifications/domain/entities/notification_entity.dart';
 import 'package:mess_pilot/features/notifications/presentation/bloc/notification_inbox_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mess_pilot/config/util/dimensions.dart';
 import 'package:mess_pilot/core/di/injection.dart';
 import 'package:mess_pilot/core/errors/user_error_message.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/extensions/overly_extensions.dart';
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
 import 'package:mess_pilot/core/widgets/web_page_title_bar.dart';
@@ -122,8 +122,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
     final columns = showWebAppBar ? 2 : 1;
     final content = BlocBuilder<NotificationInboxCubit, NotificationInboxState>(bloc: _cubit, builder: (context, state) => RefreshIndicator(onRefresh: _cubit.load, child: AppPageScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-        maxWidth: Dimensions.webMaxWidth - 32,
+        padding: EdgeInsets.symmetric(horizontal: PageLayout.sidePadding(context), vertical: 20),
+        maxWidth: PageLayout.contentMaxWidth,
         children: [
           for (var row = 0; row < (state.items.length + columns - 1) ~/ columns; row++) Padding(
               padding: const EdgeInsets.only(bottom: 16),
