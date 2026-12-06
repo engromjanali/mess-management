@@ -41,4 +41,17 @@ void main() {
       expect(find.text('Alice'), findsOneWidget);
     });
   }
+
+  testWidgets('the last row of each block of the report has no divider under it', (tester) async {
+    final deposits = [for (var day = 1; day <= 3; day++) DepositEntity(id: '$day', memberId: '1', memberName: 'Mia', amount: 100, date: DateTime(2026, 7, day))];
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: SingleChildScrollView(child: SummaryReport(summary: _summary, meals: const [], deposits: deposits, costs: const []))),
+    ));
+    final rows = tester.widgetList<Container>(find.descendant(of: find.byWidgetPredicate((w) => w is MetaData && w.metaData == SummaryReport.pageBreakAfter), matching: find.byType(Container)));
+    final ruled = [for (final row in rows) row.decoration != null];
+    // Six totals rows then three deposits: only the last of each block is without a line.
+    expect(ruled, [true, true, true, true, true, false, true, true, false]);
+  });
 }

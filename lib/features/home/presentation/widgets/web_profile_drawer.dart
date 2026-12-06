@@ -33,14 +33,13 @@ class WebProfileDrawer extends StatelessWidget {
             Divider(height: 1, color: context.customThemeColors.borderColor),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+                padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeSmall, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge),
                 children: [
                   for (final section in profileMenuSections(context, canManage: canManage, deletionScheduledFor: user?.deletionScheduledFor)) ...[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                      child: SectionTitle(title: section.title),
+                    SectionTitle(title: section.title),
+                    _DrawerCard(
+                      children: [for (final item in section.items) _DrawerItem(icon: item.icon, label: item.title, danger: item.danger, onTap: () => _navigate(context, item.route))],
                     ),
-                    for (final item in section.items) _DrawerItem(icon: item.icon, label: item.title, danger: item.danger, onTap: () => _navigate(context, item.route)),
                   ],
                 ],
               ),
@@ -126,6 +125,32 @@ class _DrawerHeader extends StatelessWidget {
             ),
           ),
           IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip, onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded)),
+        ],
+      ),
+    );
+  }
+}
+
+/// A category's entries in one rounded card, divided by thin lines.
+class _DrawerCard extends StatelessWidget {
+  const _DrawerCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.customThemeColors;
+    // A Material, so the entries' ink and splashes show over the card's color.
+    return Material(
+      color: colors.cardBackgroundColor,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge), side: BorderSide(color: Colors.transparent)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (final (index, child) in children.indexed) ...[
+            if (index > 0) Divider(height: 1, indent: Dimensions.paddingSizeLarge, endIndent: Dimensions.paddingSizeLarge, color: colors.borderColor),
+            child,
+          ],
         ],
       ),
     );

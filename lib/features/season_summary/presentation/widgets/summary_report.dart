@@ -66,13 +66,13 @@ class SummaryReport extends StatelessWidget {
               _row(local.summaryMealCost, DepositFormatters.taka(totals.mealCost)),
               _row(local.deposits, DepositFormatters.taka(totals.depositNet)),
               _row(local.summaryShopping, DepositFormatters.taka(totals.shoppingTotal)),
-              _row(local.uiRemaining, DepositFormatters.signedTaka(totals.remaining), bold: true),
+              _row(local.uiRemaining, DepositFormatters.signedTaka(totals.remaining), bold: true, last: true),
               if (hasAttachments) ...[
                 const SizedBox(height: 22),
                 Text(local.summaryAttachedRecords, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                if (meals.isNotEmpty) _section(local.meals, [for (final m in meals) _row(DepositFormatters.date(m.date), DepositFormatters.plainAmount(m.total), note: '${DepositFormatters.plainAmount(m.breakfast)} + ${DepositFormatters.plainAmount(m.lunch)} + ${DepositFormatters.plainAmount(m.dinner)}')]),
-                if (deposits.isNotEmpty) _section(local.deposits, [for (final d in deposits) _row(DepositFormatters.date(d.date), DepositFormatters.signedTaka(d.amount), note: d.note)]),
-                if (costs.isNotEmpty) _section(local.summaryShopping, [for (final c in costs) _row(DepositFormatters.date(c.date), DepositFormatters.taka(c.total), note: c.items.map((i) => i.product).join(', '))]),
+                if (meals.isNotEmpty) _section(local.meals, [for (final (i, m) in meals.indexed) _row(DepositFormatters.date(m.date), DepositFormatters.plainAmount(m.total), note: '${DepositFormatters.plainAmount(m.breakfast)} + ${DepositFormatters.plainAmount(m.lunch)} + ${DepositFormatters.plainAmount(m.dinner)}', last: i == meals.length - 1)]),
+                if (deposits.isNotEmpty) _section(local.deposits, [for (final (i, d) in deposits.indexed) _row(DepositFormatters.date(d.date), DepositFormatters.signedTaka(d.amount), note: d.note, last: i == deposits.length - 1)]),
+                if (costs.isNotEmpty) _section(local.summaryShopping, [for (final (i, c) in costs.indexed) _row(DepositFormatters.date(c.date), DepositFormatters.taka(c.total), note: c.items.map((item) => item.product).join(', '), last: i == costs.length - 1)]),
               ],
             ],
           ),
@@ -86,13 +86,14 @@ class SummaryReport extends StatelessWidget {
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)), ...rows]),
   );
 
-  Widget _row(String label, String value, {String? note, bool bold = false}) {
+  Widget _row(String label, String value, {String? note, bool bold = false, bool last = false}) {
     final weight = bold ? FontWeight.w700 : FontWeight.w400;
     return MetaData(
       metaData: pageBreakAfter,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 7),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _line))),
+        // The last row of a block ends it; a line there would only trail off.
+        decoration: last ? null : const BoxDecoration(border: Border(bottom: BorderSide(color: _line))),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
