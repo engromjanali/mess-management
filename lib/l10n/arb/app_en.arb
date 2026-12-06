@@ -514,6 +514,7 @@
   "create": "Create",
   "enable": "Enable",
   "seasonNameLabel": "Season name",
+  "seasonNameSuggestions": "Suggested names",
   "seasonNameRequired": "Enter a season name.",
   "seasonStartDate": "Start date",
   "seasonEndDate": "End date",
@@ -538,7 +539,7 @@
     }
   },
   "autoCreateSeason": "Auto Create new season",
-  "autoCreateSeasonHint": "On day {day} of every month, a new season is created automatically and the app switches to it.",
+  "autoCreateSeasonHint": "On day {day} of every month at 12:05 AM, a new season named like Nov-2026 is created automatically and the app switches to it.",
   "@autoCreateSeasonHint": {
     "placeholders": {
       "day": {
@@ -605,7 +606,7 @@
   "statusRunning": "Running",
   "statusEnded": "Ended",
   "inUse": "In use",
-  "autoCreateSeasonMonthEndHint": "On the last day of every month (28th–31st), a new season is created automatically and the app switches to it.",
+  "autoCreateSeasonMonthEndHint": "On the last day of every month (28th–31st) at 12:05 AM, a new season named like Nov-2026 is created automatically and the app switches to it.",
   "dayOfMonth": "Day {day}",
   "@dayOfMonth": {
     "placeholders": {

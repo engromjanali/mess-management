@@ -53,7 +53,7 @@ class _SeasonFormState extends State<SeasonForm> {
   static const _fields = {'name', 'start_date', 'end_date', 'source_season_id'};
 
   final _formKey = GlobalKey<FormState>();
-  late final _nameController = TextEditingController(text: widget.existing?.name ?? SeasonFormatters.autoName());
+  late final _nameController = TextEditingController(text: widget.existing?.name);
   late DateTime _startDate = widget.existing?.startDate ?? DateUtils.dateOnly(DateTime.now());
   late DateTime? _endDate = widget.existing?.endDate;
   late String? _sourceId = widget.sources.any((s) => s.id == widget.defaultSourceId) ? widget.defaultSourceId : widget.sources.firstOrNull?.id;
@@ -99,6 +99,21 @@ class _SeasonFormState extends State<SeasonForm> {
               validator: (value) => (value?.trim().isEmpty ?? true) ? context.local.seasonNameRequired : null,
               onFieldSubmitted: (_) => _submit(),
             ),
+            if (!_isEdit) ...[
+              Text(context.local.seasonNameSuggestions, style: AppTextStyles.sfProRoundedMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: colors.textSecondaryColor)),
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              Wrap(
+                spacing: Dimensions.paddingSizeSmall,
+                runSpacing: Dimensions.paddingSizeExtraSmall,
+                children: [
+                  for (final name in SeasonFormatters.suggestions(_startDate, widget.sources.map((s) => s.name)))
+                    ActionChip(
+                      label: Text(name),
+                      onPressed: _disabled ? null : () => setState(() => _nameController.text = name),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: Dimensions.paddingSizeSmall),
             if (widget.inline)
               IgnorePointer(
