@@ -1,4 +1,5 @@
 import 'package:mess_pilot/core/helpers/page_layout.dart';
+import 'package:mess_pilot/core/widgets/app_back_handler.dart';
 import 'package:mess_pilot/core/widgets/app_lazy_sliver_list.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
@@ -142,7 +143,8 @@ class _FundViewState extends State<_FundView> {
     return BlocListener<RoleCubit, UserRole>(
       listenWhen: (prev, curr) => prev != curr,
       listener: (context, role) => context.read<FundBloc>().add(FundEvent.started(isAdmin: role.canManage)),
-      child: Scaffold(
+      child: AppBackHandler(
+        child: Scaffold(
         backgroundColor: context.theme.scaffoldBackgroundColor,
         endDrawer: showWebAppBar ? const WebProfileDrawer() : null,
         appBar: showWebAppBar ? null : AppBar(leading: const HomeBackButton(), title: Text(context.local.fund)),
@@ -162,6 +164,7 @@ class _FundViewState extends State<_FundView> {
             Expanded(child: content),
           ],
         ),
+      ),
       ),
     );
   }

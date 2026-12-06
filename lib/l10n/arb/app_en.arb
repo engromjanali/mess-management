@@ -1595,5 +1595,9 @@
         "type": "String"
       }
     }
+  },
+  "pressBackAgainToExit": "Press back again to exit",
+  "@pressBackAgainToExit": {
+    "description": "Shown on the home screen when the back button is pressed once; a second press within the window exits the app"
   }
 }

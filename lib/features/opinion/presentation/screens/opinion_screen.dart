@@ -1,5 +1,6 @@
 import 'package:mess_pilot/core/helpers/date_time_picker_helper.dart';
 import 'package:mess_pilot/core/helpers/page_layout.dart';
+import 'package:mess_pilot/core/widgets/app_back_handler.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
 import 'package:mess_pilot/core/widgets/app_state_view.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
@@ -230,7 +231,8 @@ class _OpinionScreenState extends State<OpinionScreen> {
     return BlocListener<AuthBloc, AuthState>(
       listenWhen: (previous, current) => previous.maybeWhen(authenticated: (user) => (user.id, user.activeMessId, user.currentSeason?.id), orElse: () => null) != current.maybeWhen(authenticated: (user) => (user.id, user.activeMessId, user.currentSeason?.id), orElse: () => null),
       listener: (context, state) => _resetAndLoad(),
-      child: Scaffold(
+      child: AppBackHandler(
+        child: Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
       endDrawer: showWebAppBar ? const WebProfileDrawer() : null,
       appBar: showWebAppBar ? null : AppBar(leading: const HomeBackButton(), title: Text(context.local.shareYourOpinions), actions: [IconButton(tooltip: context.local.refresh, onPressed: _busy || _refreshing ? null : () => _load(), icon: const Icon(Icons.refresh_rounded))]),
@@ -253,6 +255,7 @@ class _OpinionScreenState extends State<OpinionScreen> {
         ),
       ),
     ),
+      ),
     );
   }
 

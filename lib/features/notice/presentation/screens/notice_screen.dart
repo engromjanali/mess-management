@@ -30,6 +30,7 @@ import 'package:mess_pilot/features/notice/presentation/bloc/notice_event.dart';
 import 'package:mess_pilot/features/notice/presentation/bloc/notice_state.dart';
 import 'package:mess_pilot/features/notice/presentation/widgets/notice_card.dart';
 import 'package:mess_pilot/config/route/app_router.dart';
+import 'package:mess_pilot/core/widgets/app_back_handler.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mess_pilot/features/notice/presentation/widgets/notice_form_sheet.dart';
 
@@ -121,7 +122,8 @@ class _NoticeViewState extends State<_NoticeView> {
     return BlocListener<RoleCubit, UserRole>(
       listenWhen: (prev, curr) => prev != curr,
       listener: (context, role) => context.read<NoticeBloc>().add(NoticeEvent.started(isAdmin: role.canManage)),
-      child: Scaffold(
+      child: AppBackHandler(
+        child: Scaffold(
         backgroundColor: context.theme.scaffoldBackgroundColor,
         endDrawer: showWebAppBar ? const WebProfileDrawer() : null,
         appBar: showWebAppBar ? null : AppBar(leading: const HomeBackButton(), title: Text(context.local.notices)),
@@ -141,6 +143,7 @@ class _NoticeViewState extends State<_NoticeView> {
             Expanded(child: content),
           ],
         ),
+      ),
       ),
     );
   }

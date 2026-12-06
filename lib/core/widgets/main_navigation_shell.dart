@@ -1,5 +1,6 @@
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
+import 'package:mess_pilot/core/widgets/app_back_handler.dart';
 import 'package:mess_pilot/core/widgets/animated_bottom_nav_bar.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_state.dart';
@@ -109,7 +110,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
   @override
   Widget build(BuildContext context) {
     final navigationShell = widget.navigationShell;
-    if (ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isBigTab(context)) return navigationShell;
+    if (ResponsiveHelper.isDesktop(context) || ResponsiveHelper.isBigTab(context)) return AppBackHandler(child: navigationShell);
 
     final currentIndex = navigationShell.currentIndex;
     final photoUrl = context.select<AuthBloc, String?>((bloc) => bloc.state.maybeWhen(authenticated: (user) => user.photoUrl, orElse: () => null));
@@ -118,8 +119,9 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
       if (index != currentIndex) navigationShell.goBranch(index);
     }
 
-    return Scaffold(
-      body: Stack(
+    return AppBackHandler(
+      child: Scaffold(
+        body: Stack(
         children: [
           Positioned.fill(
             child: NotificationListener<ScrollNotification>(
@@ -147,7 +149,8 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                 ),
               ),
             ),
-        ],
+         ],
+       ),
       ),
     );
   }

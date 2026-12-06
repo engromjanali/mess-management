@@ -10,6 +10,7 @@ import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/extensions/overly_extensions.dart';
 import 'package:mess_pilot/core/extensions/screen_matres_extensions.dart';
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
+import 'package:mess_pilot/core/widgets/app_back_handler.dart';
 import 'package:mess_pilot/core/widgets/app_dialog.dart';
 import 'package:mess_pilot/core/widgets/app_loader.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
@@ -64,7 +65,8 @@ class _PollDetailsView extends StatelessWidget {
       ),
     );
 
-    return Scaffold(
+    return AppBackHandler(
+      child: Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
       endDrawer: showWebAppBar ? const WebProfileDrawer() : null,
       appBar: showWebAppBar ? null : AppBar(leading: const HomeBackButton(), title: Text(context.local.pollDetails)),
@@ -83,6 +85,7 @@ class _PollDetailsView extends StatelessWidget {
               : const SizedBox.shrink(),
           Expanded(child: content),
         ],
+      ),
       ),
     );
   }

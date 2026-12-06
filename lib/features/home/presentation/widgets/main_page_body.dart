@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
+import 'package:mess_pilot/core/widgets/app_back_handler.dart';
 import 'package:mess_pilot/core/widgets/web_page_title_bar.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/main_top_bar.dart';
 
@@ -25,19 +26,21 @@ class MainPageBody extends StatelessWidget {
     // remount the whole subtree and reset its blocs/form/scroll state. The
     // bars are simply not built on phones (no eager provider dependencies).
     final webAppBar = showWebAppBar(context);
-    return Column(
-      children: [
-        webAppBar
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const MainTopBar(),
-                  WebPageTitleBar(title: title),
-                ],
-              )
-            : const SizedBox.shrink(),
-        Expanded(child: child),
-      ],
+    return AppBackHandler(
+      child: Column(
+        children: [
+          webAppBar
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const MainTopBar(),
+                    WebPageTitleBar(title: title),
+                  ],
+                )
+              : const SizedBox.shrink(),
+          Expanded(child: child),
+        ],
+      ),
     );
   }
 }

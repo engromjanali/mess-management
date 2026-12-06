@@ -12,6 +12,7 @@ import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/extensions/overly_extensions.dart';
 import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/helpers/responsive_helper.dart';
+import 'package:mess_pilot/core/widgets/app_back_handler.dart';
 import 'package:mess_pilot/core/widgets/app_page_scroll_view.dart';
 import 'package:mess_pilot/core/widgets/web_page_title_bar.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/dashboard_top_bar.dart';
@@ -140,7 +141,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
           if (!state.loading && state.failure == null && state.next != null) TextButton(onPressed: () => _cubit.load(more: true), child: Text(context.local.notificationLoadMore)),
         ],
       )));
-    return Scaffold(
+    return AppBackHandler(
+      child: Scaffold(
       // A tapped push opens this screen with nothing behind it.
       appBar: showWebAppBar ? null : AppBar(leading: const HomeBackButton(), title: Text(context.local.uiNotifications), actions: _actions(context)),
       endDrawer: showWebAppBar ? const WebProfileDrawer() : null,
@@ -160,6 +162,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           // A push that arrives while the list is showing reloads it.
           Expanded(child: RefreshOnRequest(route: AppRoutes.notifications, onRefresh: (_) => _cubit.load(), child: content)),
         ],
+      ),
       ),
     );
   }

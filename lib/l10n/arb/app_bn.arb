@@ -1081,5 +1081,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pressBackAgainToExit": "অ্যাপ থেকে বের হতে আবার ব্যাক চাপুন"
 }
