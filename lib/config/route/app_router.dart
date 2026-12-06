@@ -108,6 +108,7 @@ class AppRoutes {
   static const String editMess = '/mess/edit';
   static const String messLeadership = '/mess/leadership';
   static const String seasons = '/seasons';
+  static const String createSeason = '/seasons/create';
   static const String seasonSummary = '/season-summary';
   static const String seasonMemberSummary = '/season-summary/members/:id';
   static const String seasonReport = '/season-summary/report';
@@ -369,7 +370,8 @@ final router = GoRouter(
     GoRoute(path: AppRoutes.messLeadership, name: 'messLeadership', builder: (context, state) => const MessLeadershipScreen()),
 
     // Season management (manager / acting manager: start, end, delete seasons)
-    GoRoute(path: AppRoutes.seasons, name: 'seasons', builder: (context, state) => const SeasonManagementScreen()),
+    GoRoute(path: AppRoutes.seasons, name: 'seasons', pageBuilder: (context, state) => const NoTransitionPage(key: ValueKey('seasons-page'), child: SeasonManagementScreen())),
+    GoRoute(path: AppRoutes.createSeason, name: 'createSeason', pageBuilder: (context, state) => const NoTransitionPage(key: ValueKey('seasons-page'), child: SeasonManagementScreen(showCreateTab: true))),
     // Season summary (the signed-in user's totals and records for the current season)
     GoRoute(path: AppRoutes.seasonSummary, name: 'seasonSummary', builder: (context, state) => const SeasonSummaryScreen()),
     GoRoute(path: AppRoutes.seasonMemberSummary, name: 'seasonMemberSummary', builder: (context, state) => SeasonMemberSummaryScreen(memberId: state.pathParameters['id']!)),

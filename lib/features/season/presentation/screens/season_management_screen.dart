@@ -13,6 +13,7 @@ import 'package:mess_pilot/core/di/injection.dart';
 import 'package:mess_pilot/core/errors/failures.dart';
 import 'package:mess_pilot/core/extensions/context_extensions.dart';
 import 'package:mess_pilot/core/extensions/overly_extensions.dart';
+import 'package:mess_pilot/core/helpers/page_layout.dart';
 import 'package:mess_pilot/core/role/role_cubit.dart';
 import 'package:mess_pilot/core/widgets/app_dialog.dart';
 import 'package:mess_pilot/core/widgets/home_back_button.dart';
@@ -45,7 +46,9 @@ import 'package:mess_pilot/features/season/presentation/widgets/season_tile.dart
 /// Every action shows progress (the list stays visible and actions are
 /// disabled meanwhile) and ends with a success or the backend's specific error.
 class SeasonManagementScreen extends StatelessWidget {
-  const SeasonManagementScreen({super.key});
+  const SeasonManagementScreen({this.showCreateTab = false, super.key});
+
+  final bool showCreateTab;
 
   @override
   Widget build(BuildContext context) {
@@ -56,13 +59,15 @@ class SeasonManagementScreen extends StatelessWidget {
         if (canManage) bloc.add(const SeasonEvent.started());
         return bloc;
       },
-      child: const _SeasonView(),
+      child: _SeasonView(showCreateTab: showCreateTab),
     );
   }
 }
 
 class _SeasonView extends StatelessWidget {
-  const _SeasonView();
+  const _SeasonView({required this.showCreateTab});
+
+  final bool showCreateTab;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +77,7 @@ class _SeasonView extends StatelessWidget {
     final content = BlocBuilder<SeasonBloc, SeasonState>(
       builder: (context, state) => state.maybeWhen(
         error: (message) => _ErrorView(message: message),
-        loaded: (overview, busy) => _SeasonBody(overview: overview, busy: busy),
+        loaded: (overview, busy) => _SeasonBody(overview: overview, busy: busy, showCreateTab: showCreateTab),
         orElse: () => const Center(child: AppLoader()),
       ),
     );
@@ -97,20 +102,33 @@ class _SeasonView extends StatelessWidget {
 enum _SeasonTab { seasons, create }
 
 class _SeasonBody extends StatefulWidget {
-  const _SeasonBody({required this.overview, required this.busy});
+  const _SeasonBody({required this.overview, required this.busy, required this.showCreateTab});
 
   final SeasonOverviewEntity overview;
   final bool busy;
+  final bool showCreateTab;
 
   @override
   State<_SeasonBody> createState() => _SeasonBodyState();
 }
 
 class _SeasonBodyState extends State<_SeasonBody> {
-  _SeasonTab _tab = _SeasonTab.seasons;
+  late _SeasonTab _tab;
 
   SeasonOverviewEntity get overview => widget.overview;
   bool get busy => widget.busy;
+
+  @override
+  void initState() {
+    super.initState();
+    _tab = widget.showCreateTab ? _SeasonTab.create : _SeasonTab.seasons;
+  }
+
+  @override
+  void didUpdateWidget(covariant _SeasonBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.showCreateTab != widget.showCreateTab) _tab = widget.showCreateTab ? _SeasonTab.create : _SeasonTab.seasons;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -118,15 +136,15 @@ class _SeasonBodyState extends State<_SeasonBody> {
       children: [
         Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge, Dimensions.paddingSizeExtraLarge),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 900),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: Dimensions.webMaxWidth),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), Dimensions.paddingSizeLarge, PageLayout.sidePadding(context), Dimensions.paddingSizeExtraLarge),
                   child: SegmentedTabBar<_SeasonTab>(
                     tabs: [PillTab(value: _SeasonTab.seasons, label: context.local.allSeasons), PillTab(value: _SeasonTab.create, label: context.local.newSeason)],
                     selected: _tab,
-                    onChanged: (tab) => setState(() => _tab = tab),
+                    onChanged: (tab) => context.go(tab == _SeasonTab.create ? AppRoutes.createSeason : AppRoutes.seasons),
                   ),
                 ),
               ),
@@ -135,15 +153,10 @@ class _SeasonBodyState extends State<_SeasonBody> {
           onRefresh: () => _refresh(context),
           child: AppPageScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeLarge, 0, Dimensions.paddingSizeLarge, Dimensions.paddingSizeLarge),
+            maxWidth: PageLayout.contentMaxWidth,
+            padding: EdgeInsets.fromLTRB(PageLayout.sidePadding(context), 0, PageLayout.sidePadding(context), Dimensions.paddingSizeLarge),
             children: [
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 900),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (_tab == _SeasonTab.create) ...[
+              if (_tab == _SeasonTab.create) ...[
                         AutoCreateSeasonCard(
                         setting: overview.autoCreate,
                         onToggle: busy ? null : (enabled) => _toggleAutoCreate(context, enabled),
@@ -167,14 +180,14 @@ class _SeasonBodyState extends State<_SeasonBody> {
                           },
                           onSaved: (name) {
                             context.showSuccessSnackBar(context.local.seasonCreated(name));
-                            setState(() => _tab = _SeasonTab.seasons);
+                            context.go(AppRoutes.seasons);
                             // Copied members, the manager among them, now work in the new season.
                             _reloadApp(context);
                           },
                           ),
                         ),
                       ],
-                      if (_tab == _SeasonTab.seasons) ...[
+              if (_tab == _SeasonTab.seasons) ...[
                       CurrentSeasonCard(season: overview.current),
                       const SizedBox(height: Dimensions.paddingSizeDefault),
                       if (overview.seasons.isEmpty)
@@ -195,10 +208,6 @@ class _SeasonBodyState extends State<_SeasonBody> {
                             ),
                           ),
                       ],
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
             )),
