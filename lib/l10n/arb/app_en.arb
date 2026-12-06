@@ -509,7 +509,7 @@
   "allSeasons": "All seasons",
   "noSeasons": "This mess has no seasons yet.",
   "newSeason": "New season",
-  "newSeasonNote": "Other seasons keep running. Switch to this season to work in it.",
+  "newSeasonNote": "Other seasons keep running. Members copied from the source season switch to this one.",
   "editSeason": "Edit season",
   "create": "Create",
   "enable": "Enable",

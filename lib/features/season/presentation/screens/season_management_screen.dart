@@ -21,6 +21,7 @@ import 'package:mess_pilot/core/widgets/segmented_tab_bar.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/main_page_body.dart';
 import 'package:mess_pilot/features/home/presentation/widgets/web_profile_drawer.dart';
 import 'package:mess_pilot/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:mess_pilot/features/membership/presentation/bloc/membership_cubit.dart';
 import 'package:mess_pilot/features/season/domain/entities/auto_create_season_entity.dart';
 import 'package:mess_pilot/features/season/domain/entities/season_entity.dart';
 import 'package:mess_pilot/features/season/domain/entities/season_overview_entity.dart';
@@ -168,6 +169,8 @@ class _SeasonBodyState extends State<_SeasonBody> {
                           onSaved: (name) {
                             context.showSuccessSnackBar(context.local.seasonCreated(name));
                             setState(() => _tab = _SeasonTab.seasons);
+                            // Copied members, the manager among them, now work in the new season.
+                            _reloadApp(context);
                           },
                           ),
                         ),
@@ -291,6 +294,8 @@ class _SeasonBodyState extends State<_SeasonBody> {
   Future<void> _reloadApp(BuildContext context) async {
     try {
       await context.read<AuthBloc>().refreshProfile();
+      // The app bar's mess and season card reads this, not the profile.
+      if (context.mounted) await context.read<MembershipCubit>().load();
       SectionRefresh.instance.requestAll();
       if (context.mounted) context.go(AppRoutes.home);
     } catch (error) {
