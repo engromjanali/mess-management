@@ -38,9 +38,10 @@ class MessDetailsCubit extends Cubit<MessDetailsState> {
   Future<void> load() async {
     emit(const MessDetailsLoading());
     try {
-      emit(MessDetailsLoaded(await _service.getMessDetails()));
+      final mess = await _service.getMessDetails();
+      if (!isClosed) emit(MessDetailsLoaded(mess));
     } catch (e) {
-      emit(MessDetailsError(_message(e, 'Could not load your mess. Please try again.')));
+      if (!isClosed) emit(MessDetailsError(_message(e, 'Could not load your mess. Please try again.')));
     }
   }
 
@@ -54,10 +55,11 @@ class MessDetailsCubit extends Cubit<MessDetailsState> {
     if (current.busy) return null;
     emit(MessDetailsLoaded(current.mess, refreshing: true));
     try {
-      emit(MessDetailsLoaded(await _service.getMessDetails()));
+      final mess = await _service.getMessDetails();
+      if (!isClosed) emit(MessDetailsLoaded(mess));
       return null;
     } catch (e) {
-      emit(MessDetailsLoaded(current.mess));
+      if (!isClosed) emit(MessDetailsLoaded(current.mess));
       return _message(e, 'Could not refresh your mess. Please try again.');
     }
   }
@@ -72,7 +74,7 @@ class MessDetailsCubit extends Cubit<MessDetailsState> {
       await _service.leaveMess();
       return (left: true, error: null);
     } catch (e) {
-      emit(MessDetailsLoaded(current.mess));
+      if (!isClosed) emit(MessDetailsLoaded(current.mess));
       return (left: false, error: _message(e, 'Could not leave the mess. Please try again.'));
     }
   }
